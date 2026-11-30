@@ -44,10 +44,13 @@ fun HomeScreen(
     onReceive: () -> Unit,
     onExportAll: () -> Unit,
     onImport: () -> Unit,
+    onScanPhoto: () -> Unit = {},
+    onScanFile: () -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
+    var scanMenuOpen by remember { mutableStateOf(false) }
 
     val categories = recipes.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
     if (category != null && category !in categories) category = null
@@ -100,7 +103,7 @@ fun HomeScreen(
             } else {
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(300.dp),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 110.dp),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 170.dp),
                     verticalArrangement = Arrangement.spacedBy(26.dp),
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
                     modifier = Modifier.weight(1f),
@@ -110,12 +113,20 @@ fun HomeScreen(
             }
         }
 
-        InkButton(
-            "+ New card",
-            color = Palette.Yellow,
-            onClick = onNew,
-            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp),
-        )
+        Column(
+            Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box {
+                InkButton("📷 Scan recipe", onClick = { scanMenuOpen = true })
+                DropdownMenu(expanded = scanMenuOpen, onDismissRequest = { scanMenuOpen = false }) {
+                    DropdownMenuItem(text = { Text("📷 Take a photo", style = Type.body) }, onClick = { scanMenuOpen = false; onScanPhoto() })
+                    DropdownMenuItem(text = { Text("🖼 Choose a photo or PDF", style = Type.body) }, onClick = { scanMenuOpen = false; onScanFile() })
+                }
+            }
+            InkButton("+ New card", color = Palette.Yellow, onClick = onNew)
+        }
     }
 }
 

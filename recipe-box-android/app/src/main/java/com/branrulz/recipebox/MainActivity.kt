@@ -1,5 +1,6 @@
 package com.branrulz.recipebox
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -10,22 +11,41 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.FileProvider
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.branrulz.recipebox.data.Recipe
 import com.branrulz.recipebox.data.RecipeJson
 import com.branrulz.recipebox.data.RecipeRepository
 import com.branrulz.recipebox.nfc.NfcTrade
+import com.branrulz.recipebox.scan.RecipeScanner
+import com.branrulz.recipebox.ui.Palette
+import com.branrulz.recipebox.ui.RuledColumn
+import com.branrulz.recipebox.data.CardColor
 import com.branrulz.recipebox.ui.CardScreen
 import com.branrulz.recipebox.ui.EditScreen
 import com.branrulz.recipebox.ui.HomeScreen
@@ -35,15 +55,31 @@ import com.branrulz.recipebox.ui.SendSheet
 import com.branrulz.recipebox.ui.Type
 import java.io.File
 import java.time.LocalDate
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     private val repo by lazy { RecipeRepository(File(filesDir, "recipes.json")) }
 
+    /** A photo or PDF shared to Recipe Box from another app, waiting to be scanned. */
+    private val sharedFile = MutableStateFlow<Uri?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) takeSharedFile(intent)
         setContent { RecipeBoxTheme { App() } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeSharedFile(intent)
+    }
+
+    private fun takeSharedFile(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND) return
+        IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let { sharedFile.value = it }
     }
 
     override fun onResume() {
@@ -56,7 +92,7 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
-    /** Which screen is showing: "home", "view:<id>" or "edit:<id>" ("edit:" for a new card). */
+    /** Which screen is showing: "home", "view:<id>", "edit:<id>" ("edit:" for a new card) or "scan" (checking a scanned draft). */
     @Composable
     private fun App() {
         val recipes by repo.recipes.collectAsStateWithLifecycle()
@@ -68,6 +104,10 @@ class MainActivity : ComponentActivity() {
         var receiving by rememberSaveable { mutableStateOf(false) }
         var exportJson by remember { mutableStateOf<String?>(null) }
         var pendingImport by remember { mutableStateOf<List<Recipe>?>(null) }
+        var scanDraft by remember { mutableStateOf<Recipe?>(null) }
+        var scanning by remember { mutableStateOf(false) }
+        var photoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+        val scope = rememberCoroutineScope()
 
         // NFC can be switched on/off in settings while we're away, so re-check on resume.
         var nfc by remember { mutableStateOf(NfcTrade.status(this)) }
@@ -106,6 +146,38 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        // ---------- Scanning photos and PDFs ----------
+        fun startScan(uri: Uri) {
+            if (scanning) return
+            scanning = true
+            scope.launch {
+                try {
+                    scanDraft = RecipeScanner.scan(this@MainActivity, uri)
+                    screen = "scan"
+                } catch (e: RecipeScanner.ScanException) {
+                    toast(e.message ?: "Couldn't read that recipe.")
+                } catch (e: Exception) {
+                    toast("Couldn't read that file.")
+                } finally {
+                    scanning = false
+                }
+            }
+        }
+        val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+            val uri = photoUri
+            if (ok && uri != null) startScan(uri)
+        }
+        val scanFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+            if (uri != null) startScan(uri)
+        }
+        val shared by sharedFile.collectAsState()
+        LaunchedEffect(shared) {
+            shared?.let {
+                sharedFile.value = null
+                startScan(it)
+            }
+        }
+
         // ---------- Screens ----------
         when {
             screen.startsWith("view:") -> {
@@ -137,6 +209,26 @@ class MainActivity : ComponentActivity() {
                     onCancel = { screen = if (existing != null) "view:${existing.id}" else "home" },
                 )
             }
+            screen == "scan" -> {
+                val draft = scanDraft
+                if (draft == null) {
+                    screen = "home"
+                } else {
+                    EditScreen(
+                        existing = null,
+                        draft = draft,
+                        onSave = { saved ->
+                            repo.upsert(saved)
+                            scanDraft = null
+                            screen = "view:${saved.id}"
+                        },
+                        onCancel = {
+                            scanDraft = null
+                            screen = "home"
+                        },
+                    )
+                }
+            }
             else -> HomeScreen(
                 recipes = recipes,
                 onOpen = { screen = "view:${it.id}" },
@@ -150,6 +242,18 @@ class MainActivity : ComponentActivity() {
                     else export("recipe-box-${LocalDate.now()}.json", recipes)
                 },
                 onImport = { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+                onScanPhoto = {
+                    val dir = File(cacheDir, "scans").apply { mkdirs() }
+                    dir.listFiles()?.forEach { it.delete() } // only keep the newest photo
+                    val uri = FileProvider.getUriForFile(this, "$packageName.files", File(dir, "photo-${System.currentTimeMillis()}.jpg"))
+                    photoUri = uri
+                    try {
+                        cameraLauncher.launch(uri)
+                    } catch (e: ActivityNotFoundException) {
+                        toast("No camera app found. Choose a photo instead.")
+                    }
+                },
+                onScanFile = { scanFileLauncher.launch(arrayOf("image/*", "application/pdf")) },
             )
         }
 
@@ -188,6 +292,8 @@ class MainActivity : ComponentActivity() {
             )
         }
 
+        if (scanning) ScanningDialog()
+
         pendingImport?.let { incoming ->
             val existing = repo.countExisting(incoming)
             AlertDialog(
@@ -197,6 +303,22 @@ class MainActivity : ComponentActivity() {
                 confirmButton = { TextButton(onClick = { pendingImport = null; finishImport(incoming) }) { Text("Import", style = Type.body) } },
                 dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Cancel", style = Type.body) } },
             )
+        }
+    }
+
+    @Composable
+    private fun ScanningDialog() {
+        Dialog(onDismissRequest = {}, properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)) {
+            RuledColumn(CardColor.WHITE, Modifier.fillMaxWidth()) {
+                Column(
+                    Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    CircularProgressIndicator(color = Palette.Ink)
+                    Text("Reading your recipe…", style = Type.title.copy(fontSize = 28.sp))
+                }
+            }
         }
     }
 

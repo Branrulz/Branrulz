@@ -44,21 +44,23 @@ import com.branrulz.recipebox.data.CardColor
 import com.branrulz.recipebox.data.Recipe
 
 @Composable
-fun EditScreen(existing: Recipe?, onSave: (Recipe) -> Unit, onCancel: () -> Unit) {
-    var title by rememberSaveable { mutableStateOf(existing?.title ?: "") }
-    var category by rememberSaveable { mutableStateOf(existing?.category ?: "") }
-    var servings by rememberSaveable { mutableStateOf(existing?.servings ?: "") }
-    var time by rememberSaveable { mutableStateOf(existing?.time ?: "") }
-    var ingredients by rememberSaveable { mutableStateOf(existing?.ingredients?.joinToString("\n") ?: "") }
-    var steps by rememberSaveable { mutableStateOf(existing?.steps?.joinToString("\n") ?: "") }
-    var notes by rememberSaveable { mutableStateOf(existing?.notes ?: "") }
-    var color by rememberSaveable { mutableStateOf(existing?.color ?: CardColor.WHITE) }
+fun EditScreen(existing: Recipe?, onSave: (Recipe) -> Unit, onCancel: () -> Unit, draft: Recipe? = null) {
+    // A draft is a new card filled in from a scan; the person checks it before saving.
+    val start = existing ?: draft
+    var title by rememberSaveable { mutableStateOf(start?.title ?: "") }
+    var category by rememberSaveable { mutableStateOf(start?.category ?: "") }
+    var servings by rememberSaveable { mutableStateOf(start?.servings ?: "") }
+    var time by rememberSaveable { mutableStateOf(start?.time ?: "") }
+    var ingredients by rememberSaveable { mutableStateOf(start?.ingredients?.joinToString("\n") ?: "") }
+    var steps by rememberSaveable { mutableStateOf(start?.steps?.joinToString("\n") ?: "") }
+    var notes by rememberSaveable { mutableStateOf(start?.notes ?: "") }
+    var color by rememberSaveable { mutableStateOf(start?.color ?: CardColor.WHITE) }
 
     BackHandler(onBack = onCancel)
 
     fun save() {
         if (title.isBlank()) return
-        val base = existing ?: Recipe(title = title)
+        val base = existing ?: draft ?: Recipe(title = title)
         onSave(
             base.copy(
                 title = title.trim(),
@@ -83,6 +85,13 @@ fun EditScreen(existing: Recipe?, onSave: (Recipe) -> Unit, onCancel: () -> Unit
             .imePadding()
             .padding(16.dp),
     ) {
+        if (draft != null && existing == null) {
+            Text(
+                "📷 Scanned! Check everything and fix anything the scanner got wrong.",
+                style = Type.body.copy(fontSize = 18.sp, color = Palette.Cream),
+                modifier = Modifier.padding(bottom = 10.dp),
+            )
+        }
         CompositionLocalProvider(LocalLine provides 34.sp) {
             val body = Type.body.copy(fontSize = 21.sp)
             val hint = body.copy(color = Palette.InkSoft.copy(alpha = 0.6f))

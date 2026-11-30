@@ -19,6 +19,16 @@ The exchange is in `nfc/TradeProtocol.kt`, which is plain Kotlin, so the whole t
 
 **Phones:** Android 8.0+ with NFC. Almost all Android phones with tap to pay support sending. iPhones can't do this: Apple doesn't allow card emulation for apps like this.
 
+## Scanning a recipe from a photo or PDF
+Tap **📷 Scan recipe**, then **Take a photo** or **Choose a photo or PDF**. You can also **share** a photo, screenshot or PDF to Recipe Box from your gallery, browser or files app.
+
+Recipe Box reads the text and sorts it into title, servings, time, ingredients, directions and notes. It then opens the result as a new card so you can fix anything before saving.
+
+- Reading happens **on the phone**, using Google's ML Kit text recognition through Play Services, and nothing is uploaded. The reading model downloads once in the background, usually at install. After that it works offline.
+- Works best on **printed** recipes: cookbooks, magazines, recipe websites, printouts and PDFs. Neat handwriting sometimes works; messy handwriting usually doesn't.
+- For PDFs, the first 4 pages are read.
+- The sorting logic is in `scan/RecipeParser.kt` and is tested against cookbook, website, recipe-card and all-caps layouts (`RecipeParserTest.kt`).
+
 ## Other features
 - Lined index cards on a wooden desk, in 5 colors, with handwriting fonts
 - Tap the folded corner to flip a card between ingredients and directions
@@ -32,11 +42,13 @@ From the command line, with the Android SDK installed:
 ```bash
 ./gradlew assembleDebug
 ```
-That builds `app/build/outputs/apk/debug/app-debug.apk`. Copy it to your phone and open it to install (allow installing from unknown sources when asked).
+That builds `app/build/outputs/apk/debug/app-debug.apk`. For a small, optimized build to share with friends, run `./gradlew assembleRelease` (about 2 MB, at `app/build/outputs/apk/release/app-release.apk`). Copy the file to a phone and open it to install, allowing installs from unknown sources when asked.
+
+> The release build is signed with Android's debug key so it can be installed for testing. Set up your own signing key before publishing to the Play Store.
 
 ## Tests
 ```bash
-./gradlew testDebugUnitTest      # NFC exchange, compression, import/export
+./gradlew testDebugUnitTest      # NFC exchange, compression, import/export, recipe scanning
 ./gradlew verifyPaparazziDebug   # screenshots of every screen (app/src/test/snapshots)
 ./gradlew recordPaparazziDebug   # re-record screenshots after changing the look
 ```

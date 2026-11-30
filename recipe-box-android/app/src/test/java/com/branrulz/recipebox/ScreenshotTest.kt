@@ -45,6 +45,31 @@ class ScreenshotTest {
 
     @Test fun editCard() = snap { EditScreen(SampleRecipes.all[2], onSave = {}, onCancel = {}) }
 
+    /** A photo of a cookbook page, as the text reader returns it, turned into a card to check. */
+    @Test fun scannedDraft() = snap {
+        val draft = com.branrulz.recipebox.scan.RecipeParser.parse(
+            """
+            BANANA BREAD
+            Serves 8
+            Total time: 1 hr 10 min
+            Ingredients
+            3 ripe bananas, mashed
+            1/3 cup melted butter
+            3/4 cup sugar
+            1 egg, beaten
+            1 1/2 cups all-purpose
+            flour
+            Directions
+            1. Preheat the oven to 350°F and butter a
+            4x8-inch loaf pan.
+            2. Mix the butter into the mashed bananas.
+            3. Stir in the sugar, egg and flour.
+            4. Bake for 55 to 65 minutes.
+            """.trimIndent(),
+        )
+        EditScreen(existing = null, draft = draft, onSave = {}, onCancel = {})
+    }
+
     @Composable
     private fun OnDesk(content: @Composable () -> Unit) =
         Box(Modifier.fillMaxSize().woodDesk(), contentAlignment = Alignment.Center) { content() }

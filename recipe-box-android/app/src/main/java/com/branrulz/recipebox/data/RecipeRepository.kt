@@ -76,22 +76,23 @@ class RecipeRepository(private val file: File) {
     }
 }
 
+/** Starter cards for a new recipe box. Fixed ids keep their tilt on the desk the same every time. */
 object SampleRecipes {
     val all = listOf(
         Recipe(
-            title = "Buttermilk Pancakes", category = "Breakfast", servings = "4", time = "25 min", color = CardColor.YELLOW,
+            id = "sample-pancakes", title = "Buttermilk Pancakes", category = "Breakfast", servings = "4", time = "25 min", color = CardColor.YELLOW,
             ingredients = listOf("2 cups flour", "2 tbsp sugar", "2 tsp baking powder", "1/2 tsp baking soda", "1/2 tsp salt", "2 cups buttermilk", "2 eggs", "3 tbsp melted butter"),
             steps = listOf("Whisk the dry ingredients in a large bowl.", "In another bowl, whisk buttermilk, eggs and butter.", "Pour wet into dry and stir until just combined (lumps are fine).", "Heat a greased griddle over medium heat.", "Pour 1/4 cup batter per pancake; flip when bubbles form.", "Cook until golden on the second side."),
             notes = "Let the batter rest 5 minutes for fluffier pancakes.",
         ),
         Recipe(
-            title = "Weeknight Chili", category = "Dinner", servings = "6", time = "45 min",
+            id = "sample-chili", title = "Weeknight Chili", category = "Dinner", servings = "6", time = "45 min",
             ingredients = listOf("1 lb ground beef", "1 onion, diced", "3 cloves garlic", "2 tbsp chili powder", "1 tsp cumin", "1 can (28 oz) crushed tomatoes", "2 cans kidney beans, drained", "Salt & pepper"),
             steps = listOf("Brown the beef with the onion in a large pot.", "Add garlic, chili powder and cumin; cook 1 minute.", "Stir in tomatoes and beans.", "Simmer 30 minutes, stirring now and then.", "Season with salt and pepper to taste."),
             notes = "Even better the next day.",
         ),
         Recipe(
-            title = "Chocolate Chip Cookies", category = "Dessert", servings = "24 cookies", time = "30 min", color = CardColor.PINK,
+            id = "sample-cookies", title = "Chocolate Chip Cookies", category = "Dessert", servings = "24 cookies", time = "30 min", color = CardColor.PINK,
             ingredients = listOf("1 cup butter, softened", "3/4 cup sugar", "3/4 cup brown sugar", "2 eggs", "1 tsp vanilla", "2 1/4 cups flour", "1 tsp baking soda", "1 tsp salt", "2 cups chocolate chips"),
             steps = listOf("Preheat oven to 375°F.", "Cream butter and both sugars.", "Beat in eggs and vanilla.", "Mix in flour, baking soda and salt.", "Fold in chocolate chips.", "Drop spoonfuls onto a baking sheet; bake 9–11 minutes."),
         ),

@@ -20,8 +20,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // Signed with the debug key so test builds can be installed and shared with friends.
+            // Set up a real release key before publishing to the Play Store.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
@@ -47,6 +51,9 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui-tooling-preview")
+    // Reads text in recipe photos and PDFs, on the phone (nothing uploaded). The Play Services
+    // version keeps the app small; the phone downloads the reading model once, in the background.
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
