@@ -254,6 +254,14 @@ var App = (function () {
       else { try { tizen.application.getCurrentApplication().exit(); } catch (err) { /* not on Tizen */ } }
     });
 
+    // Cards can change from a phone at any time: redraw whatever is showing.
+    Store.onChange(function () {
+      renderHome();
+      if (state.screen === "view") {
+        if (Store.get(state.currentId)) renderCard(); else show("home");
+      }
+    });
+
     tickClock();
     setInterval(tickClock, 15000);
     renderHome();

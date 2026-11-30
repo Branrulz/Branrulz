@@ -47,6 +47,8 @@ var Store = (function () {
 
   function normalize(r) {
     r = r || {};
+    // A deleted card is kept as a small marker so the deletion can sync to other devices.
+    if (r.deleted === true) return { id: str(r.id) || newId(), deleted: true, updated: typeof r.updated === "number" ? r.updated : Date.now() };
     return {
       id: str(r.id) || newId(),
       title: str(r.title) || "Untitled",
@@ -63,6 +65,10 @@ var Store = (function () {
   }
 
   var recipes = load();
+  var listeners = [];
+
+  function changed() { listeners.forEach(function (fn) { fn(); }); }
+  function live(r) { return !r.deleted; }
 
   function load() {
     try {
@@ -94,21 +100,46 @@ var Store = (function () {
     return parts.join(" · ");
   }
 
+  function find(id) { for (var i = 0; i < recipes.length; i++) if (recipes[i].id === id) return recipes[i]; return null; }
+
+  function put(rec) {
+    var found = false;
+    recipes = recipes.map(function (x) { if (x.id === rec.id) { found = true; return rec; } return x; });
+    if (!found) recipes.push(rec);
+  }
+
   return {
-    all: function () { return recipes.slice(); },
-    get: function (id) { for (var i = 0; i < recipes.length; i++) if (recipes[i].id === id) return recipes[i]; return null; },
+    all: function () { return recipes.filter(live); },
+    get: function (id) { var r = find(id); return r && live(r) ? r : null; },
     upsert: function (r) {
       var rec = normalize(r);
-      var found = false;
-      recipes = recipes.map(function (x) { if (x.id === rec.id) { found = true; return rec; } return x; });
-      if (!found) recipes.push(rec);
+      put(rec);
       save();
+      changed();
       return rec;
     },
-    remove: function (id) { recipes = recipes.filter(function (x) { return x.id !== id; }); save(); },
+    remove: function (id) {
+      put({ id: id, deleted: true, updated: Date.now() });
+      save();
+      changed();
+    },
+    /** Every card (deleted ones too) edited on this fridge after the given time, for sending to the sync service. */
+    changedSince: function (t) { return recipes.filter(function (r) { return r.updated > t; }); },
+    /** Takes a card from the sync service unless this fridge has a newer edit. Returns true if anything changed. */
+    applyRemote: function (list) {
+      var any = false;
+      list.forEach(function (raw) {
+        var r = normalize(raw);
+        var mine = find(r.id);
+        if (!mine || r.updated > mine.updated) { put(r); any = true; }
+      });
+      if (any) { save(); changed(); }
+      return any;
+    },
+    onChange: function (fn) { listeners.push(fn); },
     categories: function () {
       var seen = {};
-      recipes.forEach(function (r) { if (r.category) seen[r.category] = true; });
+      recipes.filter(live).forEach(function (r) { if (r.category) seen[r.category] = true; });
       return Object.keys(seen).sort();
     },
     matches: function (r, q) {

@@ -47,6 +47,9 @@ fun HomeScreen(
     onScanPhoto: () -> Unit = {},
     onScanFile: () -> Unit = {},
     onEditName: () -> Unit = {},
+    onFridge: () -> Unit = {},
+    fridgeMenuLabel: String = "🧊 Link to fridge",
+    syncLabel: String? = null,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
@@ -79,8 +82,12 @@ fun HomeScreen(
                             DropdownMenuItem(text = { Text("⤓ Export all cards", style = Type.body) }, onClick = { menuOpen = false; onExportAll() })
                             DropdownMenuItem(text = { Text("⤒ Import cards", style = Type.body) }, onClick = { menuOpen = false; onImport() })
                             DropdownMenuItem(text = { Text("✉ Your name on shared cards", style = Type.body) }, onClick = { menuOpen = false; onEditName() })
+                            DropdownMenuItem(text = { Text(fridgeMenuLabel, style = Type.body) }, onClick = { menuOpen = false; onFridge() })
                         }
                     }
+                }
+                if (syncLabel != null) {
+                    Text(syncLabel, style = Type.body.copy(fontSize = 15.sp, color = Palette.Cream.copy(alpha = 0.85f)), maxLines = 1)
                 }
                 Spacer(Modifier.padding(top = 8.dp))
                 SearchField(query) { query = it }

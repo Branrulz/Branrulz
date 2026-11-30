@@ -41,9 +41,10 @@ Family Hub fridges from different years run different browser engines, so this a
 
 It does use CSS Grid, which needs roughly Chrome 57 or newer. The Tizen back key goes back a screen, and the screen is kept awake through Tizen's power API (the `power` privilege in `config.xml`).
 
-## Not on the fridge yet
-- **Syncing with your phone:** the fridge keeps its own cards. Fridges don't have NFC for phone tapping, so getting cards from the phone app onto the fridge will need a small sync service. That's the next big step.
-- **Scanning photos/PDFs:** do it on the phone. Once syncing exists, scanned cards will appear on the fridge.
+## Syncing with your phones
+Tap **📱 Link a phone** on the fridge to get an 8-character code. On the phone, choose **⋯ → Link to fridge** and type it. After that, the recipe box stays in step both ways through the [sync service](../sync-server/), including cards that arrived by tapping phones or were scanned from photos and PDFs on the phone.
+
+First deploy the sync service, then put its address in `js/config.js`. Until then, the fridge works on its own.
 
 ## Files
 - `config.xml`: Tizen app settings
@@ -53,4 +54,5 @@ It does use CSS Grid, which needs roughly Chrome 57 or newer. The Tizen back key
 - `js/app.js`: the desk, open card, editing, timer bar and clock
 - `js/cook.js`: cooking mode and keeping the screen on
 - `js/timers.js`: finding times in steps, countdowns and the alarm
+- `js/sync.js`, `js/config.js`: linking phones and syncing cards
 - `fonts/`, `licenses/`: Caveat and Patrick Hand, under the SIL Open Font License

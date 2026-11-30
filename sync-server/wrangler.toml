@@ -1,0 +1,9 @@
+name = "recipe-box-sync"
+main = "src/worker.js"
+compatibility_date = "2025-06-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "recipe-box-sync"
+# Paste the id that `npx wrangler d1 create recipe-box-sync` prints:
+database_id = "REPLACE_WITH_YOUR_DATABASE_ID"

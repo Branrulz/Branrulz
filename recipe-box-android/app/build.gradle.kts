@@ -16,6 +16,9 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+        // Address of the sync service (sync-server/) once it's deployed. Set it in
+        // gradle.properties as recipeBoxSyncUrl=https://..., or type it in the app.
+        buildConfigField("String", "SYNC_URL", "\"${project.findProperty("recipeBoxSyncUrl") ?: ""}\"")
     }
 
     buildTypes {
@@ -38,6 +41,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

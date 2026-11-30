@@ -14,6 +14,10 @@
         <h1 class="brand">Recipe Box</h1>
         <div class="clock" id="clock" aria-live="off"></div>
       </div>
+      <div class="topbar-row sync-row">
+        <span class="sync-status" id="syncStatus" aria-live="polite"></span>
+        <button class="btn btn-small" id="linkBtn">📱 Link a phone</button>
+      </div>
       <div class="topbar-row">
         <input id="search" type="search" placeholder="Search recipes or ingredients…" aria-label="Search recipes" />
         <button class="btn btn-primary" id="newBtn">+ New card</button>
@@ -112,6 +116,18 @@
     </div>
   </div>
 
+  <!-- ===== Link a phone: shows the code to type on the phone ===== -->
+  <div class="overlay" id="linkOverlay" hidden>
+    <div class="card confirm-card link-card">
+      <p class="label">Link a phone</p>
+      <p class="confirm-text">On your phone, open Recipe Box, tap <b>⋯ → Link to fridge</b> and type:</p>
+      <p class="link-code" id="linkCode">…</p>
+      <p class="hint" id="linkHint"></p>
+      <p class="confirm-text small">Cards on your phone will show up here, and cards you write here will show up on your phone.</p>
+      <div class="actions"><button class="btn btn-primary btn-big" id="linkDone">Done</button></div>
+    </div>
+  </div>
+
   <!-- ===== Timer finished ===== -->
   <div class="overlay alarm" id="alarm" hidden>
     <div class="card confirm-card">
@@ -121,9 +137,11 @@
     </div>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/store.js"></script>
   <script src="js/timers.js"></script>
   <script src="js/app.js"></script>
   <script src="js/cook.js"></script>
+  <script src="js/sync.js"></script>
 </body>
 </html>

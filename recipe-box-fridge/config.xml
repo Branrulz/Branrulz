@@ -16,6 +16,10 @@
     <name>Recipe Box</name>
     <description>Your recipe cards on the fridge, with a step-by-step cooking mode and kitchen timers.</description>
     <feature name="http://tizen.org/feature/screen.size.all" />
+    <!-- Talks to the Recipe Box sync service to share cards with the family's phones.
+         Narrow "*" to your sync service's address once it's deployed. -->
+    <access origin="*" subdomains="true" />
+    <tizen:privilege name="http://tizen.org/privilege/internet" />
     <!-- Keeps the screen on while you're cooking. -->
     <tizen:privilege name="http://tizen.org/privilege/power" />
     <tizen:setting screen-orientation="auto-rotation"

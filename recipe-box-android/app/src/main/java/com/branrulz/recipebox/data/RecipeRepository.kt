@@ -6,10 +6,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import java.io.File
 
-/** Keeps the recipe box in a JSON file in the app's private storage. */
+/**
+ * Keeps the recipe box in a JSON file in the app's private storage.
+ *
+ * Deleted cards are kept as small markers (deleted = true) so the deletion can
+ * sync to the fridge and other phones; [recipes] only shows the live cards.
+ */
 class RecipeRepository(private val file: File) {
 
-    private val _recipes = MutableStateFlow(load())
+    /** Every card, including deletion markers. */
+    private var all: List<Recipe> = load()
+    private val _recipes = MutableStateFlow(all.filterNot { it.deleted })
     val recipes: StateFlow<List<Recipe>> = _recipes.asStateFlow()
 
     fun get(id: String?): Recipe? = _recipes.value.firstOrNull { it.id == id }
@@ -17,20 +24,44 @@ class RecipeRepository(private val file: File) {
     fun findByTitle(title: String): Recipe? =
         _recipes.value.firstOrNull { it.title.equals(title.trim(), ignoreCase = true) }
 
-    fun upsert(recipe: Recipe) {
-        val list = _recipes.value
-        val updated = if (list.any { it.id == recipe.id }) list.map { if (it.id == recipe.id) recipe else it } else list + recipe
-        commit(updated)
-    }
+    @Synchronized
+    fun upsert(recipe: Recipe) = commit(put(all, recipe))
 
-    fun delete(id: String) = commit(_recipes.value.filterNot { it.id == id })
+    @Synchronized
+    fun delete(id: String) = commit(put(all, Recipe.deletedMarker(id)))
 
     /** Adds a recipe received from another phone as a brand-new card. */
+    @Synchronized
     fun addReceived(recipe: Recipe): Recipe {
         val fresh = recipe.copy(id = Recipe.newId(), updated = System.currentTimeMillis())
-        commit(_recipes.value + fresh)
+        commit(all + fresh)
         return fresh
     }
+
+    // ---------- Sync ----------
+
+    /** Every card (deletions too) edited after [time], for sending to the sync service. */
+    @Synchronized
+    fun changedSince(time: Long): List<Recipe> = all.filter { it.updated > time }
+
+    /** Takes cards from the sync service unless this phone has a newer edit. Returns how many changed. */
+    @Synchronized
+    fun applyRemote(incoming: List<Recipe>): Int {
+        var list = all
+        var changed = 0
+        for (r in incoming) {
+            val mine = list.firstOrNull { it.id == r.id }
+            if (mine == null || r.updated > mine.updated) {
+                list = put(list, r)
+                changed++
+            }
+        }
+        if (changed > 0) commit(list)
+        return changed
+    }
+
+    private fun put(list: List<Recipe>, r: Recipe): List<Recipe> =
+        if (list.any { it.id == r.id }) list.map { if (it.id == r.id) r else it } else list + r
 
     data class ImportResult(val added: Int, val updated: Int)
 
@@ -40,17 +71,19 @@ class RecipeRepository(private val file: File) {
         return incoming.count { it.id in ids }
     }
 
+    @Synchronized
     fun import(incoming: List<Recipe>): ImportResult {
         val byId = LinkedHashMap<String, Recipe>()
-        _recipes.value.forEach { byId[it.id] = it }
+        all.forEach { byId[it.id] = it }
         var updated = 0
-        incoming.forEach { if (byId.put(it.id, it) != null) updated++ }
+        incoming.forEach { if (byId.put(it.id, it)?.deleted == false) updated++ }
         commit(byId.values.toList())
         return ImportResult(added = incoming.size - updated, updated = updated)
     }
 
     private fun commit(list: List<Recipe>) {
-        _recipes.value = list
+        all = list
+        _recipes.value = list.filterNot { it.deleted }
         save(list)
     }
 

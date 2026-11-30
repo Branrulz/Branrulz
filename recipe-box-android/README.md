@@ -31,6 +31,13 @@ Recipe Box reads the text and sorts it into title, servings, time, ingredients, 
 - For PDFs, the first 4 pages are read.
 - The sorting logic is in `scan/RecipeParser.kt` and is tested against cookbook, website, recipe-card and all-caps layouts (`RecipeParserTest.kt`).
 
+## Syncing with your fridge
+Choose **⋯ → Link to fridge** and type the code your Samsung fridge shows under **📱 Link a phone**. After that:
+- Cards you add, edit or delete on the phone show up on the fridge within about 30 seconds, and the other way round.
+- That includes cards received by tapping phones and cards scanned from photos.
+
+This works through the [sync service](../sync-server/), which you deploy once to a free Cloudflare account. The phone asks for the service's address the first time you link, or you can build it in with `recipeBoxSyncUrl=https://...` in `gradle.properties`.
+
 ## Other features
 - Lined index cards on a wooden desk, in 5 colors, with handwriting fonts
 - Tap the folded corner to flip a card between ingredients and directions

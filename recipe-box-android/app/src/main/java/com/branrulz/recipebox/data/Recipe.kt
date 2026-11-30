@@ -28,6 +28,8 @@ data class Recipe(
      * then everyone who passed it along. Empty for cards you wrote yourself.
      */
     val passedFrom: List<String> = emptyList(),
+    /** A deleted card, kept as a marker so the deletion can sync to other devices. */
+    val deleted: Boolean = false,
 ) {
     /** "From Jo", "From Jo · passed along by Sam → Alex", or null for your own cards. */
     val fromLine: String?
@@ -49,6 +51,8 @@ data class Recipe(
     companion object {
         fun newId(): String = UUID.randomUUID().toString()
 
+        fun deletedMarker(id: String) = Recipe(id = id, title = "", deleted = true, updated = System.currentTimeMillis())
+
         /** Splits text typed one-item-per-line into a clean list. */
         fun lines(text: String): List<String> = text.split("\n").map { it.trim() }.filter { it.isNotEmpty() }
     }
@@ -61,7 +65,11 @@ data class Recipe(
 object RecipeJson {
     private const val APP = "recipe-cards"
 
-    fun toJson(r: Recipe): JSONObject = JSONObject()
+    fun toJson(r: Recipe): JSONObject =
+        if (r.deleted) JSONObject().put("id", r.id).put("deleted", true).put("updated", r.updated)
+        else fullJson(r)
+
+    private fun fullJson(r: Recipe): JSONObject = JSONObject()
         .put("id", r.id)
         .put("title", r.title)
         .put("category", r.category)
@@ -74,7 +82,11 @@ object RecipeJson {
         .put("updated", r.updated)
         .put("from", JSONArray(r.passedFrom))
 
-    fun fromJson(o: JSONObject): Recipe = Recipe(
+    fun fromJson(o: JSONObject): Recipe =
+        if (o.optBoolean("deleted")) Recipe(id = o.optString("id").ifBlank { Recipe.newId() }, title = "", deleted = true, updated = o.optLong("updated", System.currentTimeMillis()))
+        else fullFromJson(o)
+
+    private fun fullFromJson(o: JSONObject): Recipe = Recipe(
         id = o.optString("id").ifBlank { Recipe.newId() },
         title = o.optString("title").trim().ifBlank { "Untitled" },
         category = o.optString("category").trim(),
@@ -117,7 +129,7 @@ object RecipeJson {
             }
             else -> throw IllegalArgumentException("This isn't a recipe file.")
         }
-        val recipes = (0 until items.length()).mapNotNull { items.optJSONObject(it) }.map { fromJson(it) }
+        val recipes = (0 until items.length()).mapNotNull { items.optJSONObject(it) }.map { fromJson(it) }.filterNot { it.deleted }
         if (recipes.isEmpty()) throw IllegalArgumentException("No recipe cards found in this file.")
         return recipes
     }
