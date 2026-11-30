@@ -58,6 +58,8 @@ dependencies {
     // Reads text in recipe photos and PDFs, on the phone (nothing uploaded). The Play Services
     // version keeps the app small; the phone downloads the reading model once, in the background.
     implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
+    // Reads which way up a camera photo was taken.
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")

@@ -43,6 +43,15 @@ import com.branrulz.recipebox.data.Recipe
 import com.branrulz.recipebox.data.RecipeJson
 import com.branrulz.recipebox.data.RecipeRepository
 import com.branrulz.recipebox.data.Profile
+import com.branrulz.recipebox.data.Incoming
+import com.branrulz.recipebox.data.PhotoStore
+import com.branrulz.recipebox.ui.LocalPhotoLoader
+import com.branrulz.recipebox.ui.PhotoPicker
+import androidx.activity.result.PickVisualMediaRequest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.branrulz.recipebox.ui.loader
+import androidx.compose.runtime.CompositionLocalProvider
 import com.branrulz.recipebox.sync.SyncClient
 import com.branrulz.recipebox.sync.SyncManager
 import com.branrulz.recipebox.sync.SyncStatus
@@ -75,7 +84,8 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
-    private val repo by lazy { RecipeRepository(File(filesDir, "recipes.json")) }
+    private val photoStore by lazy { PhotoStore(this) }
+    private val repo by lazy { RecipeRepository(File(filesDir, "recipes.json"), photoStore) }
     private val profile by lazy { Profile(this) }
     private val sync by lazy { SyncManager(this, repo) }
 
@@ -86,7 +96,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) takeSharedFile(intent)
-        setContent { RecipeBoxTheme { App() } }
+        setContent {
+            RecipeBoxTheme {
+                CompositionLocalProvider(LocalPhotoLoader provides photoStore.loader()) { App() }
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -120,7 +134,7 @@ class MainActivity : ComponentActivity() {
         var sendingId by rememberSaveable { mutableStateOf<String?>(null) }
         var receiving by rememberSaveable { mutableStateOf(false) }
         var exportJson by remember { mutableStateOf<String?>(null) }
-        var pendingImport by remember { mutableStateOf<List<Recipe>?>(null) }
+        var pendingImport by remember { mutableStateOf<List<Incoming>?>(null) }
         var scanDraft by remember { mutableStateOf<Recipe?>(null) }
         var scanning by remember { mutableStateOf(false) }
         var photoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
@@ -151,7 +165,7 @@ class MainActivity : ComponentActivity() {
                 return
             }
             sendingId = recipe.id
-            NfcTrade.startSending(this, recipe, profile.name)
+            NfcTrade.startSending(this, recipe, profile.name, recipe.photoId?.let(photoStore::small))
         }
 
         // NFC can be switched on/off in settings while we're away, so re-check on resume.
@@ -172,11 +186,11 @@ class MainActivity : ComponentActivity() {
             }
         }
         fun export(fileName: String, list: List<Recipe>) {
-            exportJson = RecipeJson.exportBox(list)
+            exportJson = RecipeJson.exportBox(list, photoStore::full) // full-size photos go in the file
             exportLauncher.launch(fileName)
         }
 
-        fun finishImport(incoming: List<Recipe>) {
+        fun finishImport(incoming: List<Incoming>) {
             val result = repo.import(incoming)
             toast("Imported ${incoming.size} card${if (incoming.size == 1) "" else "s"}: ${result.added} new, ${result.updated} updated.")
         }
@@ -184,7 +198,7 @@ class MainActivity : ComponentActivity() {
             if (uri == null) return@rememberLauncherForActivityResult
             try {
                 val text = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: return@rememberLauncherForActivityResult
-                val incoming = RecipeJson.parseImport(text)
+                val incoming = RecipeJson.parseIncoming(text)
                 if (repo.countExisting(incoming) > 0) pendingImport = incoming else finishImport(incoming)
             } catch (e: Exception) {
                 toast("That file couldn't be imported. ${if (e is IllegalArgumentException) e.message else "It isn't a valid recipe file."}")
@@ -223,6 +237,50 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        // ---------- Card photos ----------
+        var onPhotoPicked by remember { mutableStateOf<((String) -> Unit)?>(null) }
+        var cameraPhotoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+        fun keepPhoto(uri: Uri) {
+            scope.launch {
+                try {
+                    val id = withContext(Dispatchers.IO) { photoStore.importFrom(this@MainActivity, uri) }
+                    onPhotoPicked?.invoke(id)
+                } catch (e: PhotoStore.PhotoException) {
+                    toast(e.message ?: "Couldn't use that photo.")
+                } catch (e: Exception) {
+                    toast("Couldn't use that photo.")
+                } finally {
+                    onPhotoPicked = null
+                }
+            }
+        }
+        val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) keepPhoto(uri) }
+        val photoCameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+            val uri = cameraPhotoUri
+            if (ok && uri != null) keepPhoto(uri)
+        }
+        val photoPicker = remember {
+            object : PhotoPicker {
+                override fun pick(fromCamera: Boolean, onPicked: (String) -> Unit) {
+                    onPhotoPicked = onPicked
+                    if (fromCamera) {
+                        val dir = File(cacheDir, "scans").apply { mkdirs() }
+                        val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", File(dir, "card-photo-${System.currentTimeMillis()}.jpg"))
+                        cameraPhotoUri = uri
+                        try {
+                            photoCameraLauncher.launch(uri)
+                        } catch (e: ActivityNotFoundException) {
+                            toast("No camera app found. Choose a photo instead.")
+                        }
+                    } else {
+                        galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }
+                }
+
+                override fun discard(photoId: String) = photoStore.delete(photoId)
+            }
+        }
+
         // ---------- Screens ----------
         when {
             screen.startsWith("view:") -> {
@@ -244,6 +302,7 @@ class MainActivity : ComponentActivity() {
                 val existing = repo.get(screen.removePrefix("edit:"))
                 EditScreen(
                     existing = existing,
+                    photos = photoPicker,
                     onSave = { saved ->
                         repo.upsert(saved)
                         screen = "view:${saved.id}"
@@ -259,6 +318,7 @@ class MainActivity : ComponentActivity() {
                     EditScreen(
                         existing = null,
                         draft = draft,
+                        photos = photoPicker,
                         onSave = { saved ->
                             repo.upsert(saved)
                             scanDraft = null
@@ -330,7 +390,7 @@ class MainActivity : ComponentActivity() {
                 duplicateOf = got?.let { repo.findByTitle(it.recipe.title) },
                 onOpenNfcSettings = ::openNfcSettings,
                 onAccept = { r ->
-                    val saved = repo.addReceived(r)
+                    val saved = repo.addReceived(Incoming(r, got?.photo))
                     NfcTrade.stopReceiving(this)
                     receiving = false
                     screen = "view:${saved.id}"

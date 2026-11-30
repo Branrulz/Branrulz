@@ -183,6 +183,19 @@ fun DeskCard(recipe: Recipe, onClick: () -> Unit, modifier: Modifier = Modifier)
                 }
             }
         }
+        // A small Polaroid clipped to the corner.
+        recipe.photoId?.let { pid ->
+            Polaroid(
+                pid,
+                small = true,
+                tilt = 6f,
+                border = 4.dp,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = (-14).dp, y = (-12).dp)
+                    .size(width = 84.dp, height = 96.dp),
+            )
+        }
         // A strip of tape holding the card down.
         Box(
             Modifier

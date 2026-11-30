@@ -26,8 +26,8 @@ class SyncIntegrationTest {
         override var cursor = 0L
     }
 
-    private fun phone(token: String) = Triple(
-        RecipeRepository(File(Files.createTempDirectory("phone").toFile(), "recipes.json")),
+    private fun phone(token: String, photos: PhotoTest.MemoryPhotos = PhotoTest.MemoryPhotos()) = Triple(
+        RecipeRepository(File(Files.createTempDirectory("phone").toFile(), "recipes.json"), photos),
         SyncClient(url!!, token),
         MemoryState(),
     )
@@ -39,12 +39,17 @@ class SyncIntegrationTest {
         val code = SyncClient(url, tokenA).pairCode()
         val tokenB = SyncClient(url).pair(code)
 
-        val (repoA, clientA, stateA) = phone(tokenA)
-        val (repoB, clientB, stateB) = phone(tokenB)
-        repoA.upsert(Recipe(title = "Phone A Lasagna", ingredients = listOf("noodles")))
+        val photosA = PhotoTest.MemoryPhotos()
+        val photosB = PhotoTest.MemoryPhotos()
+        val (repoA, clientA, stateA) = phone(tokenA, photosA)
+        val (repoB, clientB, stateB) = phone(tokenB, photosB)
+        photosA.files["lasagna-photo"] = kotlin.random.Random(7).nextBytes(40_000)
+        repoA.upsert(Recipe(title = "Phone A Lasagna", ingredients = listOf("noodles"), photoId = "lasagna-photo"))
         SyncEngine(repoA, clientA, stateA).sync()
         SyncEngine(repoB, clientB, stateB).sync()
-        assertTrue(repoB.recipes.value.any { it.title == "Phone A Lasagna" })
+        val lasagnaOnB = repoB.recipes.value.single { it.title == "Phone A Lasagna" }
+        assertEquals("the photo came along", "lasagna-photo", lasagnaOnB.photoId)
+        assertTrue("as the small version", photosB.files["lasagna-photo"]!!.contentEquals(photosA.small("lasagna-photo")))
 
         val chili = repoB.get("sample-chili")!!
         repoB.upsert(chili.copy(title = "Spicy Chili", updated = System.currentTimeMillis() + 10))

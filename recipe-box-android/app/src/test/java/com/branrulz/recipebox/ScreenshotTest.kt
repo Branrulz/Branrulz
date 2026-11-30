@@ -19,6 +19,16 @@ import com.branrulz.recipebox.ui.ReceiveSheet
 import com.branrulz.recipebox.ui.RecipeBoxTheme
 import com.branrulz.recipebox.ui.SendSheet
 import com.branrulz.recipebox.ui.woodDesk
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import com.branrulz.recipebox.ui.LocalLoadPhotosImmediately
+import com.branrulz.recipebox.ui.LocalPhotoLoader
 import org.junit.Rule
 import org.junit.Test
 
@@ -33,11 +43,56 @@ class ScreenshotTest {
 
     private val pancakes = SampleRecipes.all[0]
 
-    private fun snap(content: @Composable () -> Unit) = paparazzi.snapshot { RecipeBoxTheme { content() } }
+    private fun snap(content: @Composable () -> Unit) = paparazzi.snapshot {
+        RecipeBoxTheme { CompositionLocalProvider(LocalPhotoLoader provides { _, _ -> fakeDish }, LocalLoadPhotosImmediately provides true) { content() } }
+    }
+
+    /** A stand-in food photo for screenshots: a plate of something golden on a wooden table. */
+    private val fakeDish: ImageBitmap by lazy {
+        val bmp = Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        c.drawColor(0xFF8B5A2B.toInt())
+        p.color = 0xFF7A4E25.toInt()
+        for (y in 0 until 600 step 46) c.drawRect(0f, y.toFloat(), 600f, y + 6f, p)
+        p.color = 0xFFF4F1EA.toInt(); c.drawCircle(300f, 300f, 230f, p)
+        p.color = 0xFFE4E0D6.toInt(); c.drawCircle(300f, 300f, 175f, p)
+        p.color = 0xFFE0A94A.toInt(); c.drawCircle(280f, 290f, 120f, p)
+        p.color = 0xFFD8962F.toInt(); c.drawCircle(320f, 320f, 110f, p)
+        p.color = 0xFFF3E3A8.toInt(); c.drawRoundRect(RectF(270f, 250f, 340f, 300f), 12f, 12f, p)
+        p.color = 0xFF6B3A1C.toInt(); c.drawCircle(250f, 340f, 14f, p); c.drawCircle(350f, 270f, 12f, p)
+        bmp.asImageBitmap()
+    }
+
+    private val withPhoto = SampleRecipes.all[0].copy(photoId = "photo-1")
 
     @Test fun home() = snap {
         HomeScreen(SampleRecipes.all, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {})
     }
+
+    @Test fun homeWithPhotos() = snap {
+        val cards = SampleRecipes.all.mapIndexed { i, r -> if (i != 2) r.copy(photoId = "p$i") else r }
+        HomeScreen(cards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {})
+    }
+
+    @Test fun cardWithPhoto() = snap {
+        CardScreen(withPhoto, onClose = {}, onEdit = {}, onDelete = {}, onSend = {}, onExport = {})
+    }
+
+    @Test fun editWithPhoto() = snap {
+        EditScreen(withPhoto, onSave = {}, onCancel = {}, photos = object : com.branrulz.recipebox.ui.PhotoPicker {
+            override fun pick(fromCamera: Boolean, onPicked: (String) -> Unit) = Unit
+            override fun discard(photoId: String) = Unit
+        })
+    }
+
+    @Test fun receivedWithPhoto() = snap {
+        val r: Recipe = SampleRecipes.all[1].copy(passedFrom = listOf("Grandma Jo"))
+        val jpeg = java.io.ByteArrayOutputStream().also { fakeDishBitmap().compress(Bitmap.CompressFormat.JPEG, 70, it) }.toByteArray()
+        OnDesk { ReceiveSheet(ReceiveState.Got(r, jpeg), NfcStatus.READY, null, {}, {}, {}, {}, inDialog = false) }
+    }
+
+    private fun fakeDishBitmap(): Bitmap = fakeDish.asAndroidBitmap()
 
     @Test fun cardFront() = snap {
         CardScreen(pancakes, onClose = {}, onEdit = {}, onDelete = {}, onSend = {}, onExport = {})
@@ -93,7 +148,7 @@ class ScreenshotTest {
 
     @Test fun receiveGot() = snap {
         val r: Recipe = SampleRecipes.all[1].copy(passedFrom = listOf("Grandma Jo", "Sam"))
-        OnDesk { ReceiveSheet(ReceiveState.Got(r), NfcStatus.READY, r, {}, {}, {}, {}, inDialog = false) }
+        OnDesk { ReceiveSheet(ReceiveState.Got(r, null), NfcStatus.READY, r, {}, {}, {}, {}, inDialog = false) }
     }
 
     @Test fun nfcOff() = snap {

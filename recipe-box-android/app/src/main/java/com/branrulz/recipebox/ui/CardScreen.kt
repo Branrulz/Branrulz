@@ -11,7 +11,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -57,6 +61,7 @@ fun CardScreen(
 ) {
     var flipped by rememberSaveable(recipe.id) { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var viewingPhoto by remember { mutableStateOf(false) }
     val rotation by animateFloatAsState(if (flipped) 180f else 0f, tween(600), label = "flip")
 
     BackHandler(onBack = onClose)
@@ -83,6 +88,20 @@ fun CardScreen(
                     CardFace(recipe.color, "Directions ↻", onFlip = { flipped = true }, fromLine = recipe.fromLine) {
                         CardTitle(recipe, titleSize = 34.sp)
                         if (recipe.metaLine.isNotEmpty()) LineText(recipe.metaLine, bigBody.copy(color = Palette.InkSoft))
+                        recipe.photoId?.let { pid ->
+                            // Exactly 7 ruled lines tall, so the writing below stays on the lines.
+                            Box(Modifier.fillMaxWidth().height(lineDp() * 7), contentAlignment = Alignment.Center) {
+                                Polaroid(
+                                    pid,
+                                    small = false,
+                                    tilt = -2f,
+                                    modifier = Modifier
+                                        .fillMaxHeight(0.9f)
+                                        .aspectRatio(0.95f)
+                                        .clickable(onClickLabel = "See the photo bigger") { viewingPhoto = true },
+                                )
+                            }
+                        }
                         LineText("Ingredients", bigLabel)
                         if (recipe.ingredients.isEmpty()) LineText("None listed", bigBody.copy(color = Palette.InkSoft))
                         recipe.ingredients.forEach { ListLine("•", it, style = bigBody) }
@@ -117,6 +136,8 @@ fun CardScreen(
             InkButton("Close", onClick = onClose)
         }
     }
+
+    if (viewingPhoto && recipe.photoId != null) PhotoViewer(recipe.photoId) { viewingPhoto = false }
 
     if (confirmDelete) {
         AlertDialog(

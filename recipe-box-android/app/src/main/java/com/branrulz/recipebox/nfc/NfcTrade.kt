@@ -34,7 +34,7 @@ sealed interface ReceiveState {
     data object Idle : ReceiveState
     data object Waiting : ReceiveState
     data class Receiving(val received: Int, val total: Int) : ReceiveState
-    data class Got(val recipe: Recipe) : ReceiveState
+    class Got(val recipe: Recipe, val photo: ByteArray?) : ReceiveState
     /** Something went wrong; the phone keeps listening so they can just tap again. */
     data class Retry(val message: String) : ReceiveState
 }
@@ -67,8 +67,10 @@ object NfcTrade {
 
     // ---------- Sending ----------
 
-    fun startSending(activity: Activity, recipe: Recipe, senderName: String) {
-        val payload = TradeCodec.encode(recipe, senderName)
+    fun startSending(activity: Activity, recipe: Recipe, senderName: String, photo: ByteArray? = null) {
+        // The photo rides along if it fits; otherwise the card goes without it.
+        val withPhoto = photo?.let { TradeCodec.encode(recipe, senderName, it) }
+        val payload = withPhoto?.takeIf { it.size <= TradeProtocol.MAX_PAYLOAD } ?: TradeCodec.encode(recipe, senderName)
         if (payload.size > TradeProtocol.MAX_PAYLOAD) {
             _send.value = SendState.Failed("This recipe is too long to send by tapping. Use Export card instead.")
             return
@@ -151,8 +153,8 @@ object NfcTrade {
                 transceive = { iso.transceive(it) },
                 onProgress = { got, total -> _receive.value = ReceiveState.Receiving(got, total) },
             )
-            val recipe = TradeCodec.decode(bytes)
-            _receive.value = ReceiveState.Got(recipe)
+            val got = TradeCodec.decodeWithPhoto(bytes)
+            _receive.value = ReceiveState.Got(got.recipe, got.photo)
             vibrate(activity.applicationContext, success = true)
             activity.runOnUiThread { pauseReader(activity) }
         } catch (e: TradeProtocol.TradeException) {

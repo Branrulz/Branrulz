@@ -1,11 +1,13 @@
 package com.branrulz.recipebox.nfc
 
 import com.branrulz.recipebox.data.CardColor
+import com.branrulz.recipebox.data.Incoming
 import com.branrulz.recipebox.data.Provenance
 import com.branrulz.recipebox.data.Recipe
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.util.Base64
 import java.util.zip.Deflater
 import java.util.zip.Inflater
 
@@ -16,8 +18,11 @@ import java.util.zip.Inflater
  */
 object TradeCodec {
 
-    /** [sender] is added to the end of the card's "passed along" chain. */
-    fun encode(r: Recipe, sender: String): ByteArray {
+    /**
+     * [sender] is added to the end of the card's "passed along" chain. [photo] is
+     * the card's small photo, if it has one.
+     */
+    fun encode(r: Recipe, sender: String, photo: ByteArray? = null): ByteArray {
         val json = JSONObject()
             .put("t", r.title)
             .put("c", r.category)
@@ -28,16 +33,26 @@ object TradeCodec {
             .put("d", JSONArray(r.steps))
             .put("n", r.notes)
             .put("f", JSONArray(Provenance.withSender(r.passedFrom, sender)))
-            .toString()
-        return deflate(json.toByteArray(Charsets.UTF_8))
+        if (photo != null) json.put("p", Base64.getEncoder().encodeToString(photo))
+        return deflate(json.toString().toByteArray(Charsets.UTF_8))
     }
 
-    fun decode(bytes: ByteArray): Recipe {
-        val o = try {
-            JSONObject(String(inflate(bytes), Charsets.UTF_8))
-        } catch (e: Exception) {
-            throw TradeProtocol.TradeException("Couldn't read the recipe that was sent.")
-        }
+    /** The card plus its photo's bytes, if a photo came along. */
+    fun decodeWithPhoto(bytes: ByteArray): Incoming {
+        val o = parse(bytes)
+        val photo = o.optString("p").takeIf { it.isNotBlank() }?.let { runCatching { Base64.getDecoder().decode(it) }.getOrNull() }
+        return Incoming(toRecipe(o), photo)
+    }
+
+    fun decode(bytes: ByteArray): Recipe = toRecipe(parse(bytes))
+
+    private fun parse(bytes: ByteArray): JSONObject = try {
+        JSONObject(String(inflate(bytes), Charsets.UTF_8))
+    } catch (e: Exception) {
+        throw TradeProtocol.TradeException("Couldn't read the recipe that was sent.")
+    }
+
+    private fun toRecipe(o: JSONObject): Recipe {
         val title = o.optString("t").trim()
         if (title.isEmpty()) throw TradeProtocol.TradeException("Couldn't read the recipe that was sent.")
         fun list(key: String): List<String> {

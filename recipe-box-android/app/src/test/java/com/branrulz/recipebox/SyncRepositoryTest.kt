@@ -1,5 +1,6 @@
 package com.branrulz.recipebox
 
+import com.branrulz.recipebox.data.Incoming
 import com.branrulz.recipebox.data.Recipe
 import com.branrulz.recipebox.data.RecipeJson
 import com.branrulz.recipebox.data.RecipeRepository
@@ -31,15 +32,15 @@ class SyncRepositoryTest {
     @Test fun newestEditWinsWhenCardsArriveFromTheFridge() {
         val repo = newRepo()
         val mine = repo.recipes.value.first()
-        assertEquals(0, repo.applyRemote(listOf(mine.copy(title = "Older fridge edit", updated = mine.updated - 1000))))
+        assertEquals(0, repo.applyRemote(listOf(Incoming(mine.copy(title = "Older fridge edit", updated = mine.updated - 1000)))))
         assertEquals(mine.title, repo.get(mine.id)!!.title)
-        assertEquals(1, repo.applyRemote(listOf(mine.copy(title = "Newer fridge edit", updated = mine.updated + 1000))))
+        assertEquals(1, repo.applyRemote(listOf(Incoming(mine.copy(title = "Newer fridge edit", updated = mine.updated + 1000)))))
         assertEquals("Newer fridge edit", repo.get(mine.id)!!.title)
 
         val fromFridge = Recipe(title = "Fridge Soup", updated = 5)
-        repo.applyRemote(listOf(fromFridge))
+        repo.applyRemote(listOf(Incoming(fromFridge)))
         assertEquals("Fridge Soup", repo.get(fromFridge.id)!!.title)
-        repo.applyRemote(listOf(Recipe.deletedMarker(fromFridge.id)))
+        repo.applyRemote(listOf(Incoming(Recipe.deletedMarker(fromFridge.id))))
         assertNull("deleted on the fridge, gone here", repo.get(fromFridge.id))
     }
 

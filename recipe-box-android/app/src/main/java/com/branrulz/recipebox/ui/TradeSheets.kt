@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
@@ -92,6 +94,14 @@ fun ReceiveSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
             state.recipe.fromLine?.let { Centered("✉ $it", color = Palette.Ink) }
+            val photo = androidx.compose.runtime.remember(state) {
+                state.photo?.let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }?.asImageBitmap()
+            }
+            if (photo != null) {
+                Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                    Polaroid(photo, tilt = -3f, modifier = Modifier.size(width = 150.dp, height = 170.dp))
+                }
+            }
             if (state.recipe.metaLine.isNotEmpty()) Centered(state.recipe.metaLine, color = Palette.InkSoft)
             Centered("${state.recipe.ingredients.size} ingredients · ${state.recipe.steps.size} steps", color = Palette.InkSoft)
             if (duplicateOf != null) Centered("You already have a card called \"${duplicateOf.title}\". Adding keeps both.", color = Palette.RedText)

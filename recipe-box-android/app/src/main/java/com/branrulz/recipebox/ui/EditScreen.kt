@@ -21,7 +21,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -44,7 +47,13 @@ import com.branrulz.recipebox.data.CardColor
 import com.branrulz.recipebox.data.Recipe
 
 @Composable
-fun EditScreen(existing: Recipe?, onSave: (Recipe) -> Unit, onCancel: () -> Unit, draft: Recipe? = null) {
+fun EditScreen(
+    existing: Recipe?,
+    onSave: (Recipe) -> Unit,
+    onCancel: () -> Unit,
+    draft: Recipe? = null,
+    photos: PhotoPicker? = null,
+) {
     // A draft is a new card filled in from a scan; the person checks it before saving.
     val start = existing ?: draft
     var title by rememberSaveable { mutableStateOf(start?.title ?: "") }
@@ -55,8 +64,16 @@ fun EditScreen(existing: Recipe?, onSave: (Recipe) -> Unit, onCancel: () -> Unit
     var steps by rememberSaveable { mutableStateOf(start?.steps?.joinToString("\n") ?: "") }
     var notes by rememberSaveable { mutableStateOf(start?.notes ?: "") }
     var color by rememberSaveable { mutableStateOf(start?.color ?: CardColor.WHITE) }
+    var photoId by rememberSaveable { mutableStateOf(start?.photoId) }
+    var photoMenu by remember { mutableStateOf(false) }
 
-    BackHandler(onBack = onCancel)
+    // A photo added here but never saved shouldn't be left behind.
+    fun cancel() {
+        photoId?.let { if (it != start?.photoId) photos?.discard(it) }
+        onCancel()
+    }
+
+    BackHandler(onBack = ::cancel)
 
     fun save() {
         if (title.isBlank()) return
@@ -72,6 +89,7 @@ fun EditScreen(existing: Recipe?, onSave: (Recipe) -> Unit, onCancel: () -> Unit
                 steps = Recipe.lines(steps),
                 notes = notes.trim(),
                 updated = System.currentTimeMillis(),
+                photoId = photoId,
             ),
         )
     }
@@ -104,6 +122,35 @@ fun EditScreen(existing: Recipe?, onSave: (Recipe) -> Unit, onCancel: () -> Unit
                     InlineField("Category", category, { category = it }, "Dinner", body, hint)
                     InlineField("Serves", servings, { servings = it }, "4", body, hint)
                     InlineField("Time", time, { time = it }, "30 min", body, hint)
+                    if (photos != null) {
+                        // Four ruled lines tall, so the writing below stays on the lines.
+                        Row(Modifier.fillMaxWidth().height(lineDp() * 4), verticalAlignment = Alignment.CenterVertically) {
+                            val current = photoId
+                            if (current != null) {
+                                Polaroid(current, small = true, tilt = -3f, border = 5.dp, modifier = Modifier.size(width = 92.dp, height = 106.dp))
+                                Column(Modifier.padding(start = 20.dp)) {
+                                    InkButton("📷 Change photo", onClick = { photoMenu = true })
+                                    InkButton("Remove photo", onClick = {
+                                        if (current != start?.photoId) photos.discard(current)
+                                        photoId = null
+                                    })
+                                }
+                            } else {
+                                InkButton("📷 Add a photo", onClick = { photoMenu = true })
+                            }
+                            DropdownMenu(expanded = photoMenu, onDismissRequest = { photoMenu = false }) {
+                                fun choose(camera: Boolean) {
+                                    photoMenu = false
+                                    photos.pick(camera) { newId ->
+                                        photoId?.let { if (it != start?.photoId) photos.discard(it) }
+                                        photoId = newId
+                                    }
+                                }
+                                DropdownMenuItem(text = { Text("📷 Take a photo", style = Type.body) }, onClick = { choose(camera = true) })
+                                DropdownMenuItem(text = { Text("🖼 Choose from your photos", style = Type.body) }, onClick = { choose(camera = false) })
+                            }
+                        }
+                    }
                     LineText("Ingredients  (one per line)", Type.label.copy(fontSize = 25.sp))
                     CardField(ingredients, { ingredients = it }, "2 cups flour\n1 tsp salt", body, minLines = 5)
                     LineText("Directions  (one step per line)", Type.label.copy(fontSize = 25.sp))
@@ -125,7 +172,7 @@ fun EditScreen(existing: Recipe?, onSave: (Recipe) -> Unit, onCancel: () -> Unit
             Modifier.fillMaxWidth().padding(top = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         ) {
-            InkButton("Cancel", onClick = onCancel)
+            InkButton("Cancel", onClick = ::cancel)
             InkButton("Save card", color = Palette.Yellow, enabled = title.isNotBlank(), onClick = ::save)
         }
     }
@@ -182,4 +229,12 @@ private fun Swatch(c: CardColor, selected: Boolean, onClick: () -> Unit) {
             .border(2.dp, if (selected) Palette.Ink else Palette.InkSoft, CircleShape)
             .clickable(role = Role.RadioButton, onClick = onClick),
     )
+}
+
+/** Lets the edit screen ask for a photo; the activity runs the camera or photo picker. */
+interface PhotoPicker {
+    /** Takes or picks a photo, saves it, and calls [onPicked] with its id. */
+    fun pick(fromCamera: Boolean, onPicked: (String) -> Unit)
+    /** Deletes a photo that was added but not kept. */
+    fun discard(photoId: String)
 }

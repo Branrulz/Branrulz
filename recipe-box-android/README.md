@@ -38,6 +38,14 @@ Choose **⋯ → Link to fridge** and type the code your Samsung fridge shows un
 
 This works through the [sync service](../sync-server/), which you deploy once to a free Cloudflare account. The phone asks for the service's address the first time you link, or you can build it in with `recipeBoxSyncUrl=https://...` in `gradle.properties`.
 
+## Photos on cards
+- **Add a photo** when you write or edit a card: tap **📷 Add a photo**, then take a picture or choose one from your photos. You can change or remove it any time.
+- The photo shows as a small Polaroid clipped to the card on the desk, and as a bigger taped-on Polaroid on the open card. Tap it to see it full screen.
+- Photos are shrunk to a sensible size (up to 1600 px) and turned the right way up. A small copy (360 px) is kept for sharing.
+- **Tap-to-trade** sends the small photo with the card. It adds only a second or two of holding the phones together.
+- **Fridge sync** sends the small photo.
+- **Exported files** include the full-size photo, so backups keep it.
+
 ## Other features
 - Lined index cards on a wooden desk, in 5 colors, with handwriting fonts
 - Tap the folded corner to flip a card between ingredients and directions

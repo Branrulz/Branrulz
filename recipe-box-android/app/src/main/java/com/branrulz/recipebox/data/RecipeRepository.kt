@@ -12,7 +12,7 @@ import java.io.File
  * Deleted cards are kept as small markers (deleted = true) so the deletion can
  * sync to the fridge and other phones; [recipes] only shows the live cards.
  */
-class RecipeRepository(private val file: File) {
+class RecipeRepository(private val file: File, val photos: PhotoFiles = NoPhotos) {
 
     /** Every card, including deletion markers. */
     private var all: List<Recipe> = load()
@@ -25,17 +25,39 @@ class RecipeRepository(private val file: File) {
         _recipes.value.firstOrNull { it.title.equals(title.trim(), ignoreCase = true) }
 
     @Synchronized
-    fun upsert(recipe: Recipe) = commit(put(all, recipe))
+    fun upsert(recipe: Recipe) {
+        val old = all.firstOrNull { it.id == recipe.id }
+        commit(put(all, recipe))
+        if (old?.photoId != recipe.photoId) dropPhotoIfUnused(old?.photoId)
+    }
 
     @Synchronized
-    fun delete(id: String) = commit(put(all, Recipe.deletedMarker(id)))
+    fun delete(id: String) {
+        val old = all.firstOrNull { it.id == id }
+        commit(put(all, Recipe.deletedMarker(id)))
+        dropPhotoIfUnused(old?.photoId)
+    }
 
     /** Adds a recipe received from another phone as a brand-new card. */
     @Synchronized
-    fun addReceived(recipe: Recipe): Recipe {
-        val fresh = recipe.copy(id = Recipe.newId(), updated = System.currentTimeMillis())
+    fun addReceived(incoming: Incoming): Recipe {
+        val photoId = incoming.photo?.let { bytes -> Recipe.newId().takeIf { photos.save(it, bytes) } }
+        val fresh = incoming.recipe.copy(id = Recipe.newId(), updated = System.currentTimeMillis(), photoId = photoId)
         commit(all + fresh)
         return fresh
+    }
+
+    /** Keeps a card's photo if it's already here or came along; otherwise the card arrives without one. */
+    private fun withPhoto(item: Incoming): Recipe {
+        val r = item.recipe
+        val pid = r.photoId ?: return r
+        if (photos.has(pid)) return r
+        val bytes = item.photo
+        return if (bytes != null && photos.save(pid, bytes)) r else r.copy(photoId = null)
+    }
+
+    private fun dropPhotoIfUnused(photoId: String?) {
+        if (photoId != null && all.none { it.photoId == photoId }) photos.delete(photoId)
     }
 
     // ---------- Sync ----------
@@ -46,17 +68,23 @@ class RecipeRepository(private val file: File) {
 
     /** Takes cards from the sync service unless this phone has a newer edit. Returns how many changed. */
     @Synchronized
-    fun applyRemote(incoming: List<Recipe>): Int {
+    fun applyRemote(incoming: List<Incoming>): Int {
         var list = all
+        val replacedPhotos = mutableListOf<String?>()
         var changed = 0
-        for (r in incoming) {
-            val mine = list.firstOrNull { it.id == r.id }
-            if (mine == null || r.updated > mine.updated) {
+        for (item in incoming) {
+            val mine = list.firstOrNull { it.id == item.recipe.id }
+            if (mine == null || item.recipe.updated > mine.updated) {
+                val r = withPhoto(item)
+                if (mine?.photoId != r.photoId) replacedPhotos += mine?.photoId
                 list = put(list, r)
                 changed++
             }
         }
-        if (changed > 0) commit(list)
+        if (changed > 0) {
+            commit(list)
+            replacedPhotos.forEach(::dropPhotoIfUnused)
+        }
         return changed
     }
 
@@ -66,18 +94,25 @@ class RecipeRepository(private val file: File) {
     data class ImportResult(val added: Int, val updated: Int)
 
     /** How many incoming cards would replace ones already in the box (same id). */
-    fun countExisting(incoming: List<Recipe>): Int {
+    fun countExisting(incoming: List<Incoming>): Int {
         val ids = _recipes.value.map { it.id }.toSet()
-        return incoming.count { it.id in ids }
+        return incoming.count { it.recipe.id in ids }
     }
 
     @Synchronized
-    fun import(incoming: List<Recipe>): ImportResult {
+    fun import(incoming: List<Incoming>): ImportResult {
         val byId = LinkedHashMap<String, Recipe>()
         all.forEach { byId[it.id] = it }
+        val replacedPhotos = mutableListOf<String?>()
         var updated = 0
-        incoming.forEach { if (byId.put(it.id, it)?.deleted == false) updated++ }
+        incoming.forEach { item ->
+            val r = withPhoto(item)
+            val old = byId.put(r.id, r)
+            if (old?.deleted == false) updated++
+            if (old?.photoId != r.photoId) replacedPhotos += old?.photoId
+        }
         commit(byId.values.toList())
+        replacedPhotos.forEach(::dropPhotoIfUnused)
         return ImportResult(added = incoming.size - updated, updated = updated)
     }
 

@@ -28,7 +28,7 @@ class SyncEngine(
         while (true) {
             val outgoing = repo.changedSince(state.pushedAt).sortedBy { it.updated }.take(PAGE)
             if (outgoing.isEmpty()) break
-            client.push(outgoing)
+            client.push(outgoing, repo.photos::small)
             sent += outgoing.size
             // A full page might have more behind it with the same edit time, so only move past what was sent.
             state.pushedAt = if (outgoing.size == PAGE) outgoing.last().updated else startedAt

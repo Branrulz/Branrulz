@@ -1,5 +1,6 @@
 package com.branrulz.recipebox.sync
 
+import com.branrulz.recipebox.data.Incoming
 import com.branrulz.recipebox.data.Recipe
 import com.branrulz.recipebox.data.RecipeJson
 import org.json.JSONArray
@@ -15,11 +16,15 @@ import java.net.URL
  */
 class SyncClient(baseUrl: String, private val token: String? = null) {
 
+    companion object {
+        const val MAX_PHOTO_BYTES = 40_000
+    }
+
     private val base = baseUrl.trim().trimEnd('/')
 
     class SyncException(message: String, val status: Int = 0) : Exception(message)
 
-    data class Page(val recipes: List<Recipe>, val cursor: Long, val more: Boolean)
+    class Page(val recipes: List<Incoming>, val cursor: Long, val more: Boolean)
 
     /** Joins the kitchen box shown on the fridge. Returns this phone's token. */
     fun pair(code: String): String =
@@ -31,15 +36,22 @@ class SyncClient(baseUrl: String, private val token: String? = null) {
     /** Asks for a pairing code another device can use to join this box. */
     fun pairCode(): String = call("POST", "/v1/pair-codes", null).getString("code")
 
-    /** Sends cards edited on this phone. Returns the service's latest revision. */
-    fun push(recipes: List<Recipe>): Long =
-        call("POST", "/v1/changes", JSONObject().put("recipes", JSONArray(recipes.map { RecipeJson.toJson(it) }))).optLong("cursor")
+    /**
+     * Sends cards edited on this phone, each with its small photo ([photo] looks
+     * it up). Returns the service's latest revision.
+     */
+    fun push(recipes: List<Recipe>, photo: (String) -> ByteArray? = { null }): Long {
+        // The service takes up to 64 KB per card; a small photo is far under that, but never risk the whole batch.
+        val smallEnough: (String) -> ByteArray? = { id -> photo(id)?.takeIf { it.size <= MAX_PHOTO_BYTES } }
+        val body = JSONObject().put("recipes", JSONArray(recipes.map { RecipeJson.toJson(it, smallEnough, RecipeJson.PHOTO_SMALL) }))
+        return call("POST", "/v1/changes", body).optLong("cursor")
+    }
 
     /** Fetches cards changed on other devices since [since]. */
     fun pull(since: Long): Page {
         val o = call("GET", "/v1/changes?since=$since", null)
         val arr = o.optJSONArray("recipes") ?: JSONArray()
-        val recipes = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.map { RecipeJson.fromJson(it) }
+        val recipes = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.map { RecipeJson.incoming(it) }
         return Page(recipes, o.optLong("cursor", since), o.optBoolean("more"))
     }
 

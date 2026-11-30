@@ -2,6 +2,7 @@ package com.branrulz.recipebox.data
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Base64
 import java.util.UUID
 
 enum class CardColor(val key: String) {
@@ -30,6 +31,8 @@ data class Recipe(
     val passedFrom: List<String> = emptyList(),
     /** A deleted card, kept as a marker so the deletion can sync to other devices. */
     val deleted: Boolean = false,
+    /** The card's photo, if it has one (see PhotoFiles). */
+    val photoId: String? = null,
 ) {
     /** "From Jo", "From Jo · passed along by Sam → Alex", or null for your own cards. */
     val fromLine: String?
@@ -65,9 +68,33 @@ data class Recipe(
 object RecipeJson {
     private const val APP = "recipe-cards"
 
-    fun toJson(r: Recipe): JSONObject =
-        if (r.deleted) JSONObject().put("id", r.id).put("deleted", true).put("updated", r.updated)
-        else fullJson(r)
+    /** Full-size photo, used in exported files. */
+    const val PHOTO_FULL = "photoData"
+    /** Small photo, used when syncing (kept small so syncing stays quick). */
+    const val PHOTO_SMALL = "photoThumb"
+
+    /**
+     * [photo], if given, looks up the photo's bytes so they travel inside the
+     * JSON (base64) under [photoKey]. The app's own save file only keeps the id.
+     */
+    fun toJson(r: Recipe, photo: ((String) -> ByteArray?)? = null, photoKey: String = PHOTO_FULL): JSONObject {
+        if (r.deleted) return JSONObject().put("id", r.id).put("deleted", true).put("updated", r.updated)
+        val o = fullJson(r)
+        if (r.photoId != null) {
+            o.put("photoId", r.photoId)
+            photo?.invoke(r.photoId)?.let { o.put(photoKey, Base64.getEncoder().encodeToString(it)) }
+        }
+        return o
+    }
+
+    /** A card read from a file or the sync service, with its photo bytes if they came along. */
+    fun incoming(o: JSONObject): Incoming = Incoming(fromJson(o), photoBytes(o))
+
+    fun photoBytes(o: JSONObject): ByteArray? {
+        val b64 = o.optString(PHOTO_FULL).ifBlank { o.optString(PHOTO_SMALL) }
+        if (b64.isBlank()) return null
+        return runCatching { Base64.getDecoder().decode(b64) }.getOrNull()
+    }
 
     private fun fullJson(r: Recipe): JSONObject = JSONObject()
         .put("id", r.id)
@@ -98,6 +125,7 @@ object RecipeJson {
         notes = o.optString("notes").trim(),
         updated = o.optLong("updated", System.currentTimeMillis()),
         passedFrom = Provenance.clean(listField(o, "from")),
+        photoId = o.optString("photoId").trim().takeIf { it.isNotEmpty() && it.length <= 64 && it.all { c -> c.isLetterOrDigit() || c == '-' } },
     )
 
     /** Accepts a JSON array or a newline-separated string, like the web version. */
@@ -107,15 +135,19 @@ object RecipeJson {
         return Recipe.lines(v.toString())
     }
 
-    fun exportBox(recipes: List<Recipe>): String = JSONObject()
+    /** [photo] adds full-size photos to the file so a backup keeps them. */
+    fun exportBox(recipes: List<Recipe>, photo: ((String) -> ByteArray?)? = null): String = JSONObject()
         .put("app", APP)
         .put("version", 1)
         .put("exported", java.time.Instant.now().toString())
-        .put("recipes", JSONArray(recipes.map { toJson(it) }))
+        .put("recipes", JSONArray(recipes.map { toJson(it, photo, PHOTO_FULL) }))
         .toString(2)
 
     /** Reads a whole-box export, a single-card export, a bare list, or one recipe object. */
-    fun parseImport(text: String): List<Recipe> {
+    fun parseImport(text: String): List<Recipe> = parseIncoming(text).map { it.recipe }
+
+    /** Like [parseImport], keeping any photos that were in the file. */
+    fun parseIncoming(text: String): List<Incoming> {
         val trimmed = text.trim()
         val items: JSONArray = when {
             trimmed.startsWith("[") -> JSONArray(trimmed)
@@ -129,10 +161,36 @@ object RecipeJson {
             }
             else -> throw IllegalArgumentException("This isn't a recipe file.")
         }
-        val recipes = (0 until items.length()).mapNotNull { items.optJSONObject(it) }.map { fromJson(it) }.filterNot { it.deleted }
+        val recipes = (0 until items.length()).mapNotNull { items.optJSONObject(it) }.map { incoming(it) }.filterNot { it.recipe.deleted }
         if (recipes.isEmpty()) throw IllegalArgumentException("No recipe cards found in this file.")
         return recipes
     }
+}
+
+/** A card arriving from outside (file, sync or a tap), with its photo's bytes if any came along. */
+class Incoming(val recipe: Recipe, val photo: ByteArray? = null)
+
+/**
+ * Where card photos are kept. On the phone that's PhotoStore (files in app
+ * storage); tests use a simple in-memory version.
+ */
+interface PhotoFiles {
+    fun has(id: String): Boolean
+    /** Saves photo bytes that arrived from elsewhere. Returns false if they weren't a usable picture. */
+    fun save(id: String, bytes: ByteArray): Boolean
+    fun delete(id: String)
+    /** Full-size photo, for exports. */
+    fun full(id: String): ByteArray?
+    /** Small photo, for tapping phones and syncing. */
+    fun small(id: String): ByteArray?
+}
+
+object NoPhotos : PhotoFiles {
+    override fun has(id: String) = false
+    override fun save(id: String, bytes: ByteArray) = false
+    override fun delete(id: String) = Unit
+    override fun full(id: String): ByteArray? = null
+    override fun small(id: String): ByteArray? = null
 }
 
 /** The chain of people a card has passed through. */
