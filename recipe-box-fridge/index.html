@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>Recipe Box</title>
+  <link rel="stylesheet" href="css/fridge.css" />
+</head>
+<body>
+  <!-- ===== The desk of cards ===== -->
+  <section id="home" class="screen">
+    <header class="topbar">
+      <div class="topbar-row">
+        <h1 class="brand">Recipe Box</h1>
+        <div class="clock" id="clock" aria-live="off"></div>
+      </div>
+      <div class="topbar-row">
+        <input id="search" type="search" placeholder="Search recipes or ingredients…" aria-label="Search recipes" />
+        <button class="btn btn-primary" id="newBtn">+ New card</button>
+      </div>
+      <div class="chips" id="chips"></div>
+    </header>
+    <div class="timer-bar" id="timerBarHome"></div>
+    <main class="desk">
+      <p class="empty" id="empty" hidden></p>
+      <div class="grid" id="grid"></div>
+    </main>
+  </section>
+
+  <!-- ===== One card, full screen ===== -->
+  <section id="view" class="screen" hidden>
+    <div class="timer-bar" id="timerBarView"></div>
+    <div class="card-stage">
+      <div class="flip" id="flip">
+        <article class="card face front" id="front"></article>
+        <article class="card face back" id="back"></article>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary btn-big" id="cookBtn">👩‍🍳 Start cooking</button>
+      <button class="btn" id="editBtn">Edit</button>
+      <button class="btn btn-danger" id="deleteBtn">Delete</button>
+      <button class="btn" id="closeViewBtn">Close</button>
+    </div>
+  </section>
+
+  <!-- ===== Cooking mode: one step at a time ===== -->
+  <section id="cook" class="screen cook" hidden>
+    <header class="cook-top">
+      <button class="btn" id="exitCookBtn">✕ Done cooking</button>
+      <div class="cook-title" id="cookTitle"></div>
+      <button class="btn" id="ingredientsBtn">🧺 Ingredients</button>
+    </header>
+    <div class="timer-bar" id="timerBarCook"></div>
+    <div class="cook-body">
+      <aside class="cook-ingredients" id="cookIngredients" hidden></aside>
+      <div class="card cook-card" id="cookCard">
+        <p class="step-count" id="stepCount"></p>
+        <p class="step-text" id="stepText"></p>
+        <div class="step-timers" id="stepTimers"></div>
+        <div class="dots" id="dots"></div>
+      </div>
+    </div>
+    <footer class="cook-nav">
+      <button class="btn btn-huge" id="prevStepBtn">◀ Back</button>
+      <button class="btn btn-huge btn-primary" id="nextStepBtn">Next ▶</button>
+    </footer>
+  </section>
+
+  <!-- ===== Write / edit a card ===== -->
+  <section id="edit" class="screen" hidden>
+    <form id="editForm" class="card card-form" autocomplete="off">
+      <input name="title" class="title-input" placeholder="Recipe name" required maxlength="80" />
+      <div class="meta-row">
+        <label>Category <input name="category" list="categoryList" placeholder="Dinner" maxlength="30" /></label>
+        <label>Serves <input name="servings" placeholder="4" maxlength="12" /></label>
+        <label>Time <input name="time" placeholder="30 min" maxlength="20" /></label>
+      </div>
+      <datalist id="categoryList"></datalist>
+      <label class="block">Ingredients <span class="hint">(one per line)</span>
+        <textarea name="ingredients" rows="6" placeholder="2 cups flour&#10;1 tsp salt"></textarea>
+      </label>
+      <label class="block">Directions <span class="hint">(one step per line)</span>
+        <textarea name="steps" rows="6" placeholder="Preheat oven to 350°F&#10;Mix dry ingredients"></textarea>
+      </label>
+      <label class="block">Notes
+        <textarea name="notes" rows="2" placeholder="Grandma's tip…"></textarea>
+      </label>
+      <div class="colors" role="radiogroup" aria-label="Card color">
+        <span class="hint">Card color</span>
+        <label><input type="radio" name="color" value="white" /><span class="swatch white"></span></label>
+        <label><input type="radio" name="color" value="yellow" /><span class="swatch yellow"></span></label>
+        <label><input type="radio" name="color" value="pink" /><span class="swatch pink"></span></label>
+        <label><input type="radio" name="color" value="blue" /><span class="swatch blue"></span></label>
+        <label><input type="radio" name="color" value="green" /><span class="swatch green"></span></label>
+      </div>
+    </form>
+    <div class="actions">
+      <button class="btn" id="cancelEditBtn" type="button">Cancel</button>
+      <button class="btn btn-primary btn-big" id="saveBtn" type="button">Save card</button>
+    </div>
+  </section>
+
+  <!-- ===== Confirm box (instead of the browser's confirm(), which looks out of place on the fridge) ===== -->
+  <div class="overlay" id="confirm" hidden>
+    <div class="card confirm-card">
+      <p class="confirm-text" id="confirmText"></p>
+      <div class="actions">
+        <button class="btn" id="confirmNo">Keep it</button>
+        <button class="btn btn-danger" id="confirmYes">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Timer finished ===== -->
+  <div class="overlay alarm" id="alarm" hidden>
+    <div class="card confirm-card">
+      <p class="alarm-emoji">⏰</p>
+      <p class="confirm-text" id="alarmText"></p>
+      <div class="actions"><button class="btn btn-primary btn-huge" id="alarmOk">OK</button></div>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/timers.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/cook.js"></script>
+</body>
+</html>

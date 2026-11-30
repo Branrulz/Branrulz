@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tizen web app settings for Samsung Family Hub.
+  Before submitting: check these against Samsung's Family Hub "Get Started" docs
+  (partner sign-in required) — especially the profile, required_version and the
+  application/package ids Samsung assigns.
+-->
+<widget xmlns="http://www.w3.org/ns/widgets"
+        xmlns:tizen="http://tizen.org/ns/widgets"
+        id="https://github.com/Branrulz/Branrulz/recipe-box-fridge"
+        version="1.0.0"
+        viewmodes="maximized">
+    <tizen:application id="RcpBoxFH01.RecipeBox" package="RcpBoxFH01" required_version="3.0" />
+    <content src="index.html" />
+    <icon src="icon.png" />
+    <name>Recipe Box</name>
+    <description>Your recipe cards on the fridge, with a step-by-step cooking mode and kitchen timers.</description>
+    <feature name="http://tizen.org/feature/screen.size.all" />
+    <!-- Keeps the screen on while you're cooking. -->
+    <tizen:privilege name="http://tizen.org/privilege/power" />
+    <tizen:setting screen-orientation="auto-rotation"
+                   context-menu="disable"
+                   background-support="disable"
+                   encryption="disable"
+                   install-location="auto"
+                   hwkey-event="enable" />
+</widget>
