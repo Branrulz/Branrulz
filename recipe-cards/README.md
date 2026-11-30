@@ -11,7 +11,10 @@ Open `index.html` in any modern browser. It needs no install and no build step.
 - Write new cards or edit existing ones, with 5 card colors to choose from
 - Search across titles, ingredients and directions, and filter by category
 - Print a single card, front and back
-- Recipes are saved in your browser (localStorage). Use **⋯ → Export / Import** to back them up or move them to another device
+- Recipes are saved in your browser (localStorage)
+- **Export** saves every card to one `.json` file, for backups or moving to another device
+- **Export card** (on an open card) saves just that recipe, so you can send it to someone
+- **Import** loads either kind of file. New cards are added; if a card is already in your box, you're asked before it's replaced with the imported copy
 
 ## Files
 - `index.html`: page layout and dialogs

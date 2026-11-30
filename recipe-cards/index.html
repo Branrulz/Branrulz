@@ -18,16 +18,11 @@
         <option value="">All categories</option>
       </select>
       <button id="newBtn" class="btn btn-primary">+ New card</button>
-      <details class="menu">
-        <summary class="btn" aria-label="More options">⋯</summary>
-        <div class="menu-panel">
-          <button id="exportBtn" class="menu-item">Export recipes (.json)</button>
-          <label class="menu-item">
-            Import recipes…
-            <input id="importInput" type="file" accept="application/json" hidden />
-          </label>
-        </div>
-      </details>
+      <button id="exportBtn" class="btn" title="Save all cards to a file">⤓ Export</button>
+      <label class="btn" title="Load cards from a file" tabindex="0" id="importLabel">
+        ⤒ Import
+        <input id="importInput" type="file" accept=".json,application/json" hidden />
+      </label>
     </div>
   </header>
 
@@ -47,6 +42,7 @@
       <button class="btn" id="editBtn">Edit</button>
       <button class="btn btn-danger" id="deleteBtn">Delete</button>
       <button class="btn" id="printBtn">Print</button>
+      <button class="btn" id="exportOneBtn" title="Save just this card to a file">⤓ Export card</button>
       <button class="btn" id="closeViewBtn">Close</button>
     </div>
   </dialog>

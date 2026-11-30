@@ -255,31 +255,70 @@
   search.addEventListener("input", render);
   categoryFilter.addEventListener("change", render);
 
-  // Export / import
-  $("#exportBtn").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(recipes, null, 2)], { type: "application/json" });
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "recipe-cards.json" });
+  // ---------- Export / import ----------
+  const plural = (n) => `${n} card${n === 1 ? "" : "s"}`;
+  const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "recipe";
+
+  function download(filename, data) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: filename });
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(a.href);
-    $(".menu").open = false;
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // Whole box
+  $("#exportBtn").addEventListener("click", () => {
+    if (!recipes.length) return alert("There are no cards to export yet.");
+    const date = new Date().toISOString().slice(0, 10);
+    download(`recipe-box-${date}.json`, { app: "recipe-cards", version: 1, exported: new Date().toISOString(), recipes });
+  });
+
+  // Single card, so one recipe can be shared
+  $("#exportOneBtn").addEventListener("click", () => {
+    const r = recipes.find((x) => x.id === currentId);
+    if (r) download(`${slug(r.title)}.json`, { app: "recipe-cards", version: 1, exported: new Date().toISOString(), recipes: [r] });
+  });
+
+  // Accepts: a whole-box export, a single-card export, a bare list, or a single recipe object.
+  function extractRecipes(data) {
+    if (Array.isArray(data)) return data;
+    if (data && Array.isArray(data.recipes)) return data.recipes;
+    if (data && typeof data === "object" && data.title) return [data];
+    throw new Error("No recipe cards found in this file.");
+  }
+
+  $("#importLabel").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      $("#importInput").click();
+    }
   });
 
   $("#importInput").addEventListener("change", async (e) => {
     const file = e.target.files[0];
-    e.target.value = "";
-    $(".menu").open = false;
+    e.target.value = ""; // allow importing the same file again
     if (!file) return;
     try {
-      const incoming = JSON.parse(await file.text());
-      if (!Array.isArray(incoming)) throw new Error("Expected a list of recipes");
+      const incoming = extractRecipes(JSON.parse(await file.text()))
+        .filter((r) => r && typeof r === "object")
+        .map(normalize);
+      if (!incoming.length) throw new Error("No recipe cards found in this file.");
+
       const byId = new Map(recipes.map((r) => [r.id, r]));
-      for (const r of incoming.map(normalize)) byId.set(r.id, r);
+      const updates = incoming.filter((r) => byId.has(r.id)).length;
+      const added = incoming.length - updates;
+
+      if (updates && !confirm(`This file has ${plural(incoming.length)}. ${plural(updates)} already in your box will be replaced with the imported version. Continue?`)) return;
+
+      for (const r of incoming) byId.set(r.id, r);
       recipes = [...byId.values()];
       save();
       render();
-      alert(`Imported ${incoming.length} recipe card${incoming.length === 1 ? "" : "s"}.`);
+      alert(`Imported ${plural(incoming.length)}: ${added} new, ${updates} updated.`);
     } catch (err) {
-      alert("That file couldn't be imported: " + err.message);
+      alert("That file couldn't be imported. " + (err instanceof SyntaxError ? "It isn't a valid recipe file." : err.message));
     }
   });
 
