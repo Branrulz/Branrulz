@@ -233,6 +233,23 @@
   $("#newBtn").addEventListener("click", () => openEdit());
   $("#flipBtn").addEventListener("click", () => flip.classList.toggle("flipped"));
   flip.addEventListener("dblclick", () => flip.classList.toggle("flipped"));
+  // Expand the open card to fill the screen; remembered between visits.
+  const EXPAND_KEY = "recipe-cards:expanded";
+  const expandBtn = $("#expandBtn");
+  function setExpanded(on) {
+    viewDialog.classList.toggle("expanded", on);
+    expandBtn.setAttribute("aria-pressed", String(on));
+    expandBtn.textContent = on ? "⤡ Shrink" : "⤢ Expand";
+    expandBtn.title = on ? "Back to normal size (F)" : "Fill the screen (F)";
+    try { localStorage.setItem(EXPAND_KEY, on ? "1" : "0"); } catch (e) {}
+  }
+  try { setExpanded(localStorage.getItem(EXPAND_KEY) === "1"); } catch (e) { setExpanded(false); }
+  expandBtn.addEventListener("click", () => setExpanded(!viewDialog.classList.contains("expanded")));
+  viewDialog.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "f" || e.key === "F") setExpanded(!viewDialog.classList.contains("expanded"));
+  });
+
   $("#editBtn").addEventListener("click", () => openEdit(currentId));
   $("#closeViewBtn").addEventListener("click", () => viewDialog.close());
   $("#printBtn").addEventListener("click", () => window.print());
