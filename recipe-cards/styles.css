@@ -1,0 +1,256 @@
+:root {
+  --line: 28px;              /* ruled-line spacing; text line-height matches it */
+  --ink: #2b2b3a;
+  --ink-soft: #5a5a6e;
+  --rule: rgba(80, 140, 200, 0.35);
+  --margin-red: rgba(220, 70, 70, 0.7);
+  --desk-1: #b98a5e;
+  --desk-2: #a87a4f;
+  --card-white: #fffdf6;
+  --card-yellow: #fff6c4;
+  --card-pink: #ffe1e6;
+  --card-blue: #e2f0ff;
+  --card-green: #e4f6dc;
+  --shadow: 0 2px 4px rgba(0,0,0,.18), 0 8px 18px rgba(0,0,0,.18);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Patrick Hand", "Comic Sans MS", cursive;
+  color: var(--ink);
+  /* wood-desk background */
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.035) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 23px),
+    linear-gradient(180deg, var(--desk-1), var(--desk-2));
+  background-attachment: fixed;
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 12px 24px;
+  background: rgba(60, 38, 20, .85);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 10px rgba(0,0,0,.25);
+}
+.brand {
+  margin: 0; font-family: "Caveat", cursive; font-size: 2.4rem; color: #fff6e0;
+  letter-spacing: .5px;
+}
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.controls input[type="search"], .controls select {
+  font: inherit; font-size: 1.05rem; padding: 7px 12px;
+  border: 0; border-radius: 6px; background: var(--card-white); color: var(--ink);
+  min-width: 0;
+}
+.controls input[type="search"] { width: 260px; max-width: 100%; }
+
+.btn {
+  font: inherit; font-size: 1.05rem; cursor: pointer;
+  padding: 7px 14px; border-radius: 6px; border: 2px solid var(--ink);
+  background: var(--card-white); color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform .08s, box-shadow .08s;
+  list-style: none;
+}
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn-primary { background: #ffd35c; }
+.btn-danger { background: #ffb3b3; }
+
+.menu { position: relative; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu-panel {
+  position: absolute; right: 0; top: calc(100% + 6px);
+  background: var(--card-white); border: 2px solid var(--ink); border-radius: 6px;
+  box-shadow: var(--shadow); min-width: 210px; overflow: hidden;
+}
+.menu-item {
+  display: block; width: 100%; text-align: left; font: inherit; font-size: 1.05rem;
+  padding: 10px 14px; border: 0; background: none; cursor: pointer; color: var(--ink);
+}
+.menu-item:hover { background: var(--card-yellow); }
+
+/* ---------- Grid ---------- */
+main { padding: 32px 24px 64px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 36px 28px;
+  max-width: 1300px; margin: 0 auto;
+}
+.empty {
+  text-align: center; font-size: 1.4rem; color: #fff6e0;
+  text-shadow: 0 1px 2px rgba(0,0,0,.3);
+}
+
+/* ---------- The index card ---------- */
+.card {
+  --bg: var(--card-white);
+  position: relative;
+  background-color: var(--bg);
+  /* red header line + blue ruled lines */
+  background-image:
+    linear-gradient(var(--margin-red), var(--margin-red)),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line));
+  background-size: 100% 2px, 100% 100%;
+  background-position: 0 calc(var(--line) * 2 - 1px), 0 calc(var(--line) * 2);
+  background-repeat: no-repeat, no-repeat;
+  background-origin: border-box;
+  border-radius: 3px;
+  box-shadow: var(--shadow);
+  padding: 0 20px var(--line);
+  line-height: var(--line);
+  font-size: 1.15rem;
+}
+.card[data-color="yellow"] { --bg: var(--card-yellow); }
+.card[data-color="pink"]   { --bg: var(--card-pink); }
+.card[data-color="blue"]   { --bg: var(--card-blue); }
+.card[data-color="green"]  { --bg: var(--card-green); }
+
+/* 3x5 proportions in the grid */
+.grid .card {
+  aspect-ratio: 5 / 3.4;
+  overflow: hidden;
+  cursor: pointer;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.grid .card:hover, .grid .card:focus-visible {
+  transform: rotate(0deg) translateY(-6px) scale(1.02);
+  box-shadow: 0 4px 8px rgba(0,0,0,.2), 0 18px 30px rgba(0,0,0,.25);
+  outline: none;
+}
+/* strip of tape */
+.grid .card::before {
+  content: ""; position: absolute; top: -10px; left: 50%;
+  width: 90px; height: 22px; transform: translateX(-50%) rotate(-2deg);
+  background: rgba(255, 255, 255, .55);
+  box-shadow: 0 1px 2px rgba(0,0,0,.12);
+}
+/* fade out overflowing text at bottom */
+.grid .card::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: var(--line);
+  background: linear-gradient(to bottom, transparent, var(--bg));
+}
+
+.card-title {
+  margin: 0; height: calc(var(--line) * 2);
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+  font-family: "Caveat", cursive; font-weight: 700; font-size: 1.9rem;
+  line-height: 1.1; padding-bottom: 6px;
+  white-space: nowrap; overflow: hidden;
+}
+.card-title span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.tag {
+  flex: none; font-family: "Patrick Hand", cursive; font-weight: 400; font-size: .95rem;
+  padding: 0 8px; line-height: 1.5; border-radius: 10px;
+  background: rgba(0,0,0,.07); color: var(--ink-soft);
+}
+.meta { color: var(--ink-soft); margin: 0; }
+.card ul, .card ol { margin: 0; padding-left: 1.3em; }
+.card li { margin: 0; }
+.section-label {
+  margin: 0; font-family: "Caveat", cursive; font-weight: 700; font-size: 1.35rem;
+  color: var(--margin-red);
+}
+.notes { font-style: italic; color: var(--ink-soft); margin: 0; }
+.muted { color: var(--ink-soft); }
+
+/* ---------- Dialogs ---------- */
+.dialog {
+  border: 0; padding: 0; background: transparent;
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: visible;
+}
+.dialog::backdrop { background: rgba(30, 18, 8, .6); }
+.dialog-actions {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  margin-top: 18px;
+}
+.card-lg {
+  min-height: calc(var(--line) * 14);
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  font-size: 1.25rem;
+  background-attachment: local, local;
+}
+
+/* flip animation */
+.flip {
+  position: relative;
+  display: grid;
+  perspective: 1600px;
+}
+.flip .face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform .6s cubic-bezier(.4, .2, .2, 1);
+}
+.flip .back { transform: rotateY(180deg); }
+.flip.flipped .front { transform: rotateY(-180deg); }
+.flip.flipped .back { transform: rotateY(0deg); }
+
+/* ---------- Edit form on a card ---------- */
+.card-form input, .card-form textarea {
+  font: inherit; color: var(--ink); background: transparent;
+  border: 0; outline: none; width: 100%;
+  line-height: var(--line); padding: 0;
+}
+.card-form textarea { resize: vertical; display: block; }
+.card-form input:focus, .card-form textarea:focus { background: rgba(255, 220, 90, .18); }
+.title-input {
+  height: calc(var(--line) * 2); padding-top: var(--line) !important;
+  font-family: "Caveat", cursive !important; font-weight: 700; font-size: 1.9rem !important;
+}
+.meta-row { display: flex; gap: 16px; flex-wrap: wrap; color: var(--ink-soft); }
+.meta-row label { display: flex; gap: 6px; flex: 1 1 140px; white-space: nowrap; }
+.meta-row input { border-bottom: 1px dashed var(--ink-soft) !important; }
+.block { display: block; color: var(--margin-red); font-family: "Caveat", cursive; font-weight: 700; font-size: 1.35rem; }
+.block textarea { font-family: "Patrick Hand", cursive; font-size: 1.2rem; font-weight: 400; }
+.hint { font-family: "Patrick Hand", cursive; font-weight: 400; font-size: .95rem; color: var(--ink-soft); }
+.colors { border: 0; padding: 0; margin: 0; display: flex; gap: 10px; align-items: center; }
+.colors legend { float: left; margin-right: 10px; color: var(--ink-soft); }
+.colors input { position: absolute; opacity: 0; }
+.swatch {
+  display: inline-block; width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid var(--ink-soft); cursor: pointer; vertical-align: middle;
+}
+.colors input:checked + .swatch { border-color: var(--ink); box-shadow: 0 0 0 3px #ffd35c; }
+.colors input:focus-visible + .swatch { outline: 2px solid var(--ink); outline-offset: 2px; }
+.swatch.white  { background: var(--card-white); }
+.swatch.yellow { background: var(--card-yellow); }
+.swatch.pink   { background: var(--card-pink); }
+.swatch.blue   { background: var(--card-blue); }
+.swatch.green  { background: var(--card-green); }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 600px) {
+  .topbar { padding: 10px 16px; }
+  .brand { font-size: 2rem; }
+  .controls { width: 100%; }
+  .controls input[type="search"] { flex: 1 1 100%; width: auto; }
+  main { padding: 24px 16px 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip .face, .grid .card, .btn { transition: none; }
+}
+
+/* ---------- Print: just the open card, both sides ---------- */
+@media print {
+  body { background: none; }
+  body > :not(#viewDialog) { display: none !important; }
+  #viewDialog { position: static; width: 5in; max-height: none; }
+  #viewDialog::backdrop { display: none; }
+  .dialog-actions { display: none; }
+  .flip { display: block; perspective: none; }
+  .flip .face { transform: none !important; backface-visibility: visible; box-shadow: none; border: 1px solid #ccc; max-height: none; margin-bottom: .3in; break-inside: avoid; }
+}

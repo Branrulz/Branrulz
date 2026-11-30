@@ -1,0 +1,19 @@
+# Recipe Box 🗂️
+
+A recipe app styled like a box of handwritten index cards.
+
+## Run it
+Open `index.html` in any modern browser. It needs no install and no build step.
+
+## Features
+- Recipes sit on a wooden desk as lined 3×5-style index cards, each with a strip of tape and a slight tilt
+- Click a card to open it. The front lists the ingredients and the back has the directions and notes. **Flip** it with the button or by double-clicking
+- Write new cards or edit existing ones, with 5 card colors to choose from
+- Search across titles, ingredients and directions, and filter by category
+- Print a single card, front and back
+- Recipes are saved in your browser (localStorage). Use **⋯ → Export / Import** to back them up or move them to another device
+
+## Files
+- `index.html`: page layout and dialogs
+- `styles.css`: index-card look, flip animation, print styles
+- `app.js`: storage, rendering, add/edit/delete, search, import/export
