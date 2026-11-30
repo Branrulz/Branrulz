@@ -38,12 +38,12 @@ class TradeTest {
     }
 
     @Test fun codecRoundTrip() {
-        (SampleRecipes.all + bigRecipe).forEach { sameContent(it, TradeCodec.decode(TradeCodec.encode(it))) }
+        (SampleRecipes.all + bigRecipe).forEach { sameContent(it, TradeCodec.decode(TradeCodec.encode(it, "Sam"))) }
     }
 
     @Test fun fullTapExchange_smallAndMultiChunk() {
         for (recipe in listOf(SampleRecipes.all[0], bigRecipe)) {
-            val payload = TradeCodec.encode(recipe)
+            val payload = TradeCodec.encode(recipe, "Sam")
             var done = false
             val sender = TradeProtocol.Sender(payload, onDone = { done = true })
             val apduSizes = mutableListOf<Int>()
@@ -53,7 +53,7 @@ class TradeTest {
             assertTrue("every response must fit a short APDU", apduSizes.all { it <= 258 })
             sameContent(recipe, TradeCodec.decode(received))
         }
-        assertTrue("big recipe should need several pieces", TradeCodec.encode(bigRecipe).size > TradeProtocol.CHUNK_SIZE)
+        assertTrue("big recipe should need several pieces", TradeCodec.encode(bigRecipe, "Sam").size > TradeProtocol.CHUNK_SIZE)
     }
 
     @Test fun receiverExplainsWhenOtherPhoneIsNotSending() {
@@ -64,7 +64,7 @@ class TradeTest {
     }
 
     @Test fun corruptedTransferIsRejected() {
-        val sender = TradeProtocol.Sender(TradeCodec.encode(bigRecipe))
+        val sender = TradeProtocol.Sender(TradeCodec.encode(bigRecipe, "Sam"))
         var reads = 0
         assertThrows(TradeProtocol.TradeException::class.java) {
             TradeProtocol.receive({ cmd ->
@@ -79,6 +79,39 @@ class TradeTest {
         val otherSelect = byteArrayOf(0x00, 0xA4.toByte(), 0x04, 0x00, 0x07, 0xA0.toByte(), 0, 0, 0, 0x03, 0x10, 0x10, 0x00)
         assertArrayEquals(TradeProtocol.SW_UNKNOWN_COMMAND, sender.process(otherSelect))
         assertArrayEquals(TradeProtocol.SW_WRONG_PARAMS, sender.process(TradeProtocol.readCommand(5)))
+    }
+
+    /** Passes one card Jo → Sam → Alex → Kim by "tapping", like it would go around in real life. */
+    @Test fun cardRemembersEveryoneItWasPassedThrough() {
+        fun tap(card: Recipe, sender: String): Recipe {
+            val s = TradeProtocol.Sender(TradeCodec.encode(card, sender))
+            return TradeCodec.decode(TradeProtocol.receive({ s.process(it) }))
+        }
+        val written = SampleRecipes.all[1]
+        assertEquals(null, written.fromLine)
+
+        val samHas = tap(written, "Grandma Jo")
+        assertEquals(listOf("Grandma Jo"), samHas.passedFrom)
+        assertEquals("From Grandma Jo", samHas.fromLine)
+
+        val alexHas = tap(samHas, "Sam")
+        assertEquals("From Grandma Jo · passed along by Sam", alexHas.fromLine)
+
+        val kimHas = tap(alexHas, "Alex")
+        assertEquals(listOf("Grandma Jo", "Sam", "Alex"), kimHas.passedFrom)
+        assertEquals("From Grandma Jo · passed along by Sam → Alex", kimHas.fromLine)
+
+        // Sending the same card twice doesn't add your name twice.
+        assertEquals(listOf("Grandma Jo", "Sam", "Alex"), tap(kimHas.copy(passedFrom = listOf("Grandma Jo", "Sam", "Alex")), "alex").passedFrom)
+
+        // The chain survives export/import and saving.
+        assertEquals(kimHas.passedFrom, RecipeJson.parseImport(RecipeJson.exportBox(listOf(kimHas))).single().passedFrom)
+    }
+
+    @Test fun longChainsStayShortOnTheCard() {
+        val r = SampleRecipes.all[0].copy(passedFrom = listOf("Jo", "A", "B", "C", "D", "E"))
+        assertEquals("From Jo · passed along by … → C → D → E", r.fromLine)
+        assertEquals(null, r.copy(passedFrom = listOf("  ", "")).fromLine)
     }
 
     @Test fun webExportFormatImports() {

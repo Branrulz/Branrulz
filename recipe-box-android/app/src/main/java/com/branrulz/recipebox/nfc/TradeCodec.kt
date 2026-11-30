@@ -1,6 +1,7 @@
 package com.branrulz.recipebox.nfc
 
 import com.branrulz.recipebox.data.CardColor
+import com.branrulz.recipebox.data.Provenance
 import com.branrulz.recipebox.data.Recipe
 import org.json.JSONArray
 import org.json.JSONObject
@@ -15,7 +16,8 @@ import java.util.zip.Inflater
  */
 object TradeCodec {
 
-    fun encode(r: Recipe): ByteArray {
+    /** [sender] is added to the end of the card's "passed along" chain. */
+    fun encode(r: Recipe, sender: String): ByteArray {
         val json = JSONObject()
             .put("t", r.title)
             .put("c", r.category)
@@ -25,6 +27,7 @@ object TradeCodec {
             .put("i", JSONArray(r.ingredients))
             .put("d", JSONArray(r.steps))
             .put("n", r.notes)
+            .put("f", JSONArray(Provenance.withSender(r.passedFrom, sender)))
             .toString()
         return deflate(json.toByteArray(Charsets.UTF_8))
     }
@@ -50,6 +53,7 @@ object TradeCodec {
             ingredients = list("i"),
             steps = list("d"),
             notes = o.optString("n").trim(),
+            passedFrom = Provenance.clean(list("f")),
         )
     }
 

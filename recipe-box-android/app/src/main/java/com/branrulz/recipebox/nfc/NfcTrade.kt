@@ -67,8 +67,8 @@ object NfcTrade {
 
     // ---------- Sending ----------
 
-    fun startSending(activity: Activity, recipe: Recipe) {
-        val payload = TradeCodec.encode(recipe)
+    fun startSending(activity: Activity, recipe: Recipe, senderName: String) {
+        val payload = TradeCodec.encode(recipe, senderName)
         if (payload.size > TradeProtocol.MAX_PAYLOAD) {
             _send.value = SendState.Failed("This recipe is too long to send by tapping. Use Export card instead.")
             return

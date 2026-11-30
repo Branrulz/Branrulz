@@ -91,6 +91,7 @@ fun ReceiveSheet(
                 style = Type.title.copy(fontSize = 34.sp, textAlign = TextAlign.Center),
                 modifier = Modifier.fillMaxWidth(),
             )
+            state.recipe.fromLine?.let { Centered("✉ $it", color = Palette.Ink) }
             if (state.recipe.metaLine.isNotEmpty()) Centered(state.recipe.metaLine, color = Palette.InkSoft)
             Centered("${state.recipe.ingredients.size} ingredients · ${state.recipe.steps.size} steps", color = Palette.InkSoft)
             if (duplicateOf != null) Centered("You already have a card called \"${duplicateOf.title}\". Adding keeps both.", color = Palette.RedText)

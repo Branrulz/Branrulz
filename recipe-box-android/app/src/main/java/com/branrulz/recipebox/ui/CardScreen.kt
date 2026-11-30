@@ -3,6 +3,7 @@ package com.branrulz.recipebox.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,6 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.branrulz.recipebox.data.CardColor
@@ -77,7 +80,7 @@ fun CardScreen(
         ) {
             CompositionLocalProvider(LocalLine provides 36.sp) {
                 if (rotation <= 90f) {
-                    CardFace(recipe.color, "Directions ↻", onFlip = { flipped = true }) {
+                    CardFace(recipe.color, "Directions ↻", onFlip = { flipped = true }, fromLine = recipe.fromLine) {
                         CardTitle(recipe, titleSize = 34.sp)
                         if (recipe.metaLine.isNotEmpty()) LineText(recipe.metaLine, bigBody.copy(color = Palette.InkSoft))
                         LineText("Ingredients", bigLabel)
@@ -87,7 +90,7 @@ fun CardScreen(
                 } else {
                     // The back is drawn turned around so it reads correctly once flipped.
                     Box(Modifier.graphicsLayer { rotationY = 180f }) {
-                        CardFace(recipe.color, "↺ Ingredients", onFlip = { flipped = false }) {
+                        CardFace(recipe.color, "↺ Ingredients", onFlip = { flipped = false }, fromLine = recipe.fromLine) {
                             CardTitle(recipe, suffix = " (back)", titleSize = 34.sp)
                             LineText("Directions", bigLabel)
                             if (recipe.steps.isEmpty()) LineText("None listed", bigBody.copy(color = Palette.InkSoft))
@@ -128,7 +131,13 @@ fun CardScreen(
 
 /** One side of the open card: ruled paper that scrolls, with the folded corner on top. */
 @Composable
-private fun CardFace(color: CardColor, flipLabel: String, onFlip: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+private fun CardFace(
+    color: CardColor,
+    flipLabel: String,
+    onFlip: () -> Unit,
+    fromLine: String?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Box(Modifier.fillMaxSize().shadow(10.dp, RectangleShape)) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val minHeight = maxHeight
@@ -138,10 +147,27 @@ private fun CardFace(color: CardColor, flipLabel: String, onFlip: () -> Unit, co
                     .verticalScroll(rememberScrollState())
                     .fillMaxWidth()
                     .heightIn(min = minHeight),
-                bottomLines = 3, // keep the last line clear of the folded corner
+                bottomLines = if (fromLine != null) 5 else 3, // keep the last line clear of the corner
                 content = content,
             )
         }
+        if (fromLine != null) FromNote(fromLine, color, Modifier.align(Alignment.BottomStart).padding(bottom = 74.dp))
         DogEar(flipLabel, color, onClick = onFlip, modifier = Modifier.align(Alignment.BottomEnd), size = 70.dp)
     }
+}
+
+/** Small handwritten note of who the card came from, like a name pencilled on the corner. */
+@Composable
+private fun FromNote(text: String, color: CardColor, modifier: Modifier = Modifier) {
+    Text(
+        "✉ $text",
+        style = Type.body.copy(fontSize = 16.sp, color = Palette.InkSoft, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic),
+        maxLines = 2,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        modifier = modifier
+            .fillMaxWidth()
+            .background(color.paper())
+            .padding(horizontal = 20.dp, vertical = 4.dp)
+            .semantics { contentDescription = text },
+    )
 }

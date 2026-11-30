@@ -23,7 +23,16 @@ data class Recipe(
     val steps: List<String> = emptyList(),
     val notes: String = "",
     val updated: Long = System.currentTimeMillis(),
+    /**
+     * Who this card came from, oldest first: the person who first shared it,
+     * then everyone who passed it along. Empty for cards you wrote yourself.
+     */
+    val passedFrom: List<String> = emptyList(),
 ) {
+    /** "From Jo", "From Jo · passed along by Sam → Alex", or null for your own cards. */
+    val fromLine: String?
+        get() = Provenance.describe(passedFrom)
+
     /** "Serves 4 · ⏱ 25 min", or empty when neither is set. */
     val metaLine: String
         get() = listOfNotNull(
@@ -63,6 +72,7 @@ object RecipeJson {
         .put("steps", JSONArray(r.steps))
         .put("notes", r.notes)
         .put("updated", r.updated)
+        .put("from", JSONArray(r.passedFrom))
 
     fun fromJson(o: JSONObject): Recipe = Recipe(
         id = o.optString("id").ifBlank { Recipe.newId() },
@@ -75,6 +85,7 @@ object RecipeJson {
         steps = listField(o, "steps"),
         notes = o.optString("notes").trim(),
         updated = o.optLong("updated", System.currentTimeMillis()),
+        passedFrom = Provenance.clean(listField(o, "from")),
     )
 
     /** Accepts a JSON array or a newline-separated string, like the web version. */
@@ -110,4 +121,34 @@ object RecipeJson {
         if (recipes.isEmpty()) throw IllegalArgumentException("No recipe cards found in this file.")
         return recipes
     }
+}
+
+/** The chain of people a card has passed through. */
+object Provenance {
+    const val MAX_NAME = 40
+    private const val MAX_PEOPLE = 30
+
+    fun cleanName(name: String): String = name.trim().replace(Regex("\\s+"), " ").take(MAX_NAME)
+
+    fun clean(chain: List<String>): List<String> =
+        chain.map(::cleanName).filter { it.isNotEmpty() }.dedupeRuns().takeLast(MAX_PEOPLE)
+
+    /** The chain to send: what came with the card, plus the sender (unless they're already last). */
+    fun withSender(chain: List<String>, sender: String): List<String> = clean(chain + sender)
+
+    fun describe(chain: List<String>): String? {
+        val c = clean(chain)
+        if (c.isEmpty()) return null
+        val first = "From ${c.first()}"
+        val rest = c.drop(1)
+        return when {
+            rest.isEmpty() -> first
+            rest.size <= 3 -> "$first · passed along by ${rest.joinToString(" → ")}"
+            else -> "$first · passed along by … → ${rest.takeLast(3).joinToString(" → ")}"
+        }
+    }
+
+    /** "Sam, Sam, Alex" → "Sam, Alex" (sending the same card twice shouldn't add the name twice). */
+    private fun List<String>.dedupeRuns(): List<String> =
+        fold(mutableListOf()) { acc, n -> if (acc.lastOrNull()?.equals(n, ignoreCase = true) != true) acc += n; acc }
 }

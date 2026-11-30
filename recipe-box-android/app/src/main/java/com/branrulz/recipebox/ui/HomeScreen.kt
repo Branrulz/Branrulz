@@ -46,6 +46,7 @@ fun HomeScreen(
     onImport: () -> Unit,
     onScanPhoto: () -> Unit = {},
     onScanFile: () -> Unit = {},
+    onEditName: () -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
@@ -77,6 +78,7 @@ fun HomeScreen(
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(text = { Text("⤓ Export all cards", style = Type.body) }, onClick = { menuOpen = false; onExportAll() })
                             DropdownMenuItem(text = { Text("⤒ Import cards", style = Type.body) }, onClick = { menuOpen = false; onImport() })
+                            DropdownMenuItem(text = { Text("✉ Your name on shared cards", style = Type.body) }, onClick = { menuOpen = false; onEditName() })
                         }
                     }
                 }

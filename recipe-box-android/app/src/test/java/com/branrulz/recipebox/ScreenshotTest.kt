@@ -43,6 +43,11 @@ class ScreenshotTest {
         CardScreen(pancakes, onClose = {}, onEdit = {}, onDelete = {}, onSend = {}, onExport = {})
     }
 
+    @Test fun receivedCard_showsWhoItCameFrom() = snap {
+        val passedAround = pancakes.copy(passedFrom = listOf("Grandma Jo", "Sam", "Alex"))
+        CardScreen(passedAround, onClose = {}, onEdit = {}, onDelete = {}, onSend = {}, onExport = {})
+    }
+
     @Test fun editCard() = snap { EditScreen(SampleRecipes.all[2], onSave = {}, onCancel = {}) }
 
     /** A photo of a cookbook page, as the text reader returns it, turned into a card to check. */
@@ -87,7 +92,7 @@ class ScreenshotTest {
     }
 
     @Test fun receiveGot() = snap {
-        val r: Recipe = SampleRecipes.all[1]
+        val r: Recipe = SampleRecipes.all[1].copy(passedFrom = listOf("Grandma Jo", "Sam"))
         OnDesk { ReceiveSheet(ReceiveState.Got(r), NfcStatus.READY, r, {}, {}, {}, {}, inDialog = false) }
     }
 

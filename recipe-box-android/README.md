@@ -7,6 +7,8 @@ The note-card recipe box as a native Android app, with **tap-to-trade**: swap re
 2. **Receiver:** tap **📲 Receive** on the main screen.
 3. Hold the **backs of the phones together**. Both phones buzz, and the receiver taps **Add to my box**.
 
+Received cards say who they came from in small writing above the folded corner, for example *"✉ From Grandma Jo · passed along by Sam → Alex"*. Every time a card is passed on, the sender's name is added to the end, so you can always see where a recipe started. The first time you send a card, the app asks for the name to show; you can change it under **⋯ → Your name on shared cards**.
+
 NFC must be on for both phones (Settings → Connected devices → NFC). The app offers a shortcut to that setting if it's off.
 
 ### How it works

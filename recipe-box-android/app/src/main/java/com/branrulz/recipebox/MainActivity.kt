@@ -41,6 +41,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.branrulz.recipebox.data.Recipe
 import com.branrulz.recipebox.data.RecipeJson
 import com.branrulz.recipebox.data.RecipeRepository
+import com.branrulz.recipebox.data.Profile
+import com.branrulz.recipebox.data.Provenance
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.branrulz.recipebox.nfc.NfcTrade
 import com.branrulz.recipebox.scan.RecipeScanner
 import com.branrulz.recipebox.ui.Palette
@@ -61,6 +68,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private val repo by lazy { RecipeRepository(File(filesDir, "recipes.json")) }
+    private val profile by lazy { Profile(this) }
 
     /** A photo or PDF shared to Recipe Box from another app, waiting to be scanned. */
     private val sharedFile = MutableStateFlow<Uri?>(null)
@@ -108,6 +116,19 @@ class MainActivity : ComponentActivity() {
         var scanning by remember { mutableStateOf(false) }
         var photoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
         val scope = rememberCoroutineScope()
+        // Asking for the name shown on shared cards; remembers which card to send once it's set.
+        var nameDialog by remember { mutableStateOf(false) }
+        var sendAfterName by remember { mutableStateOf<String?>(null) }
+
+        fun send(recipe: Recipe) {
+            if (profile.name.isBlank()) {
+                sendAfterName = recipe.id
+                nameDialog = true
+                return
+            }
+            sendingId = recipe.id
+            NfcTrade.startSending(this, recipe, profile.name)
+        }
 
         // NFC can be switched on/off in settings while we're away, so re-check on resume.
         var nfc by remember { mutableStateOf(NfcTrade.status(this)) }
@@ -190,10 +211,7 @@ class MainActivity : ComponentActivity() {
                         onClose = { screen = "home" },
                         onEdit = { screen = "edit:${recipe.id}" },
                         onDelete = { repo.delete(recipe.id); screen = "home" },
-                        onSend = {
-                            sendingId = recipe.id
-                            NfcTrade.startSending(this, recipe)
-                        },
+                        onSend = { send(recipe) },
                         onExport = { export(slug(recipe.title) + ".json", listOf(recipe)) },
                     )
                 }
@@ -254,6 +272,7 @@ class MainActivity : ComponentActivity() {
                     }
                 },
                 onScanFile = { scanFileLauncher.launch(arrayOf("image/*", "application/pdf")) },
+                onEditName = { nameDialog = true },
             )
         }
 
@@ -294,6 +313,24 @@ class MainActivity : ComponentActivity() {
 
         if (scanning) ScanningDialog()
 
+        if (nameDialog) {
+            NameDialog(
+                current = profile.name,
+                sending = sendAfterName != null,
+                onSave = { name ->
+                    profile.name = name
+                    nameDialog = false
+                    val pending = sendAfterName?.let { repo.get(it) }
+                    sendAfterName = null
+                    if (pending != null) send(pending)
+                },
+                onCancel = {
+                    nameDialog = false
+                    sendAfterName = null
+                },
+            )
+        }
+
         pendingImport?.let { incoming ->
             val existing = repo.countExisting(incoming)
             AlertDialog(
@@ -304,6 +341,37 @@ class MainActivity : ComponentActivity() {
                 dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Cancel", style = Type.body) } },
             )
         }
+    }
+
+    @Composable
+    private fun NameDialog(current: String, sending: Boolean, onSave: (String) -> Unit, onCancel: () -> Unit) {
+        var text by remember { mutableStateOf(current) }
+        val ok = Provenance.cleanName(text).isNotEmpty()
+        AlertDialog(
+            onDismissRequest = onCancel,
+            title = { Text("Your name", style = Type.title.copy(fontSize = 28.sp)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        "Cards you send will say \"From ${Provenance.cleanName(text).ifEmpty { "you" }}\", so everyone they're passed to knows where they came from.",
+                        style = Type.body,
+                    )
+                    OutlinedTextField(
+                        value = text,
+                        onValueChange = { if (it.length <= Provenance.MAX_NAME) text = it },
+                        singleLine = true,
+                        placeholder = { Text("e.g. Grandma Jo", style = Type.body.copy(color = Palette.InkSoft)) },
+                        textStyle = Type.body,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Ink, cursorColor = Palette.Ink),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = ok, onClick = { onSave(text) }) { Text(if (sending) "Save and send" else "Save", style = Type.body) }
+            },
+            dismissButton = { TextButton(onClick = onCancel) { Text("Cancel", style = Type.body) } },
+        )
     }
 
     @Composable
