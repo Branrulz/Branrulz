@@ -33,6 +33,8 @@ data class Recipe(
     val deleted: Boolean = false,
     /** The card's photo, if it has one (see PhotoFiles). */
     val photoId: String? = null,
+    /** The cookbooks this card is in (see Book). */
+    val bookIds: List<String> = emptyList(),
 ) {
     /** "From Jo", "From Jo · passed along by Sam → Alex", or null for your own cards. */
     val fromLine: String?
@@ -108,6 +110,7 @@ object RecipeJson {
         .put("notes", r.notes)
         .put("updated", r.updated)
         .put("from", JSONArray(r.passedFrom))
+        .apply { if (r.bookIds.isNotEmpty()) put("books", JSONArray(r.bookIds)) }
 
     fun fromJson(o: JSONObject): Recipe =
         if (o.optBoolean("deleted")) Recipe(id = o.optString("id").ifBlank { Recipe.newId() }, title = "", deleted = true, updated = o.optLong("updated", System.currentTimeMillis()))
@@ -126,6 +129,7 @@ object RecipeJson {
         updated = o.optLong("updated", System.currentTimeMillis()),
         passedFrom = Provenance.clean(listField(o, "from")),
         photoId = o.optString("photoId").trim().takeIf { it.isNotEmpty() && it.length <= 64 && it.all { c -> c.isLetterOrDigit() || c == '-' } },
+        bookIds = listField(o, "books").filter { it.length <= 64 }.distinct(),
     )
 
     /** Accepts a JSON array or a newline-separated string, like the web version. */
@@ -135,13 +139,22 @@ object RecipeJson {
         return Recipe.lines(v.toString())
     }
 
-    /** [photo] adds full-size photos to the file so a backup keeps them. */
-    fun exportBox(recipes: List<Recipe>, photo: ((String) -> ByteArray?)? = null): String = JSONObject()
-        .put("app", APP)
-        .put("version", 1)
-        .put("exported", java.time.Instant.now().toString())
-        .put("recipes", JSONArray(recipes.map { toJson(it, photo, PHOTO_FULL) }))
-        .toString(2)
+    /** [photo] adds full-size photos to the file so a backup keeps them; [books] keeps the cookbooks the cards are in. */
+    fun exportBox(recipes: List<Recipe>, photo: ((String) -> ByteArray?)? = null, books: List<Book> = emptyList()): String {
+        val used = recipes.flatMap { it.bookIds }.toSet()
+        val o = JSONObject()
+            .put("app", APP)
+            .put("version", 1)
+            .put("exported", java.time.Instant.now().toString())
+            .put("recipes", JSONArray(recipes.map { toJson(it, photo, PHOTO_FULL) }))
+        val keep = books.filter { !it.deleted && it.id in used }
+        if (keep.isNotEmpty()) o.put("books", JSONArray(keep.map(BookJson::toJson)))
+        return o.toString(2)
+    }
+
+    /** The cookbooks listed in an exported file (empty for files without any). */
+    fun parseBooks(text: String): List<Book> =
+        runCatching { JSONObject(text.trim()).optJSONArray("books") }.getOrNull().let(BookJson::list).filterNot { it.deleted }
 
     /** Reads a whole-box export, a single-card export, a bare list, or one recipe object. */
     fun parseImport(text: String): List<Recipe> = parseIncoming(text).map { it.recipe }

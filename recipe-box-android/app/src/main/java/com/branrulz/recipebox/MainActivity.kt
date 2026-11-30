@@ -127,6 +127,9 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun App() {
         val recipes by repo.recipes.collectAsStateWithLifecycle()
+        val books by repo.books.collectAsStateWithLifecycle()
+        var openBook by rememberSaveable { mutableStateOf<String?>(null) }
+        var newCardBook by rememberSaveable { mutableStateOf<String?>(null) }
         val sendState by NfcTrade.sendState.collectAsStateWithLifecycle()
         val receiveState by NfcTrade.receiveState.collectAsStateWithLifecycle()
 
@@ -186,7 +189,8 @@ class MainActivity : ComponentActivity() {
             }
         }
         fun export(fileName: String, list: List<Recipe>) {
-            exportJson = RecipeJson.exportBox(list, photoStore::full) // full-size photos go in the file
+            // Full-size photos and the cards' cookbooks go in the file.
+            exportJson = RecipeJson.exportBox(list, photoStore::full, repo.books.value)
             exportLauncher.launch(fileName)
         }
 
@@ -199,6 +203,7 @@ class MainActivity : ComponentActivity() {
             try {
                 val text = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: return@rememberLauncherForActivityResult
                 val incoming = RecipeJson.parseIncoming(text)
+                repo.importBooks(RecipeJson.parseBooks(text))
                 if (repo.countExisting(incoming) > 0) pendingImport = incoming else finishImport(incoming)
             } catch (e: Exception) {
                 toast("That file couldn't be imported. ${if (e is IllegalArgumentException) e.message else "It isn't a valid recipe file."}")
@@ -295,6 +300,7 @@ class MainActivity : ComponentActivity() {
                         onDelete = { repo.delete(recipe.id); screen = "home" },
                         onSend = { send(recipe) },
                         onExport = { export(slug(recipe.title) + ".json", listOf(recipe)) },
+                        bookNames = recipe.bookIds.mapNotNull { id -> books.firstOrNull { it.id == id }?.name },
                     )
                 }
             }
@@ -303,6 +309,8 @@ class MainActivity : ComponentActivity() {
                 EditScreen(
                     existing = existing,
                     photos = photoPicker,
+                    books = books,
+                    startInBook = newCardBook,
                     onSave = { saved ->
                         repo.upsert(saved)
                         screen = "view:${saved.id}"
@@ -319,6 +327,8 @@ class MainActivity : ComponentActivity() {
                         existing = null,
                         draft = draft,
                         photos = photoPicker,
+                        books = books,
+                        startInBook = openBook,
                         onSave = { saved ->
                             repo.upsert(saved)
                             scanDraft = null
@@ -334,7 +344,15 @@ class MainActivity : ComponentActivity() {
             else -> HomeScreen(
                 recipes = recipes,
                 onOpen = { screen = "view:${it.id}" },
-                onNew = { screen = "edit:" },
+                onNew = { bookId -> newCardBook = bookId; screen = "edit:" },
+                books = books,
+                initialBook = openBook,
+                onOpenBookChange = { openBook = it },
+                onSaveBook = { existingBook, name, color ->
+                    if (existingBook == null) openBook = repo.addBook(name, color).id
+                    else repo.updateBook(existingBook.copy(name = name, color = color))
+                },
+                onDeleteBook = repo::deleteBook,
                 onReceive = {
                     receiving = true
                     NfcTrade.startReceiving(this)

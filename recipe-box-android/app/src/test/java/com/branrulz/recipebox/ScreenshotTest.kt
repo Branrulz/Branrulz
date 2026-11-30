@@ -70,6 +70,25 @@ class ScreenshotTest {
         HomeScreen(SampleRecipes.all, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {})
     }
 
+    private val shelf = listOf(
+        com.branrulz.recipebox.data.Book(id = "sample-book-favorites", name = "Family Favorites", color = com.branrulz.recipebox.data.BookColor.RED),
+        com.branrulz.recipebox.data.Book(id = "b-grandma", name = "Grandma's Recipes", color = com.branrulz.recipebox.data.BookColor.GREEN),
+        com.branrulz.recipebox.data.Book(id = "b-holiday", name = "Holiday Baking", color = com.branrulz.recipebox.data.BookColor.MUSTARD),
+    )
+    private val shelfCards = SampleRecipes.all.map { if (it.id == "sample-cookies") it.copy(bookIds = listOf("b-holiday", "b-grandma")) else it }
+
+    @Test fun bookshelf() = snap {
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf)
+    }
+
+    @Test fun bookOpen() = snap {
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialBook = "sample-book-favorites")
+    }
+
+    @Test fun editWithBooks() = snap {
+        EditScreen(shelfCards[2], onSave = {}, onCancel = {}, books = shelf)
+    }
+
     @Test fun homeWithPhotos() = snap {
         val cards = SampleRecipes.all.mapIndexed { i, r -> if (i != 2) r.copy(photoId = "p$i") else r }
         HomeScreen(cards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {})

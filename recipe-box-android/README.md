@@ -38,6 +38,14 @@ Choose **⋯ → Link to fridge** and type the code your Samsung fridge shows un
 
 This works through the [sync service](../sync-server/), which you deploy once to a free Cloudflare account. The phone asks for the service's address the first time you link, or you can build it in with `recipeBoxSyncUrl=https://...` in `gradle.properties`.
 
+## Cookbooks
+- **A bookshelf** sits above your cards: **All cards**, then each cookbook, then **+ New book**. Tap a book to open it and see just its cards; tap it again, or **All cards**, to go back.
+- **Make a book** with **+ New book**: give it a name ("Grandma's Recipes", "Holiday Baking") and pick a cover color.
+- **Put cards in books** from the card's **Edit** screen, under **Cookbooks**. A card can be in several books. When a book is open, **+ New card** starts the new card in that book.
+- **Rename, recolor or delete** a book with **✎ Edit book**, or by pressing and holding its cover. Deleting a book keeps its cards in your recipe box.
+- **Search** looks through titles, ingredients, directions and notes, inside the open book if there is one. The heading shows how many cards match, and **✕** clears the search. The category buttons narrow it further.
+- **Exported files** include your books. Cards received by tapping phones arrive in none of your books.
+
 ## Photos on cards
 - **Add a photo** when you write or edit a card: tap **📷 Add a photo**, then take a picture or choose one from your photos. You can change or remove it any time.
 - The photo shows as a small Polaroid clipped to the card on the desk, and as a bigger taped-on Polaroid on the open card. Tap it to see it full screen.

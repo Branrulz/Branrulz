@@ -43,6 +43,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.branrulz.recipebox.data.Book
 import com.branrulz.recipebox.data.CardColor
 import com.branrulz.recipebox.data.Recipe
 
@@ -53,6 +54,9 @@ fun EditScreen(
     onCancel: () -> Unit,
     draft: Recipe? = null,
     photos: PhotoPicker? = null,
+    books: List<Book> = emptyList(),
+    /** For a new card: the book that was open, so the card starts in it. */
+    startInBook: String? = null,
 ) {
     // A draft is a new card filled in from a scan; the person checks it before saving.
     val start = existing ?: draft
@@ -65,6 +69,9 @@ fun EditScreen(
     var notes by rememberSaveable { mutableStateOf(start?.notes ?: "") }
     var color by rememberSaveable { mutableStateOf(start?.color ?: CardColor.WHITE) }
     var photoId by rememberSaveable { mutableStateOf(start?.photoId) }
+    // Saved as text so it survives the screen rotating.
+    var bookIdsText by rememberSaveable { mutableStateOf((start?.bookIds ?: listOfNotNull(startInBook)).joinToString("\n")) }
+    val bookIds = bookIdsText.split("\n").filter { it.isNotEmpty() }.toSet()
     var photoMenu by remember { mutableStateOf(false) }
 
     // A photo added here but never saved shouldn't be left behind.
@@ -90,6 +97,8 @@ fun EditScreen(
                 notes = notes.trim(),
                 updated = System.currentTimeMillis(),
                 photoId = photoId,
+                // Keep any book ids this phone doesn't know about (e.g. from another device) untouched.
+                bookIds = (bookIds.filter { id -> books.any { it.id == id } } + (start?.bookIds ?: emptyList()).filter { id -> books.none { it.id == id } }).distinct(),
             ),
         )
     }
@@ -151,6 +160,14 @@ fun EditScreen(
                             }
                         }
                     }
+                    if (books.isNotEmpty()) {
+                        LineText("Cookbooks  (tap to add or remove)", Type.label.copy(fontSize = 25.sp))
+                        Box(Modifier.snapToLines()) {
+                            BookPicker(books, bookIds) { id ->
+                                bookIdsText = (if (id in bookIds) bookIds - id else bookIds + id).joinToString("\n")
+                            }
+                        }
+                    }
                     LineText("Ingredients  (one per line)", Type.label.copy(fontSize = 25.sp))
                     CardField(ingredients, { ingredients = it }, "2 cups flour\n1 tsp salt", body, minLines = 5)
                     LineText("Directions  (one step per line)", Type.label.copy(fontSize = 25.sp))
@@ -165,6 +182,7 @@ fun EditScreen(
                         Text("Card color", style = body.copy(color = Palette.InkSoft))
                         CardColor.entries.forEach { c -> Swatch(c, selected = c == color) { color = c } }
                     }
+
                 }
             }
         }

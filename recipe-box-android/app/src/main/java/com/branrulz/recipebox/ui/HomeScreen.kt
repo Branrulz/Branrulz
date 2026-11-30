@@ -34,13 +34,22 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.branrulz.recipebox.data.Book
+import com.branrulz.recipebox.data.BookColor
+import com.branrulz.recipebox.data.CardFilter
 import com.branrulz.recipebox.data.Recipe
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 
 @Composable
 fun HomeScreen(
     recipes: List<Recipe>,
     onOpen: (Recipe) -> Unit,
-    onNew: () -> Unit,
+    /** New card; the id is the book that's open, so the card starts in it. */
+    onNew: (String?) -> Unit,
     onReceive: () -> Unit,
     onExportAll: () -> Unit,
     onImport: () -> Unit,
@@ -50,18 +59,29 @@ fun HomeScreen(
     onFridge: () -> Unit = {},
     fridgeMenuLabel: String = "🧊 Link to fridge",
     syncLabel: String? = null,
+    books: List<Book> = emptyList(),
+    /** Saves a new book (when the first argument is null) or changes one. */
+    onSaveBook: (Book?, String, BookColor) -> Unit = { _, _, _ -> },
+    onDeleteBook: (String) -> Unit = {},
+    initialBook: String? = null,
+    /** Lets the activity remember the open book while a card is open. */
+    onOpenBookChange: (String?) -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
+    var openBook by rememberSaveable { mutableStateOf(initialBook) }
     var menuOpen by remember { mutableStateOf(false) }
     var scanMenuOpen by remember { mutableStateOf(false) }
+    var bookDialog by remember { mutableStateOf<Book?>(null) }
+    var newBookDialog by remember { mutableStateOf(false) }
 
-    val categories = recipes.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
+    val book = books.firstOrNull { it.id == openBook }
+    if (openBook != null && book == null) openBook = null
+    val inBook = if (book == null) recipes else recipes.filter { book.id in it.bookIds }
+    val categories = inBook.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
     if (category != null && category !in categories) category = null
-    val visible = recipes
-        .filter { category == null || it.category == category }
-        .filter { it.matches(query) }
-        .sortedBy { it.title.lowercase() }
+    val visible = CardFilter.apply(recipes, book?.id, category, query)
+    val counts = recipes.flatMap { it.bookIds }.groupingBy { it }.eachCount()
 
     Box(Modifier.fillMaxSize().woodDesk()) {
         Column(Modifier.fillMaxSize()) {
@@ -90,7 +110,7 @@ fun HomeScreen(
                     Text(syncLabel, style = Type.body.copy(fontSize = 15.sp, color = Palette.Cream.copy(alpha = 0.85f)), maxLines = 1)
                 }
                 Spacer(Modifier.padding(top = 8.dp))
-                SearchField(query) { query = it }
+                SearchField(query, placeholder = if (book != null) "Search ${book.name}…" else "Search recipes or ingredients…") { query = it }
                 if (categories.isNotEmpty()) {
                     Row(
                         Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp),
@@ -102,23 +122,42 @@ fun HomeScreen(
                 }
             }
 
-            // ---------- The desk ----------
-            if (visible.isEmpty()) {
-                Text(
-                    if (recipes.isEmpty()) "No cards here yet.\nTap + New card to write one." else "No cards match your search.",
-                    style = Type.body.copy(fontSize = 22.sp, color = Palette.Cream, textAlign = TextAlign.Center),
-                    modifier = Modifier.fillMaxWidth().padding(top = 48.dp, start = 24.dp, end = 24.dp),
-                )
-            } else {
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(300.dp),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 170.dp),
-                    verticalArrangement = Arrangement.spacedBy(26.dp),
-                    horizontalArrangement = Arrangement.spacedBy(24.dp),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    items(visible, key = { it.id }) { r -> DeskCard(r, onClick = { onOpen(r) }) }
+            // ---------- Bookshelf and the desk ----------
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(300.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 0.dp, bottom = 170.dp),
+                verticalArrangement = Arrangement.spacedBy(26.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                item(span = { GridItemSpan(maxLineSpan) }, key = "shelf") {
+                    Column {
+                        BookShelf(
+                            books = books,
+                            counts = counts,
+                            totalCards = recipes.size,
+                            selected = book?.id,
+                            onSelect = { openBook = it; category = null; onOpenBookChange(it) },
+                            onEdit = { bookDialog = it },
+                            onNewBook = { newBookDialog = true },
+                        )
+                        DeskHeading(book, visible.size, query, onEditBook = { book?.let { bookDialog = it } })
+                    }
                 }
+                if (visible.isEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "empty") {
+                        Text(
+                            when {
+                                query.isNotBlank() || category != null -> "No cards match your search."
+                                book != null -> "No cards in this book yet.\nTap + New card, or open a card → Edit → Books to add it."
+                                else -> "No cards here yet.\nTap + New card to write one."
+                            },
+                            style = Type.body.copy(fontSize = 22.sp, color = Palette.Cream, textAlign = TextAlign.Center),
+                            modifier = Modifier.fillMaxWidth().padding(top = 24.dp, start = 4.dp, end = 4.dp),
+                        )
+                    }
+                }
+                items(visible, key = { it.id }) { r -> DeskCard(r, onClick = { onOpen(r) }) }
             }
         }
 
@@ -134,13 +173,57 @@ fun HomeScreen(
                     DropdownMenuItem(text = { Text("🖼 Choose a photo or PDF", style = Type.body) }, onClick = { scanMenuOpen = false; onScanFile() })
                 }
             }
-            InkButton("+ New card", color = Palette.Yellow, onClick = onNew)
+            InkButton("+ New card", color = Palette.Yellow, onClick = { onNew(book?.id) })
         }
+    }
+
+    if (newBookDialog) {
+        BookDialog(
+            existing = null,
+            onSave = { name, color -> onSaveBook(null, name, color); newBookDialog = false },
+            onDelete = null,
+            onDismiss = { newBookDialog = false },
+        )
+    }
+    bookDialog?.let { b ->
+        BookDialog(
+            existing = b,
+            onSave = { name, color -> onSaveBook(b, name, color); bookDialog = null },
+            onDelete = {
+                onDeleteBook(b.id)
+                if (openBook == b.id) { openBook = null; onOpenBookChange(null) }
+                bookDialog = null
+            },
+            onDismiss = { bookDialog = null },
+        )
+    }
+}
+
+/** What's on the desk: the open book's name, and how many cards match a search. */
+@Composable
+private fun DeskHeading(book: Book?, count: Int, query: String, onEditBook: () -> Unit) {
+    val searching = query.isNotBlank()
+    if (book == null && !searching) {
+        Spacer(Modifier.height(14.dp))
+        return
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            buildString {
+                if (book != null) append("📖 ${book.name}") else append("🔍 All cards")
+                append(" · $count card${if (count == 1) "" else "s"}")
+                if (searching) append(" matching “${query.trim()}”")
+            },
+            style = Type.title.copy(fontSize = 24.sp, color = Palette.Cream),
+            maxLines = 2,
+            modifier = Modifier.weight(1f),
+        )
+        if (book != null) InkButton("✎ Edit book", onClick = onEditBook)
     }
 }
 
 @Composable
-private fun SearchField(value: String, onChange: (String) -> Unit) {
+private fun SearchField(value: String, placeholder: String, onChange: (String) -> Unit) {
     BasicTextField(
         value = value,
         onValueChange = onChange,
@@ -152,9 +235,22 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
             .background(Palette.Paper, RoundedCornerShape(7.dp))
             .padding(horizontal = 12.dp, vertical = 9.dp),
         decorationBox = { inner ->
-            Box {
-                if (value.isEmpty()) Text("Search recipes or ingredients…", style = Type.body.copy(fontSize = 18.sp, color = Palette.InkSoft))
-                inner()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("🔍 ", style = Type.body.copy(fontSize = 16.sp))
+                Box(Modifier.weight(1f)) {
+                    if (value.isEmpty()) Text(placeholder, style = Type.body.copy(fontSize = 18.sp, color = Palette.InkSoft), maxLines = 1)
+                    inner()
+                }
+                if (value.isNotEmpty()) {
+                    Text(
+                        "✕",
+                        style = Type.body.copy(fontSize = 20.sp, color = Palette.InkSoft),
+                        modifier = Modifier
+                            .semantics { contentDescription = "Clear search" }
+                            .clickable { onChange("") }
+                            .padding(horizontal = 6.dp),
+                    )
+                }
             }
         },
     )

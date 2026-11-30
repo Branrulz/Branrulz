@@ -58,6 +58,8 @@ fun CardScreen(
     onDelete: () -> Unit,
     onSend: () -> Unit,
     onExport: () -> Unit,
+    /** Names of the cookbooks this card is in. */
+    bookNames: List<String> = emptyList(),
 ) {
     var flipped by rememberSaveable(recipe.id) { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -88,6 +90,7 @@ fun CardScreen(
                     CardFace(recipe.color, "Directions ↻", onFlip = { flipped = true }, fromLine = recipe.fromLine) {
                         CardTitle(recipe, titleSize = 34.sp)
                         if (recipe.metaLine.isNotEmpty()) LineText(recipe.metaLine, bigBody.copy(color = Palette.InkSoft))
+                        if (bookNames.isNotEmpty()) LineText("📖 " + bookNames.joinToString(", "), bigBody.copy(fontSize = 18.sp, color = Palette.InkSoft), maxLines = 1)
                         recipe.photoId?.let { pid ->
                             // Exactly 7 ruled lines tall, so the writing below stays on the lines.
                             Box(Modifier.fillMaxWidth().height(lineDp() * 7), contentAlignment = Alignment.Center) {

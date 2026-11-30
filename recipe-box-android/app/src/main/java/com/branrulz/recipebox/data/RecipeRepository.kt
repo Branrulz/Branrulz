@@ -14,10 +14,69 @@ import java.io.File
  */
 class RecipeRepository(private val file: File, val photos: PhotoFiles = NoPhotos) {
 
+    private val firstRun = !file.exists()
+
     /** Every card, including deletion markers. */
     private var all: List<Recipe> = load()
     private val _recipes = MutableStateFlow(all.filterNot { it.deleted })
     val recipes: StateFlow<List<Recipe>> = _recipes.asStateFlow()
+
+    // ---------- Cookbooks ----------
+
+    private val booksFile = File(file.parentFile, "books.json")
+    private var allBooks: List<Book> = loadBooks()
+    private val _books = MutableStateFlow(liveBooks(allBooks))
+    /** Cookbooks, in alphabetical order. */
+    val books: StateFlow<List<Book>> = _books.asStateFlow()
+
+    fun book(id: String?): Book? = _books.value.firstOrNull { it.id == id }
+
+    @Synchronized
+    fun addBook(name: String, color: BookColor): Book {
+        val b = Book(name = Book.cleanName(name).ifEmpty { "New book" }, color = color)
+        commitBooks(allBooks + b)
+        return b
+    }
+
+    @Synchronized
+    fun updateBook(book: Book) {
+        val b = book.copy(name = Book.cleanName(book.name).ifEmpty { "Untitled book" }, updated = System.currentTimeMillis())
+        commitBooks(allBooks.map { if (it.id == b.id) b else it })
+    }
+
+    /** Deletes the book. Its cards stay in the recipe box, just no longer in this book. */
+    @Synchronized
+    fun deleteBook(id: String) {
+        commitBooks(allBooks.map { if (it.id == id) Book(id = id, name = "", deleted = true) else it })
+        val now = System.currentTimeMillis()
+        commit(all.map { if (id in it.bookIds) it.copy(bookIds = it.bookIds - id, updated = now) else it })
+    }
+
+    /** How many cards are in each book. */
+    fun bookCounts(): Map<String, Int> = _recipes.value.flatMap { it.bookIds }.groupingBy { it }.eachCount()
+
+    /** Adds books from an imported file (newest edit wins for ones already here). */
+    @Synchronized
+    fun importBooks(incoming: List<Book>) {
+        if (incoming.isEmpty()) return
+        val byId = LinkedHashMap<String, Book>()
+        allBooks.forEach { byId[it.id] = it }
+        incoming.forEach { b -> val mine = byId[b.id]; if (mine == null || b.updated > mine.updated) byId[b.id] = b }
+        commitBooks(byId.values.toList())
+    }
+
+    private fun liveBooks(list: List<Book>) = list.filterNot { it.deleted }.sortedBy { it.name.lowercase() }
+
+    private fun commitBooks(list: List<Book>) {
+        allBooks = list
+        _books.value = liveBooks(list)
+        booksFile.writeText(JSONArray(list.map(BookJson::toJson)).toString())
+    }
+
+    private fun loadBooks(): List<Book> {
+        if (!booksFile.exists()) return if (firstRun) SampleRecipes.books else emptyList()
+        return runCatching { BookJson.list(JSONArray(booksFile.readText())) }.getOrDefault(emptyList())
+    }
 
     fun get(id: String?): Recipe? = _recipes.value.firstOrNull { it.id == id }
 
@@ -42,7 +101,8 @@ class RecipeRepository(private val file: File, val photos: PhotoFiles = NoPhotos
     @Synchronized
     fun addReceived(incoming: Incoming): Recipe {
         val photoId = incoming.photo?.let { bytes -> Recipe.newId().takeIf { photos.save(it, bytes) } }
-        val fresh = incoming.recipe.copy(id = Recipe.newId(), updated = System.currentTimeMillis(), photoId = photoId)
+        // The sender's cookbooks mean nothing here, so a received card starts in none of yours.
+        val fresh = incoming.recipe.copy(id = Recipe.newId(), updated = System.currentTimeMillis(), photoId = photoId, bookIds = emptyList())
         commit(all + fresh)
         return fresh
     }
@@ -146,15 +206,18 @@ class RecipeRepository(private val file: File, val photos: PhotoFiles = NoPhotos
 
 /** Starter cards for a new recipe box. Fixed ids keep their tilt on the desk the same every time. */
 object SampleRecipes {
+    /** A starter cookbook so new users can see how books work. */
+    val books = listOf(Book(id = "sample-book-favorites", name = "Family Favorites", color = BookColor.RED))
+
     val all = listOf(
         Recipe(
-            id = "sample-pancakes", title = "Buttermilk Pancakes", category = "Breakfast", servings = "4", time = "25 min", color = CardColor.YELLOW,
+            id = "sample-pancakes", bookIds = listOf("sample-book-favorites"), title = "Buttermilk Pancakes", category = "Breakfast", servings = "4", time = "25 min", color = CardColor.YELLOW,
             ingredients = listOf("2 cups flour", "2 tbsp sugar", "2 tsp baking powder", "1/2 tsp baking soda", "1/2 tsp salt", "2 cups buttermilk", "2 eggs", "3 tbsp melted butter"),
             steps = listOf("Whisk the dry ingredients in a large bowl.", "In another bowl, whisk buttermilk, eggs and butter.", "Pour wet into dry and stir until just combined (lumps are fine).", "Heat a greased griddle over medium heat.", "Pour 1/4 cup batter per pancake; flip when bubbles form.", "Cook until golden on the second side."),
             notes = "Let the batter rest 5 minutes for fluffier pancakes.",
         ),
         Recipe(
-            id = "sample-chili", title = "Weeknight Chili", category = "Dinner", servings = "6", time = "45 min",
+            id = "sample-chili", bookIds = listOf("sample-book-favorites"), title = "Weeknight Chili", category = "Dinner", servings = "6", time = "45 min",
             ingredients = listOf("1 lb ground beef", "1 onion, diced", "3 cloves garlic", "2 tbsp chili powder", "1 tsp cumin", "1 can (28 oz) crushed tomatoes", "2 cans kidney beans, drained", "Salt & pepper"),
             steps = listOf("Brown the beef with the onion in a large pot.", "Add garlic, chili powder and cumin; cook 1 minute.", "Stir in tomatoes and beans.", "Simmer 30 minutes, stirring now and then.", "Season with salt and pepper to taste."),
             notes = "Even better the next day.",

@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -83,6 +84,18 @@ fun Modifier.ruledPaper(color: CardColor): Modifier {
             }
             drawRect(Palette.MarginRed, topLeft = Offset(0f, linePx * 2 - 1.dp.toPx()), size = Size(size.width, 2.dp.toPx()))
         }
+}
+
+/** Rounds a block's height up to whole ruled lines, so writing after it stays on the lines. */
+@Composable
+fun Modifier.snapToLines(): Modifier {
+    val linePx = with(LocalDensity.current) { LocalLine.current.toPx() }
+    return layout { measurable, constraints ->
+        val p = measurable.measure(constraints.copy(minHeight = 0))
+        val lines = kotlin.math.ceil(p.height / linePx).toInt().coerceAtLeast(1)
+        val h = (lines * linePx).toInt()
+        layout(p.width, h) { p.place(0, (h - p.height) / 2) }
+    }
 }
 
 /** Content laid out on ruled paper with the standard margins. */
