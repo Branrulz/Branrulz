@@ -347,5 +347,20 @@
     }
   });
 
+  // Small API used by trade.js (send/receive between phones).
+  window.RecipeBox = {
+    current: () => recipes.find((x) => x.id === currentId) || null,
+    findByTitle: (t) => recipes.find((x) => x.title.toLowerCase() === String(t).trim().toLowerCase()) || null,
+    add(r) {
+      const recipe = normalize({ ...r, id: newId(), updated: Date.now() });
+      recipes.push(recipe);
+      save();
+      render();
+      return recipe;
+    },
+    open: (id) => openView(id),
+    metaText: (r) => [r.servings && `Serves ${r.servings}`, r.time && `⏱ ${r.time}`].filter(Boolean).join(" · "),
+  };
+
   render();
 })();

@@ -18,6 +18,7 @@
         <option value="">All categories</option>
       </select>
       <button id="newBtn" class="btn btn-primary">+ New card</button>
+      <button id="receiveBtn" class="btn" title="Get a recipe from someone else's phone">📲 Receive</button>
       <button id="exportBtn" class="btn" title="Save all cards to a file">⤓ Export</button>
       <label class="btn" title="Load cards from a file" tabindex="0" id="importLabel">
         ⤒ Import
@@ -41,6 +42,7 @@
       </button>
     </div>
     <div class="dialog-actions">
+      <button class="btn btn-primary" id="sendBtn" title="Send this recipe to another phone">📤 Send</button>
       <button class="btn" id="expandBtn" aria-pressed="false" title="Fill the screen (F)">⤢ Expand</button>
       <button class="btn" id="editBtn">Edit</button>
       <button class="btn btn-danger" id="deleteBtn">Delete</button>
@@ -84,6 +86,46 @@
     </form>
   </dialog>
 
+  <!-- Send: the card becomes a QR code for the other phone to read -->
+  <dialog id="sendDialog" class="dialog trade-dialog">
+    <div class="card card-lg trade-card">
+      <h2 class="card-title"><span>Sending: <span id="sendTitle"></span></span></h2>
+      <p class="trade-step">On the other phone, tap <strong>📲 Receive</strong>, then hold the phones together, this screen facing its camera.</p>
+      <div class="qr-wrap"><canvas id="qrCanvas" aria-label="QR code for this recipe"></canvas></div>
+      <p class="trade-error" id="sendError" hidden></p>
+    </div>
+    <div class="dialog-actions"><button class="btn" id="closeSendBtn">Done</button></div>
+  </dialog>
+
+  <!-- Receive: the camera reads the sender's QR code -->
+  <dialog id="receiveDialog" class="dialog trade-dialog">
+    <div class="card card-lg trade-card">
+      <h2 class="card-title"><span>Receive a recipe</span></h2>
+      <div id="scanStep">
+        <p class="trade-step">Ask the sender to tap <strong>📤 Send</strong> on their card, then hold your phones together with their screen facing your camera.</p>
+        <div class="camera-wrap">
+          <video id="scanVideo" playsinline muted></video>
+          <div class="scan-frame" aria-hidden="true"></div>
+        </div>
+        <p class="trade-status" id="scanStatus">Starting camera…</p>
+      </div>
+      <div id="gotStep" hidden>
+        <p class="trade-step">Got it! 🎉 You received:</p>
+        <p class="got-title" id="gotTitle"></p>
+        <p class="meta" id="gotMeta"></p>
+        <p class="trade-status" id="gotWarn" hidden></p>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-primary" id="acceptRecipeBtn" hidden>Add to my box</button>
+      <button class="btn" id="closeReceiveBtn">Cancel</button>
+    </div>
+  </dialog>
+
+  <canvas id="scanCanvas" hidden></canvas>
+  <script src="vendor/qrcode.js"></script>
+  <script src="vendor/jsQR.js"></script>
   <script src="app.js"></script>
+  <script src="trade.js"></script>
 </body>
 </html>
