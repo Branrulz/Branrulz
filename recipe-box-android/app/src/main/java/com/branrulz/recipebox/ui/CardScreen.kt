@@ -1,0 +1,147 @@
+package com.branrulz.recipebox.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.branrulz.recipebox.data.CardColor
+import com.branrulz.recipebox.data.Recipe
+
+/** Bigger writing for a card that fills the screen. */
+private val bigBody = Type.body.copy(fontSize = 22.sp)
+private val bigLabel = Type.label.copy(fontSize = 27.sp)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun CardScreen(
+    recipe: Recipe,
+    onClose: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    onSend: () -> Unit,
+    onExport: () -> Unit,
+) {
+    var flipped by rememberSaveable(recipe.id) { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    val rotation by animateFloatAsState(if (flipped) 180f else 0f, tween(600), label = "flip")
+
+    BackHandler(onBack = onClose)
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .woodDesk()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(16.dp),
+    ) {
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .graphicsLayer {
+                    rotationY = rotation
+                    cameraDistance = 14f * density
+                },
+        ) {
+            CompositionLocalProvider(LocalLine provides 36.sp) {
+                if (rotation <= 90f) {
+                    CardFace(recipe.color, "Directions ↻", onFlip = { flipped = true }) {
+                        CardTitle(recipe, titleSize = 34.sp)
+                        if (recipe.metaLine.isNotEmpty()) LineText(recipe.metaLine, bigBody.copy(color = Palette.InkSoft))
+                        LineText("Ingredients", bigLabel)
+                        if (recipe.ingredients.isEmpty()) LineText("None listed", bigBody.copy(color = Palette.InkSoft))
+                        recipe.ingredients.forEach { ListLine("•", it, style = bigBody) }
+                    }
+                } else {
+                    // The back is drawn turned around so it reads correctly once flipped.
+                    Box(Modifier.graphicsLayer { rotationY = 180f }) {
+                        CardFace(recipe.color, "↺ Ingredients", onFlip = { flipped = false }) {
+                            CardTitle(recipe, suffix = " (back)", titleSize = 34.sp)
+                            LineText("Directions", bigLabel)
+                            if (recipe.steps.isEmpty()) LineText("None listed", bigBody.copy(color = Palette.InkSoft))
+                            recipe.steps.forEachIndexed { i, s -> ListLine("${i + 1}.", s, markerWidth = 34.dp, style = bigBody) }
+                            if (recipe.notes.isNotBlank()) {
+                                LineText("Notes", bigLabel)
+                                LineText(recipe.notes, bigBody.copy(color = Palette.InkSoft, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            InkButton("📤 Send", color = Palette.Yellow, onClick = onSend)
+            InkButton("Edit", onClick = onEdit)
+            InkButton("⤓ Export", onClick = onExport)
+            InkButton("Delete", color = Palette.Danger, onClick = { confirmDelete = true })
+            InkButton("Close", onClick = onClose)
+        }
+    }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Throw away this card?", style = Type.title.copy(fontSize = 26.sp)) },
+            text = { Text("\"${recipe.title}\" will be deleted from your recipe box.", style = Type.body) },
+            confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete() }) { Text("Delete", style = Type.body.copy(color = Palette.RedText)) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Keep it", style = Type.body) } },
+        )
+    }
+}
+
+/** One side of the open card: ruled paper that scrolls, with the folded corner on top. */
+@Composable
+private fun CardFace(color: CardColor, flipLabel: String, onFlip: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Box(Modifier.fillMaxSize().shadow(10.dp, RectangleShape)) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val minHeight = maxHeight
+            RuledColumn(
+                color,
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .fillMaxWidth()
+                    .heightIn(min = minHeight),
+                bottomLines = 3, // keep the last line clear of the folded corner
+                content = content,
+            )
+        }
+        DogEar(flipLabel, color, onClick = onFlip, modifier = Modifier.align(Alignment.BottomEnd), size = 70.dp)
+    }
+}

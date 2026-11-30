@@ -1,0 +1,45 @@
+# Recipe Box for Android 🗂️📲
+
+The note-card recipe box as a native Android app, with **tap-to-trade**: swap recipe cards by touching two phones together, the same way tap to pay works.
+
+## Trading a recipe
+1. **Sender:** open a card and tap **📤 Send**.
+2. **Receiver:** tap **📲 Receive** on the main screen.
+3. Hold the **backs of the phones together**. Both phones buzz, and the receiver taps **Add to my box**.
+
+NFC must be on for both phones (Settings → Connected devices → NFC). The app offers a shortcut to that setting if it's off.
+
+### How it works
+It uses the same NFC technology as contactless payments:
+- The **sender** acts like a contactless card ("host card emulation"). `RecipeCardService` answers under a private app ID, `F0524543495045`.
+- The **receiver** acts like a payment terminal ("reader mode"). It asks for the recipe, reads it in 240-byte pieces, checks a CRC32 checksum, then tells the sender it's done.
+- Recipes are compressed first, so a typical card takes a fraction of a second.
+
+The exchange is in `nfc/TradeProtocol.kt`, which is plain Kotlin, so the whole tap is unit-tested on a computer by wiring the two sides together (`TradeTest.kt`).
+
+**Phones:** Android 8.0+ with NFC. Almost all Android phones with tap to pay support sending. iPhones can't do this: Apple doesn't allow card emulation for apps like this.
+
+## Other features
+- Lined index cards on a wooden desk, in 5 colors, with handwriting fonts
+- Tap the folded corner to flip a card between ingredients and directions
+- Search and category filters
+- Export and import `.json` files, in the same format as the [web version](../recipe-cards/)
+
+## Build and install
+Open this folder in **Android Studio** and press **Run** with your phone plugged in (USB debugging on).
+
+From the command line, with the Android SDK installed:
+```bash
+./gradlew assembleDebug
+```
+That builds `app/build/outputs/apk/debug/app-debug.apk`. Copy it to your phone and open it to install (allow installing from unknown sources when asked).
+
+## Tests
+```bash
+./gradlew testDebugUnitTest      # NFC exchange, compression, import/export
+./gradlew verifyPaparazziDebug   # screenshots of every screen (app/src/test/snapshots)
+./gradlew recordPaparazziDebug   # re-record screenshots after changing the look
+```
+
+## Licenses
+Fonts: [Caveat](https://github.com/googlefonts/caveat) and [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand), under the SIL Open Font License (see `licenses/`).

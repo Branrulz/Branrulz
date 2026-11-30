@@ -1,0 +1,176 @@
+package com.branrulz.recipebox.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.branrulz.recipebox.data.CardColor
+import com.branrulz.recipebox.data.Recipe
+
+@Composable
+fun EditScreen(existing: Recipe?, onSave: (Recipe) -> Unit, onCancel: () -> Unit) {
+    var title by rememberSaveable { mutableStateOf(existing?.title ?: "") }
+    var category by rememberSaveable { mutableStateOf(existing?.category ?: "") }
+    var servings by rememberSaveable { mutableStateOf(existing?.servings ?: "") }
+    var time by rememberSaveable { mutableStateOf(existing?.time ?: "") }
+    var ingredients by rememberSaveable { mutableStateOf(existing?.ingredients?.joinToString("\n") ?: "") }
+    var steps by rememberSaveable { mutableStateOf(existing?.steps?.joinToString("\n") ?: "") }
+    var notes by rememberSaveable { mutableStateOf(existing?.notes ?: "") }
+    var color by rememberSaveable { mutableStateOf(existing?.color ?: CardColor.WHITE) }
+
+    BackHandler(onBack = onCancel)
+
+    fun save() {
+        if (title.isBlank()) return
+        val base = existing ?: Recipe(title = title)
+        onSave(
+            base.copy(
+                title = title.trim(),
+                category = category.trim(),
+                servings = servings.trim(),
+                time = time.trim(),
+                color = color,
+                ingredients = Recipe.lines(ingredients),
+                steps = Recipe.lines(steps),
+                notes = notes.trim(),
+                updated = System.currentTimeMillis(),
+            ),
+        )
+    }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .woodDesk()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .imePadding()
+            .padding(16.dp),
+    ) {
+        CompositionLocalProvider(LocalLine provides 34.sp) {
+            val body = Type.body.copy(fontSize = 21.sp)
+            val hint = body.copy(color = Palette.InkSoft.copy(alpha = 0.6f))
+            Box(Modifier.weight(1f).fillMaxWidth().shadow(10.dp, RectangleShape)) {
+                RuledColumn(color, Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    // Title sits in the two-line header above the red line.
+                    Box(Modifier.fillMaxWidth().height(lineDp() * 2).padding(bottom = 6.dp), contentAlignment = Alignment.BottomStart) {
+                        CardField(title, { title = it }, "Recipe name", Type.title.copy(fontSize = 32.sp), singleLine = true, plain = true, words = true)
+                    }
+                    InlineField("Category", category, { category = it }, "Dinner", body, hint)
+                    InlineField("Serves", servings, { servings = it }, "4", body, hint)
+                    InlineField("Time", time, { time = it }, "30 min", body, hint)
+                    LineText("Ingredients  (one per line)", Type.label.copy(fontSize = 25.sp))
+                    CardField(ingredients, { ingredients = it }, "2 cups flour\n1 tsp salt", body, minLines = 5)
+                    LineText("Directions  (one step per line)", Type.label.copy(fontSize = 25.sp))
+                    CardField(steps, { steps = it }, "Preheat oven to 350°F\nMix dry ingredients", body, minLines = 5)
+                    LineText("Notes", Type.label.copy(fontSize = 25.sp))
+                    CardField(notes, { notes = it }, "Grandma's tip…", body, minLines = 2)
+                    Row(
+                        Modifier.fillMaxWidth().height(lineDp() * 2),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text("Card color", style = body.copy(color = Palette.InkSoft))
+                        CardColor.entries.forEach { c -> Swatch(c, selected = c == color) { color = c } }
+                    }
+                }
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(top = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        ) {
+            InkButton("Cancel", onClick = onCancel)
+            InkButton("Save card", color = Palette.Yellow, enabled = title.isNotBlank(), onClick = ::save)
+        }
+    }
+}
+
+@Composable
+private fun InlineField(label: String, value: String, onChange: (String) -> Unit, placeholder: String, body: TextStyle, hint: TextStyle) {
+    Row(verticalAlignment = Alignment.Bottom) {
+        LineText("$label: ", body.copy(color = Palette.InkSoft))
+        Box(Modifier.weight(1f)) { CardField(value, onChange, placeholder, body, singleLine = true, hintStyle = hint) }
+    }
+}
+
+/** A text field that writes straight onto the ruled lines. */
+@Composable
+private fun CardField(
+    value: String,
+    onChange: (String) -> Unit,
+    placeholder: String,
+    style: TextStyle,
+    singleLine: Boolean = false,
+    minLines: Int = 1,
+    plain: Boolean = false,
+    words: Boolean = false,
+    hintStyle: TextStyle = style.copy(color = Palette.InkSoft.copy(alpha = 0.6f)),
+) {
+    val textStyle = if (plain) style else style.onLines()
+    BasicTextField(
+        value = value,
+        onValueChange = onChange,
+        textStyle = textStyle,
+        singleLine = singleLine,
+        minLines = if (singleLine) 1 else minLines,
+        cursorBrush = SolidColor(Palette.Ink),
+        keyboardOptions = KeyboardOptions(capitalization = if (words) KeyboardCapitalization.Words else KeyboardCapitalization.Sentences),
+        modifier = Modifier.fillMaxWidth(),
+        decorationBox = { inner ->
+            Box {
+                if (value.isEmpty()) Text(placeholder, style = if (plain) hintStyle.copy(fontSize = style.fontSize, fontFamily = style.fontFamily) else hintStyle.onLines())
+                inner()
+            }
+        },
+    )
+}
+
+@Composable
+private fun Swatch(c: CardColor, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(30.dp)
+            .semantics { contentDescription = "${c.key} card" + if (selected) ", selected" else "" }
+            .then(if (selected) Modifier.border(3.dp, Palette.Yellow, CircleShape).padding(3.dp) else Modifier)
+            .background(c.paper(), CircleShape)
+            .border(2.dp, if (selected) Palette.Ink else Palette.InkSoft, CircleShape)
+            .clickable(role = Role.RadioButton, onClick = onClick),
+    )
+}
