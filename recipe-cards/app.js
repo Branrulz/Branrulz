@@ -164,15 +164,15 @@
       ${titleRow(r)}
       ${meta ? `<p class="meta">${meta}</p>` : ""}
       <p class="section-label">Ingredients</p>
-      ${r.ingredients.length ? `<ul>${r.ingredients.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : `<p class="muted">None listed</p>`}
-      <p class="muted" style="text-align:right">(directions on back ↻)</p>`;
+      ${r.ingredients.length ? `<ul>${r.ingredients.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : `<p class="muted">None listed</p>`}`;
     viewBack.innerHTML = `
       ${titleRow(r, ' <span class="muted" style="font-size:1.2rem">(back)</span>')}
       <p class="section-label">Directions</p>
       ${r.steps.length ? `<ol>${r.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : `<p class="muted">None listed</p>`}
       ${r.notes ? `<p class="section-label">Notes</p><p class="notes">${esc(r.notes)}</p>` : ""}`;
 
-    flip.classList.remove("flipped");
+    flip.dataset.color = r.color;
+    setFlipped(false);
     viewFront.scrollTop = viewBack.scrollTop = 0;
     if (!viewDialog.open) viewDialog.showModal();
   }
@@ -231,8 +231,16 @@
   });
 
   $("#newBtn").addEventListener("click", () => openEdit());
-  $("#flipBtn").addEventListener("click", () => flip.classList.toggle("flipped"));
-  flip.addEventListener("dblclick", () => flip.classList.toggle("flipped"));
+  // Tap the folded corner (or double-click the card) to flip it over.
+  const flipBtn = $("#flipBtn");
+  function setFlipped(on) {
+    flip.classList.toggle("flipped", on);
+    flipBtn.querySelector(".flip-label").textContent = on ? "↺ Ingredients" : "Directions ↻";
+    flipBtn.setAttribute("aria-label", on ? "Flip card back to ingredients" : "Flip card to see directions");
+  }
+  const toggleFlip = () => setFlipped(!flip.classList.contains("flipped"));
+  flipBtn.addEventListener("click", toggleFlip);
+  flip.addEventListener("dblclick", (e) => { if (!e.target.closest(".flip-corner")) toggleFlip(); });
   // Expand the open card to fill the screen; remembered between visits.
   const EXPAND_KEY = "recipe-cards:expanded";
   const expandBtn = $("#expandBtn");

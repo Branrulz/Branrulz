@@ -36,9 +36,11 @@
     <div class="flip" id="flip">
       <article class="card card-lg face front" id="viewFront"></article>
       <article class="card card-lg face back" id="viewBack"></article>
+      <button class="flip-corner" id="flipBtn" type="button" aria-label="Flip card to see directions">
+        <span class="flip-label">Directions ↻</span><span class="dog-ear" aria-hidden="true"></span>
+      </button>
     </div>
     <div class="dialog-actions">
-      <button class="btn" id="flipBtn">↻ Flip card</button>
       <button class="btn" id="expandBtn" aria-pressed="false" title="Fill the screen (F)">⤢ Expand</button>
       <button class="btn" id="editBtn">Edit</button>
       <button class="btn btn-danger" id="deleteBtn">Delete</button>

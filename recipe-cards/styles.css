@@ -223,6 +223,43 @@ main { padding: 32px 24px 64px; }
 .flip.flipped .front { transform: rotateY(-180deg); }
 .flip.flipped .back { transform: rotateY(0deg); }
 
+/* folded corner at bottom right: tap to flip */
+.flip { --fold: #e9e2cd; --desk-shadow: #4a3020; }
+.flip[data-color="yellow"] { --fold: #eadc98; }
+.flip[data-color="pink"]   { --fold: #efc2ca; }
+.flip[data-color="blue"]   { --fold: #c3d9f0; }
+.flip[data-color="green"]  { --fold: #c6e2b9; }
+.card-lg { padding-bottom: calc(var(--line) * 2); }
+.flip-corner {
+  position: absolute; right: 0; bottom: 0; z-index: 2;
+  display: flex; align-items: flex-end; gap: 6px;
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: var(--margin-red);
+  -webkit-tap-highlight-color: transparent;
+}
+.flip-label {
+  font-family: "Caveat", cursive; font-weight: 700; font-size: 1.4rem;
+  line-height: 1; padding-bottom: 8px; white-space: nowrap;
+}
+.dog-ear {
+  --size: 56px;
+  display: block; width: var(--size); height: var(--size);
+  /* lower-right half shows the desk; upper-left half is the folded-up paper */
+  background:
+    linear-gradient(315deg, var(--desk-shadow) 0 50%, transparent 50%),
+    linear-gradient(135deg, var(--fold) 0 40%, color-mix(in srgb, var(--fold) 80%, #000) 50%);
+  border-top-left-radius: 6px;
+  filter: drop-shadow(-2px -2px 2px rgba(0,0,0,.18));
+  transition: width .15s ease, height .15s ease;
+}
+.flip-corner:hover .dog-ear, .flip-corner:focus-visible .dog-ear { --size: 66px; }
+.flip-corner:focus-visible { outline: none; }
+.flip-corner:focus-visible .flip-label { text-decoration: underline; }
+.dialog.expanded .dog-ear { --size: 76px; }
+.dialog.expanded .flip-corner:hover .dog-ear { --size: 88px; }
+.dialog.expanded .flip-label { font-size: 1.9rem; padding-bottom: 12px; }
+@media print { .flip-corner { display: none; } }
+
 /* ---------- Edit form on a card ---------- */
 .card-form input, .card-form textarea {
   font: inherit; color: var(--ink); background: transparent;

@@ -7,7 +7,7 @@ Open `index.html` in any modern browser. It needs no install and no build step.
 
 ## Features
 - Recipes sit on a wooden desk as lined 3×5-style index cards, each with a strip of tape and a slight tilt
-- Click a card to open it. Press **⤢ Expand** (or the F key) to make it fill the screen with bigger text; the app remembers your choice. The front lists the ingredients and the back has the directions and notes. **Flip** it with the button or by double-clicking
+- Click a card to open it. Press **⤢ Expand** (or the F key) to make it fill the screen with bigger text; the app remembers your choice. The front lists the ingredients and the back has the directions and notes. Tap the folded corner at the bottom right to **flip** it (double-clicking the card works too)
 - Write new cards or edit existing ones, with 5 card colors to choose from
 - Search across titles, ingredients and directions, and filter by category
 - Print a single card, front and back
