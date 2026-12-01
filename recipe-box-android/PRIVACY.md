@@ -32,4 +32,4 @@ Recipe Box isn't directed at children under 13 and doesn't knowingly collect inf
 If this policy changes, the new version will be posted at this same address with a new "Last updated" date.
 
 ## Contact
-Questions about this policy? Contact North Star Software using the developer email address shown on Recipe Box's Google Play page.
+Questions about this policy? Email North Star Software at **info@northstarsoftware.com**.

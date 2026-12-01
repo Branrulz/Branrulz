@@ -41,7 +41,7 @@ Your recipes and photos stay on your phone. No sign-up, no ads, no tracking. Bac
 - **Tags (pick up to 5 that Play offers):** Recipes, Cooking, Meal planning, Food & drink, Organization
 
 ## Contact details (Store settings)
-- **Email:** your North Star Software support email (required, shown publicly)
+- **Email:** info@northstarsoftware.com (required, shown publicly)
 - **Website:** optional, for example Victorycncllc.com if you'd like
 
 ## Privacy policy URL
