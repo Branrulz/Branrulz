@@ -54,7 +54,7 @@ import java.io.File
 /**
  * Renders the Google Play store images at full size into app/build/store-assets/:
  * phone screenshots (1080 × 1920) and the 1024 × 500 feature graphic. These aren't
- * compared against anything; they're for uploading. (The app icon is the recipe-tin
+ * compared against anything; they're for uploading. (The app icon is the recipe-box
  * artwork in play-store/images/app-icon-source.png.)
  */
 class StoreAssets {

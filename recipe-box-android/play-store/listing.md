@@ -57,7 +57,7 @@ https://github.com/Branrulz/Branrulz/blob/main/recipe-box-android/PRIVACY.md
 ## Graphics (in `play-store/images/`)
 | Play Console field | File |
 |---|---|
-| App icon (512 × 512) | `app-icon-512.png` (the recipe tin; full-size original in `app-icon-source.png`) |
+| App icon (512 × 512) | `app-icon-512.png` (the wooden recipe box; full-size original in `app-icon-source.png`) |
 | Feature graphic (1024 × 500) | `feature-graphic-1024x500.png` |
 | Phone screenshots (2–8) | `screenshot-1-home.png` … `screenshot-6-christmas.png` |
 
