@@ -46,6 +46,7 @@ import com.branrulz.recipebox.data.Profile
 import com.branrulz.recipebox.data.Incoming
 import com.branrulz.recipebox.data.PhotoStore
 import com.branrulz.recipebox.ui.LocalPhotoLoader
+import com.branrulz.recipebox.ui.MainTab
 import com.branrulz.recipebox.ui.PhotoPicker
 import androidx.activity.result.PickVisualMediaRequest
 import kotlinx.coroutines.Dispatchers
@@ -129,6 +130,8 @@ class MainActivity : ComponentActivity() {
         val recipes by repo.recipes.collectAsStateWithLifecycle()
         val books by repo.books.collectAsStateWithLifecycle()
         var openBook by rememberSaveable { mutableStateOf<String?>(null) }
+        var tab by rememberSaveable { mutableStateOf(MainTab.HOME) }
+        var userName by remember { mutableStateOf(profile.name) }
         var newCardBook by rememberSaveable { mutableStateOf<String?>(null) }
         val sendState by NfcTrade.sendState.collectAsStateWithLifecycle()
         val receiveState by NfcTrade.receiveState.collectAsStateWithLifecycle()
@@ -348,6 +351,9 @@ class MainActivity : ComponentActivity() {
                 books = books,
                 initialBook = openBook,
                 onOpenBookChange = { openBook = it },
+                initialTab = tab,
+                onTabChange = { tab = it },
+                userName = userName,
                 onSaveBook = { existingBook, name, color ->
                     if (existingBook == null) openBook = repo.addBook(name, color).id
                     else repo.updateBook(existingBook.copy(name = name, color = color))
@@ -433,6 +439,7 @@ class MainActivity : ComponentActivity() {
                 sending = sendAfterName != null,
                 onSave = { name ->
                     profile.name = name
+                    userName = profile.name
                     nameDialog = false
                     val pending = sendAfterName?.let { repo.get(it) }
                     sendAfterName = null

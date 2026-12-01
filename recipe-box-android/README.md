@@ -38,11 +38,20 @@ Choose **⋯ → Link to fridge** and type the code your Samsung fridge shows un
 
 This works through the [sync service](../sync-server/), which you deploy once to a free Cloudflare account. The phone asks for the service's address the first time you link, or you can build it in with `recipeBoxSyncUrl=https://...` in `gradle.properties`.
 
+## Getting around
+Holding the phone upright, four tabs run along the bottom:
+- **🏠 Home:** your index cards, with search and **+ New card**. If a book is open, a tag shows it; tap **✕** to see all cards.
+- **📚 Books:** your cookbooks as big covers. Tap one to see its cards, use **✎ Edit** to change it, or tap **+ New book**.
+- **📥 Import:** scan a recipe from a photo or PDF, receive a card by tapping phones, or open a recipe file.
+- **⚙️ Settings:** your name on shared cards, fridge sync, and backing up all your cards to a file.
+
+Turned sideways, there are no tabs. Home shows the bookshelf above the cards, and **⋯** opens Import and Settings. Opening or editing a card always uses the full screen.
+
 ## Cookbooks
-- **A bookshelf** sits above your cards: **All cards**, then each cookbook, then **+ New book**. Tap a book to open it and see just its cards; tap it again, or **All cards**, to go back.
+- **Your books** are on the **Books** tab (or on the shelf above the cards when the phone is sideways): **All cards**, then each cookbook, then **+ New book**. Tap a book to see just its cards.
 - **Make a book** with **+ New book**: give it a name ("Grandma's Recipes", "Holiday Baking") and pick a cover color.
 - **Put cards in books** from the card's **Edit** screen, under **Cookbooks**. A card can be in several books. When a book is open, **+ New card** starts the new card in that book.
-- **Rename, recolor or delete** a book with **✎ Edit book**, or by pressing and holding its cover. Deleting a book keeps its cards in your recipe box.
+- **Rename, recolor or delete** a book with **✎ Edit** (or by pressing and holding its cover). Deleting a book keeps its cards in your recipe box.
 - **Search** looks through titles, ingredients, directions and notes, inside the open book if there is one. The heading shows how many cards match, and **✕** clears the search. The category buttons narrow it further.
 - **Exported files** include your books. Cards received by tapping phones arrive in none of your books.
 

@@ -25,7 +25,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,7 +77,8 @@ fun BookShelf(
     onSelect: (String?) -> Unit,
     onEdit: (Book) -> Unit,
     onNewBook: () -> Unit,
-) {
+    scale: Float = 1f,
+) = CompositionLocalProvider(LocalCoverScale provides scale) {
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier
@@ -100,6 +107,9 @@ fun BookShelf(
 private val coverWidth = 108.dp
 private val coverHeight = 124.dp
 
+/** Covers are drawn bigger on the Books tab than on the shelf. */
+private val LocalCoverScale = compositionLocalOf { 1f }
+
 /** "All cards": the recipe box itself. */
 @Composable
 private fun BoxCover(count: Int, selected: Boolean, onClick: () -> Unit) {
@@ -113,9 +123,9 @@ private fun BoxCover(count: Int, selected: Boolean, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("🗂", fontSize = 30.sp)
-                Text("All cards", style = Type.title.copy(fontSize = 20.sp, color = Palette.Cream))
-                Text("$count", style = Type.body.copy(fontSize = 14.sp, color = Palette.Cream.copy(alpha = 0.85f)))
+                Text("🗂", fontSize = 30.sp * LocalCoverScale.current)
+                Text("All cards", style = Type.title.copy(fontSize = 20.sp * LocalCoverScale.current, color = Palette.Cream))
+                Text("$count", style = Type.body.copy(fontSize = 14.sp * LocalCoverScale.current, color = Palette.Cream.copy(alpha = 0.85f)))
             }
         }
     }
@@ -150,11 +160,11 @@ private fun BookCover(book: Book, count: Int, selected: Boolean, onClick: () -> 
             ) {
                 Text(
                     book.name,
-                    style = Type.title.copy(fontSize = 17.sp, lineHeight = 18.sp, textAlign = TextAlign.Center),
+                    style = Type.title.copy(fontSize = 17.sp * LocalCoverScale.current, lineHeight = 18.sp * LocalCoverScale.current, textAlign = TextAlign.Center),
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text("$count card${if (count == 1) "" else "s"}", style = Type.body.copy(fontSize = 12.sp, color = Palette.InkSoft))
+                Text("$count card${if (count == 1) "" else "s"}", style = Type.body.copy(fontSize = 12.sp * LocalCoverScale.current, color = Palette.InkSoft))
             }
         }
     }
@@ -170,7 +180,7 @@ private fun NewBookCover(onClick: () -> Unit) {
                 .border(2.dp, Palette.Cream.copy(alpha = 0.7f), RoundedCornerShape(6.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Text("+ New\nbook", style = Type.title.copy(fontSize = 20.sp, color = Palette.Cream, textAlign = TextAlign.Center))
+            Text("+ New\nbook", style = Type.title.copy(fontSize = 20.sp * LocalCoverScale.current, color = Palette.Cream, textAlign = TextAlign.Center))
         }
     }
 }
@@ -181,12 +191,53 @@ private fun NewBookCover(onClick: () -> Unit) {
 private fun CoverFrame(selected: Boolean, onClick: () -> Unit, onLongClick: (() -> Unit)?, label: String, content: @Composable () -> Unit) {
     Box(
         Modifier
-            .size(coverWidth, coverHeight)
+            .size(coverWidth * LocalCoverScale.current, coverHeight * LocalCoverScale.current)
             .offset(y = if (selected) (-10).dp else 0.dp)
             .shadow(if (selected) 10.dp else 3.dp, RoundedCornerShape(6.dp))
             .semantics { contentDescription = label + if (selected) ", open" else "" }
             .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick),
     ) { content() }
+}
+
+/**
+ * The Books tab: big covers in a grid. Tap a cover to see its cards; "✎ Edit"
+ * under each book renames, recolors or deletes it.
+ */
+@Composable
+fun BookGrid(
+    books: List<Book>,
+    counts: Map<String, Int>,
+    totalCards: Int,
+    selected: String?,
+    onOpen: (String?) -> Unit,
+    onEdit: (Book) -> Unit,
+    onNewBook: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    CompositionLocalProvider(LocalCoverScale provides 1.3f) {
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(150.dp),
+            contentPadding = PaddingValues(20.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = modifier,
+        ) {
+            item(key = "all") {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    BoxCover(totalCards, selected == null) { onOpen(null) }
+                }
+            }
+            items(books, key = { it.id }) { b ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    BookCover(b, counts[b.id] ?: 0, selected == b.id, onClick = { onOpen(b.id) }, onLongClick = { onEdit(b) })
+                    TextButton(onClick = { onEdit(b) }) { Text("✎ Edit", style = Type.body.copy(fontSize = 16.sp, color = Palette.Cream)) }
+                }
+            }
+            item(key = "new") {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) { NewBookCover(onNewBook) }
+            }
+        }
+    }
 }
 
 /** Create a cookbook, or rename / recolor / delete one. */

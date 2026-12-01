@@ -29,6 +29,8 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.branrulz.recipebox.ui.LocalLoadPhotosImmediately
 import com.branrulz.recipebox.ui.LocalPhotoLoader
+import com.android.resources.ScreenOrientation
+import com.branrulz.recipebox.ui.MainTab
 import org.junit.Rule
 import org.junit.Test
 
@@ -78,7 +80,20 @@ class ScreenshotTest {
     private val shelfCards = SampleRecipes.all.map { if (it.id == "sample-cookies") it.copy(bookIds = listOf("b-holiday", "b-grandma")) else it }
 
     @Test fun bookshelf() = snap {
-        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf)
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.BOOKS)
+    }
+
+    @Test fun importTab() = snap {
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.IMPORT)
+    }
+
+    @Test fun settingsTab() = snap {
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo")
+    }
+
+    @Test fun sidewaysHome() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_6.copy(orientation = ScreenOrientation.LANDSCAPE))
+        snap { HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf) }
     }
 
     @Test fun bookOpen() = snap {

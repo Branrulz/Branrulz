@@ -1,24 +1,32 @@
 package com.branrulz.recipebox.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
@@ -30,20 +38,35 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.branrulz.recipebox.data.Book
 import com.branrulz.recipebox.data.BookColor
 import com.branrulz.recipebox.data.CardFilter
 import com.branrulz.recipebox.data.Recipe
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 
+/** The four main screens. On an upright phone they're tabs along the bottom. */
+enum class MainTab(val label: String, val icon: String) {
+    HOME("Home", "🏠"),
+    BOOKS("Books", "📚"),
+    IMPORT("Import", "📥"),
+    SETTINGS("Settings", "⚙️"),
+}
+
+/**
+ * The main screens. Upright: four tabs at the bottom (Home, Books, Import,
+ * Settings), one simple screen each. Sideways: no tabs; Home shows the
+ * bookshelf above the cards, and ⋯ opens Import and Settings.
+ */
 @Composable
 fun HomeScreen(
     recipes: List<Recipe>,
@@ -66,114 +89,63 @@ fun HomeScreen(
     initialBook: String? = null,
     /** Lets the activity remember the open book while a card is open. */
     onOpenBookChange: (String?) -> Unit = {},
+    initialTab: MainTab = MainTab.HOME,
+    onTabChange: (MainTab) -> Unit = {},
+    userName: String = "",
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
-    var category by rememberSaveable { mutableStateOf<String?>(null) }
+    var tab by rememberSaveable { mutableStateOf(initialTab) }
     var openBook by rememberSaveable { mutableStateOf(initialBook) }
-    var menuOpen by remember { mutableStateOf(false) }
-    var scanMenuOpen by remember { mutableStateOf(false) }
     var bookDialog by remember { mutableStateOf<Book?>(null) }
     var newBookDialog by remember { mutableStateOf(false) }
 
     val book = books.firstOrNull { it.id == openBook }
     if (openBook != null && book == null) openBook = null
-    val inBook = if (book == null) recipes else recipes.filter { book.id in it.bookIds }
-    val categories = inBook.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
-    if (category != null && category !in categories) category = null
-    val visible = CardFilter.apply(recipes, book?.id, category, query)
     val counts = recipes.flatMap { it.bookIds }.groupingBy { it }.eachCount()
 
-    Box(Modifier.fillMaxSize().woodDesk()) {
-        Column(Modifier.fillMaxSize()) {
-            // ---------- Top bar ----------
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .background(Palette.TopBar.copy(alpha = 0.92f))
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Recipe Box", style = Type.title.copy(fontSize = 36.sp, color = Palette.Cream), modifier = Modifier.weight(1f))
-                    InkButton("📲 Receive", onClick = onReceive)
-                    Box {
-                        InkButton("⋯", onClick = { menuOpen = true })
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            DropdownMenuItem(text = { Text("⤓ Export all cards", style = Type.body) }, onClick = { menuOpen = false; onExportAll() })
-                            DropdownMenuItem(text = { Text("⤒ Import cards", style = Type.body) }, onClick = { menuOpen = false; onImport() })
-                            DropdownMenuItem(text = { Text("✉ Your name on shared cards", style = Type.body) }, onClick = { menuOpen = false; onEditName() })
-                            DropdownMenuItem(text = { Text(fridgeMenuLabel, style = Type.body) }, onClick = { menuOpen = false; onFridge() })
-                        }
-                    }
-                }
-                if (syncLabel != null) {
-                    Text(syncLabel, style = Type.body.copy(fontSize = 15.sp, color = Palette.Cream.copy(alpha = 0.85f)), maxLines = 1)
-                }
-                Spacer(Modifier.padding(top = 8.dp))
-                SearchField(query, placeholder = if (book != null) "Search ${book.name}…" else "Search recipes or ingredients…") { query = it }
-                if (categories.isNotEmpty()) {
-                    Row(
-                        Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        CategoryChip("All", category == null) { category = null }
-                        categories.forEach { c -> CategoryChip(c, category == c) { category = if (category == c) null else c } }
-                    }
-                }
-            }
+    fun goTo(t: MainTab) { tab = t; onTabChange(t) }
+    fun openBookAt(id: String?) { openBook = id; onOpenBookChange(id) }
 
-            // ---------- Bookshelf and the desk ----------
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(300.dp),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 0.dp, bottom = 170.dp),
-                verticalArrangement = Arrangement.spacedBy(26.dp),
-                horizontalArrangement = Arrangement.spacedBy(24.dp),
-                modifier = Modifier.weight(1f),
-            ) {
-                item(span = { GridItemSpan(maxLineSpan) }, key = "shelf") {
-                    Column {
-                        BookShelf(
-                            books = books,
-                            counts = counts,
-                            totalCards = recipes.size,
-                            selected = book?.id,
-                            onSelect = { openBook = it; category = null; onOpenBookChange(it) },
-                            onEdit = { bookDialog = it },
-                            onNewBook = { newBookDialog = true },
-                        )
-                        DeskHeading(book, visible.size, query, onEditBook = { book?.let { bookDialog = it } })
-                    }
-                }
-                if (visible.isEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }, key = "empty") {
-                        Text(
-                            when {
-                                query.isNotBlank() || category != null -> "No cards match your search."
-                                book != null -> "No cards in this book yet.\nTap + New card, or open a card → Edit → Books to add it."
-                                else -> "No cards here yet.\nTap + New card to write one."
-                            },
-                            style = Type.body.copy(fontSize = 22.sp, color = Palette.Cream, textAlign = TextAlign.Center),
-                            modifier = Modifier.fillMaxWidth().padding(top = 24.dp, start = 4.dp, end = 4.dp),
-                        )
-                    }
-                }
-                items(visible, key = { it.id }) { r -> DeskCard(r, onClick = { onOpen(r) }) }
-            }
-        }
+    BoxWithConstraints(Modifier.fillMaxSize().woodDesk()) {
+        val upright = maxHeight >= maxWidth
 
-        Column(
-            Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Box {
-                InkButton("📷 Scan recipe", onClick = { scanMenuOpen = true })
-                DropdownMenu(expanded = scanMenuOpen, onDismissRequest = { scanMenuOpen = false }) {
-                    DropdownMenuItem(text = { Text("📷 Take a photo", style = Type.body) }, onClick = { scanMenuOpen = false; onScanPhoto() })
-                    DropdownMenuItem(text = { Text("🖼 Choose a photo or PDF", style = Type.body) }, onClick = { scanMenuOpen = false; onScanFile() })
+        @Composable
+        fun Cards(showShelf: Boolean) = CardsScreen(
+            recipes = recipes,
+            book = book,
+            books = books,
+            counts = counts,
+            showShelf = showShelf,
+            onOpen = onOpen,
+            onNew = { onNew(book?.id) },
+            onCloseBook = { openBookAt(null) },
+            onSelectBook = ::openBookAt,
+            onEditBook = { bookDialog = it },
+            onNewBook = { newBookDialog = true },
+            sidewaysMenu = if (upright) null else ::goTo,
+            padForNavBar = !upright,
+        )
+
+        if (upright) {
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) {
+                    when (tab) {
+                        MainTab.HOME -> Cards(showShelf = false)
+                        MainTab.BOOKS -> BooksScreen(books, counts, recipes.size, book?.id,
+                            onOpen = { openBookAt(it); goTo(MainTab.HOME) },
+                            onEdit = { bookDialog = it }, onNewBook = { newBookDialog = true })
+                        MainTab.IMPORT -> ImportScreen(onScanPhoto, onScanFile, onReceive, onImport, onBack = null)
+                        MainTab.SETTINGS -> SettingsScreen(userName, syncLabel, fridgeMenuLabel, onEditName, onFridge, onExportAll, onBack = null)
+                    }
                 }
+                BottomTabs(tab, onSelect = ::goTo)
             }
-            InkButton("+ New card", color = Palette.Yellow, onClick = { onNew(book?.id) })
+        } else {
+            when (tab) {
+                MainTab.IMPORT -> ImportScreen(onScanPhoto, onScanFile, onReceive, onImport, onBack = { goTo(MainTab.HOME) })
+                MainTab.SETTINGS -> SettingsScreen(userName, syncLabel, fridgeMenuLabel, onEditName, onFridge, onExportAll, onBack = { goTo(MainTab.HOME) })
+                // Sideways, the bookshelf sits above the cards, so Books and Home are the same screen.
+                else -> Cards(showShelf = true)
+            }
         }
     }
 
@@ -191,7 +163,7 @@ fun HomeScreen(
             onSave = { name, color -> onSaveBook(b, name, color); bookDialog = null },
             onDelete = {
                 onDeleteBook(b.id)
-                if (openBook == b.id) { openBook = null; onOpenBookChange(null) }
+                if (openBook == b.id) openBookAt(null)
                 bookDialog = null
             },
             onDismiss = { bookDialog = null },
@@ -199,26 +171,211 @@ fun HomeScreen(
     }
 }
 
-/** What's on the desk: the open book's name, and how many cards match a search. */
+// ---------- Tabs ----------
+
 @Composable
-private fun DeskHeading(book: Book?, count: Int, query: String, onEditBook: () -> Unit) {
+private fun BottomTabs(selected: MainTab, onSelect: (MainTab) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .shadow(8.dp, RectangleShape)
+            .background(Palette.TopBar)
+            .navigationBarsPadding(),
+    ) {
+        MainTab.entries.forEach { t ->
+            val on = t == selected
+            Column(
+                Modifier
+                    .weight(1f)
+                    .semantics { this.selected = on; contentDescription = t.label }
+                    .clickable(role = Role.Tab) { onSelect(t) }
+                    .padding(top = 6.dp, bottom = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                // A little yellow bookmark over the open tab.
+                Box(Modifier.padding(bottom = 4.dp).widthIn(min = 28.dp).height(4.dp).background(if (on) Palette.Yellow else Palette.TopBar, RoundedCornerShape(2.dp)))
+                Text(t.icon, fontSize = 22.sp)
+                Text(t.label, style = Type.body.copy(fontSize = 15.sp, color = if (on) Palette.Yellow else Palette.Cream.copy(alpha = 0.75f)))
+            }
+        }
+    }
+}
+
+/** A dark bar across the top with the screen's name. */
+@Composable
+private fun TopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}, below: @Composable ColumnScope.() -> Unit = {}) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(Palette.TopBar.copy(alpha = 0.94f))
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (onBack != null) InkButton("← Home", onClick = onBack)
+            Text(
+                title,
+                style = Type.title.copy(fontSize = 34.sp, color = Palette.Cream),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(start = if (onBack != null) 12.dp else 0.dp),
+            )
+            actions()
+        }
+        below()
+    }
+}
+
+// ---------- Home: the index cards ----------
+
+@Composable
+private fun CardsScreen(
+    recipes: List<Recipe>,
+    book: Book?,
+    books: List<Book>,
+    counts: Map<String, Int>,
+    showShelf: Boolean,
+    onOpen: (Recipe) -> Unit,
+    onNew: () -> Unit,
+    onCloseBook: () -> Unit,
+    onSelectBook: (String?) -> Unit,
+    onEditBook: (Book) -> Unit,
+    onNewBook: () -> Unit,
+    /** Sideways only: ⋯ opens Import and Settings. */
+    sidewaysMenu: ((MainTab) -> Unit)?,
+    padForNavBar: Boolean,
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf<String?>(null) }
+    var menuOpen by remember { mutableStateOf(false) }
+
+    val inBook = if (book == null) recipes else recipes.filter { book.id in it.bookIds }
+    val categories = inBook.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
+    if (category != null && category !in categories) category = null
+    val visible = CardFilter.apply(recipes, book?.id, category, query)
+
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            val placeholder = if (book != null) "Search ${book.name}…" else "Search recipes or ingredients…"
+            TopBar(
+                title = "Recipe Box",
+                actions = {
+                    // Sideways there's room for search beside the title, which leaves more height for cards.
+                    if (sidewaysMenu != null) {
+                        Box(Modifier.weight(1.6f).padding(horizontal = 12.dp)) { SearchField(query, placeholder) { query = it } }
+                    }
+                    if (sidewaysMenu != null) {
+                        Box {
+                            InkButton("⋯", onClick = { menuOpen = true })
+                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                DropdownMenuItem(text = { Text("📥 Import", style = Type.body) }, onClick = { menuOpen = false; sidewaysMenu(MainTab.IMPORT) })
+                                DropdownMenuItem(text = { Text("⚙️ Settings", style = Type.body) }, onClick = { menuOpen = false; sidewaysMenu(MainTab.SETTINGS) })
+                            }
+                        }
+                    }
+                },
+            ) {
+                if (sidewaysMenu == null) {
+                    Spacer(Modifier.height(8.dp))
+                    SearchField(query, placeholder) { query = it }
+                }
+                if (categories.size >= 2) {
+                    Row(
+                        Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        CategoryChip("All", category == null) { category = null }
+                        categories.forEach { c -> CategoryChip(c, category == c) { category = if (category == c) null else c } }
+                    }
+                }
+            }
+
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(300.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 0.dp, bottom = 110.dp),
+                verticalArrangement = Arrangement.spacedBy(26.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                item(span = { GridItemSpan(maxLineSpan) }, key = "heading") {
+                    Column {
+                        if (showShelf) {
+                            BookShelf(books, counts, recipes.size, book?.id, onSelect = onSelectBook, onEdit = onEditBook, onNewBook = onNewBook, scale = 0.8f)
+                        }
+                        DeskHeading(book, visible.size, query, onCloseBook = onCloseBook, onEditBook = { book?.let(onEditBook) })
+                    }
+                }
+                if (visible.isEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "empty") {
+                        Text(
+                            when {
+                                query.isNotBlank() || category != null -> "No cards match your search."
+                                book != null -> "No cards in this book yet.\nTap + New card, or open a card → Edit → Cookbooks to add it."
+                                else -> "No cards here yet.\nTap + New card to write one, or bring some in from Import."
+                            },
+                            style = Type.body.copy(fontSize = 22.sp, color = Palette.Cream, textAlign = TextAlign.Center),
+                            modifier = Modifier.fillMaxWidth().padding(top = 24.dp, start = 4.dp, end = 4.dp),
+                        )
+                    }
+                }
+                items(visible, key = { it.id }) { r -> DeskCard(r, onClick = { onOpen(r) }) }
+            }
+        }
+
+        InkButton(
+            "+ New card",
+            color = Palette.Yellow,
+            onClick = onNew,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .then(if (padForNavBar) Modifier.navigationBarsPadding() else Modifier)
+                .padding(20.dp),
+        )
+    }
+}
+
+/** Which book is open (with ✕ to see all cards), and how many cards match a search. */
+@Composable
+private fun DeskHeading(book: Book?, count: Int, query: String, onCloseBook: () -> Unit, onEditBook: () -> Unit) {
     val searching = query.isNotBlank()
     if (book == null && !searching) {
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(18.dp))
         return
     }
-    Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            buildString {
-                if (book != null) append("📖 ${book.name}") else append("🔍 All cards")
-                append(" · $count card${if (count == 1) "" else "s"}")
-                if (searching) append(" matching “${query.trim()}”")
-            },
-            style = Type.title.copy(fontSize = 24.sp, color = Palette.Cream),
-            maxLines = 2,
-            modifier = Modifier.weight(1f),
-        )
-        if (book != null) InkButton("✎ Edit book", onClick = onEditBook)
+    Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+        if (book != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier
+                        .background(book.color.cover(), RoundedCornerShape(18.dp))
+                        .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("📖 ${book.name}", style = Type.title.copy(fontSize = 22.sp, color = Palette.Cream), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Text(
+                        "✕",
+                        style = Type.body.copy(fontSize = 20.sp, color = Palette.Cream),
+                        modifier = Modifier
+                            .semantics { contentDescription = "Show all cards" }
+                            .clickable(role = Role.Button, onClick = onCloseBook)
+                            .padding(horizontal = 10.dp, vertical = 2.dp),
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                Text(
+                    "✎ Edit book",
+                    style = Type.body.copy(fontSize = 17.sp, color = Palette.Cream),
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onEditBook).padding(8.dp),
+                )
+            }
+        }
+        if (searching) {
+            Text(
+                "🔍 $count card${if (count == 1) "" else "s"} matching “${query.trim()}”",
+                style = Type.body.copy(fontSize = 19.sp, color = Palette.Cream),
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
     }
 }
 
@@ -259,4 +416,143 @@ private fun SearchField(value: String, placeholder: String, onChange: (String) -
 @Composable
 private fun CategoryChip(text: String, selected: Boolean, onClick: () -> Unit) {
     InkButton(text, color = if (selected) Palette.Yellow else Palette.Paper, onClick = onClick)
+}
+
+// ---------- Books ----------
+
+@Composable
+private fun BooksScreen(
+    books: List<Book>,
+    counts: Map<String, Int>,
+    totalCards: Int,
+    selected: String?,
+    onOpen: (String?) -> Unit,
+    onEdit: (Book) -> Unit,
+    onNewBook: () -> Unit,
+) {
+    Column(Modifier.fillMaxSize()) {
+        TopBar("Cookbooks") {
+            Text("Tap a book to see its cards.", style = Type.body.copy(fontSize = 17.sp, color = Palette.Cream.copy(alpha = 0.8f)))
+        }
+        BookGrid(books, counts, totalCards, selected, onOpen, onEdit, onNewBook, Modifier.weight(1f))
+    }
+}
+
+// ---------- Import ----------
+
+@Composable
+private fun ImportScreen(
+    onScanPhoto: () -> Unit,
+    onScanFile: () -> Unit,
+    onReceive: () -> Unit,
+    onOpenFile: () -> Unit,
+    onBack: (() -> Unit)?,
+) {
+    Column(Modifier.fillMaxSize()) {
+        TopBar("Import", onBack = onBack) {
+            Text("Bring recipes into your box.", style = Type.body.copy(fontSize = 17.sp, color = Palette.Cream.copy(alpha = 0.8f)))
+        }
+        OptionList(padForNavBar = onBack != null) {
+            OptionCard(
+                "📷", "Scan a recipe",
+                "Take a photo of a recipe, or pick a photo or PDF. Recipe Box reads it and makes a card for you to check.",
+            ) {
+                InkButton("Take a photo", color = Palette.Yellow, onClick = onScanPhoto)
+                InkButton("Choose a photo or PDF", onClick = onScanFile)
+            }
+            OptionCard(
+                "📲", "Receive from a phone",
+                "Get a card from someone nearby: they open a card and tap Send, you tap Receive, then touch the backs of your phones.",
+            ) {
+                InkButton("Receive", color = Palette.Yellow, onClick = onReceive)
+            }
+            OptionCard(
+                "🗂", "Open a recipe file",
+                "A Recipe Box file someone sent you, or a backup you saved.",
+            ) {
+                InkButton("Choose a file", onClick = onOpenFile)
+            }
+        }
+    }
+}
+
+// ---------- Settings ----------
+
+@Composable
+private fun SettingsScreen(
+    userName: String,
+    syncLabel: String?,
+    fridgeButton: String,
+    onEditName: () -> Unit,
+    onFridge: () -> Unit,
+    onBackUp: () -> Unit,
+    onBack: (() -> Unit)?,
+) {
+    Column(Modifier.fillMaxSize()) {
+        TopBar("Settings", onBack = onBack)
+        OptionList(padForNavBar = onBack != null) {
+            OptionCard(
+                "✉", "Your name",
+                if (userName.isBlank()) "Cards you send say who they're from. You haven't set your name yet."
+                else "Cards you send say “From $userName”.",
+            ) {
+                InkButton(if (userName.isBlank()) "Set your name" else "Change", onClick = onEditName)
+            }
+            OptionCard(
+                "🧊", "Fridge sync",
+                syncLabel ?: "Keep your cards in step with your Samsung Family Hub fridge.",
+            ) {
+                InkButton(fridgeButton.removePrefix("🧊 "), onClick = onFridge)
+            }
+            OptionCard(
+                "💾", "Back up your cards",
+                "Save every card, with its photo and cookbooks, to one file. Keep it somewhere safe, or use it to move to a new phone.",
+            ) {
+                InkButton("Back up now", onClick = onBackUp)
+            }
+            Text(
+                "Recipe Box · version 1.0",
+                style = Type.body.copy(fontSize = 15.sp, color = Palette.Cream.copy(alpha = 0.7f), textAlign = TextAlign.Center),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            )
+        }
+    }
+}
+
+// ---------- Pieces for Import and Settings ----------
+
+@Composable
+private fun ColumnScope.OptionList(padForNavBar: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .then(if (padForNavBar) Modifier.navigationBarsPadding() else Modifier)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+        content = content,
+    )
+}
+
+/** One choice, written on an index card: what it is, one plain sentence, and its button(s). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun OptionCard(icon: String, title: String, text: String, buttons: @Composable () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .shadow(6.dp, RectangleShape)
+            .background(Palette.Paper)
+            .padding(18.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(icon, fontSize = 26.sp)
+            Text(title, style = Type.title.copy(fontSize = 28.sp), modifier = Modifier.padding(start = 10.dp))
+        }
+        Text(text, style = Type.body.copy(fontSize = 18.sp, color = Palette.InkSoft), modifier = Modifier.padding(top = 6.dp, bottom = 10.dp))
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            buttons()
+        }
+    }
 }
