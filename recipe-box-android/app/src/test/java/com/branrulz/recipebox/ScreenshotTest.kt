@@ -31,6 +31,10 @@ import com.branrulz.recipebox.ui.LocalLoadPhotosImmediately
 import com.branrulz.recipebox.ui.LocalPhotoLoader
 import com.android.resources.ScreenOrientation
 import com.branrulz.recipebox.ui.MainTab
+import com.branrulz.recipebox.ui.AppLook
+import com.branrulz.recipebox.ui.AppTheme
+import com.branrulz.recipebox.ui.CardFont
+import com.branrulz.recipebox.ui.TextSize
 import org.junit.Rule
 import org.junit.Test
 
@@ -45,8 +49,8 @@ class ScreenshotTest {
 
     private val pancakes = SampleRecipes.all[0]
 
-    private fun snap(content: @Composable () -> Unit) = paparazzi.snapshot {
-        RecipeBoxTheme { CompositionLocalProvider(LocalPhotoLoader provides { _, _ -> fakeDish }, LocalLoadPhotosImmediately provides true) { content() } }
+    private fun snap(look: AppLook = AppLook(), content: @Composable () -> Unit) = paparazzi.snapshot {
+        RecipeBoxTheme(look) { CompositionLocalProvider(LocalPhotoLoader provides { _, _ -> fakeDish }, LocalLoadPhotosImmediately provides true) { content() } }
     }
 
     /** A stand-in food photo for screenshots: a plate of something golden on a wooden table. */
@@ -78,6 +82,32 @@ class ScreenshotTest {
         com.branrulz.recipebox.data.Book(id = "b-holiday", name = "Holiday Baking", color = com.branrulz.recipebox.data.BookColor.MUSTARD),
     )
     private val shelfCards = SampleRecipes.all.map { if (it.id == "sample-cookies") it.copy(bookIds = listOf("b-holiday", "b-grandma")) else it }
+
+    private val christmas = AppLook(theme = AppTheme.CHRISTMAS)
+
+    @Test fun christmasHome() = snap(christmas) {
+        HomeScreen(shelfCards.mapIndexed { i, r -> if (i == 0) r.copy(photoId = "p") else r }, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf)
+    }
+
+    @Test fun christmasBooks() = snap(christmas) {
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.BOOKS)
+    }
+
+    @Test fun christmasCard() = snap(christmas) {
+        CardScreen(withPhoto, onClose = {}, onEdit = {}, onDelete = {}, onSend = {}, onExport = {})
+    }
+
+    @Test fun typewriterCard() = snap(AppLook(font = CardFont.TYPEWRITER)) {
+        CardScreen(SampleRecipes.all[1], onClose = {}, onEdit = {}, onDelete = {}, onSend = {}, onExport = {})
+    }
+
+    @Test fun easyToReadExtraLarge() = snap(AppLook(font = CardFont.EASY, size = TextSize.EXTRA_LARGE)) {
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf)
+    }
+
+    @Test fun settingsChristmas() = snap(christmas) {
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo", look = christmas)
+    }
 
     @Test fun bookshelf() = snap {
         HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.BOOKS)

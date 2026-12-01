@@ -88,7 +88,7 @@ private fun PolaroidFrame(modifier: Modifier, tilt: Float, border: Dp, photo: @C
                 .offset(y = (-8).dp)
                 .rotate(-tilt - 2f)
                 .size(width = 64.dp, height = 18.dp)
-                .background(Color(0x99FFFFFF)),
+                .tape(),
         )
     }
 }

@@ -40,14 +40,15 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.branrulz.recipebox.data.CardColor
 import com.branrulz.recipebox.data.Recipe
 
 /** Bigger writing for a card that fills the screen. */
-private val bigBody = Type.body.copy(fontSize = 22.sp)
-private val bigLabel = Type.label.copy(fontSize = 27.sp)
+private val bigBody: TextStyle @Composable get() = Type.body.copy(fontSize = Type.body.fontSize * 1.16f)
+private val bigLabel: TextStyle @Composable get() = Type.label.copy(fontSize = 27.sp)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

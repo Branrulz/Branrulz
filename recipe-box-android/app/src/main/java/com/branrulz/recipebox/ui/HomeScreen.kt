@@ -30,7 +30,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,9 +82,8 @@ fun HomeScreen(
     onScanPhoto: () -> Unit = {},
     onScanFile: () -> Unit = {},
     onEditName: () -> Unit = {},
-    onFridge: () -> Unit = {},
-    fridgeMenuLabel: String = "🧊 Link to fridge",
-    syncLabel: String? = null,
+    look: AppLook = AppLook(),
+    onLookChange: (AppLook) -> Unit = {},
     books: List<Book> = emptyList(),
     /** Saves a new book (when the first argument is null) or changes one. */
     onSaveBook: (Book?, String, BookColor) -> Unit = { _, _, _ -> },
@@ -134,7 +136,7 @@ fun HomeScreen(
                             onOpen = { openBookAt(it); goTo(MainTab.HOME) },
                             onEdit = { bookDialog = it }, onNewBook = { newBookDialog = true })
                         MainTab.IMPORT -> ImportScreen(onScanPhoto, onScanFile, onReceive, onImport, onBack = null)
-                        MainTab.SETTINGS -> SettingsScreen(userName, syncLabel, fridgeMenuLabel, onEditName, onFridge, onExportAll, onBack = null)
+                        MainTab.SETTINGS -> SettingsScreen(userName, onEditName, look, onLookChange, onExportAll, onBack = null)
                     }
                 }
                 BottomTabs(tab, onSelect = ::goTo)
@@ -142,7 +144,7 @@ fun HomeScreen(
         } else {
             when (tab) {
                 MainTab.IMPORT -> ImportScreen(onScanPhoto, onScanFile, onReceive, onImport, onBack = { goTo(MainTab.HOME) })
-                MainTab.SETTINGS -> SettingsScreen(userName, syncLabel, fridgeMenuLabel, onEditName, onFridge, onExportAll, onBack = { goTo(MainTab.HOME) })
+                MainTab.SETTINGS -> SettingsScreen(userName, onEditName, look, onLookChange, onExportAll, onBack = { goTo(MainTab.HOME) })
                 // Sideways, the bookshelf sits above the cards, so Books and Home are the same screen.
                 else -> Cards(showShelf = true)
             }
@@ -258,7 +260,7 @@ private fun CardsScreen(
         Column(Modifier.fillMaxSize()) {
             val placeholder = if (book != null) "Search ${book.name}…" else "Search recipes or ingredients…"
             TopBar(
-                title = "Recipe Box",
+                title = LocalLook.current.theme.colors.titleMark + "Recipe Box",
                 actions = {
                     // Sideways there's room for search beside the title, which leaves more height for cards.
                     if (sidewaysMenu != null) {
@@ -481,28 +483,43 @@ private fun ImportScreen(
 @Composable
 private fun SettingsScreen(
     userName: String,
-    syncLabel: String?,
-    fridgeButton: String,
     onEditName: () -> Unit,
-    onFridge: () -> Unit,
+    look: AppLook,
+    onLookChange: (AppLook) -> Unit,
     onBackUp: () -> Unit,
     onBack: (() -> Unit)?,
 ) {
     Column(Modifier.fillMaxSize()) {
         TopBar("Settings", onBack = onBack)
         OptionList(padForNavBar = onBack != null) {
+            OptionCard("🎨", "Theme", "How the app looks.") {
+                AppTheme.entries.forEach { t ->
+                    ThemeChoice(t, selected = look.theme == t) { onLookChange(look.copy(theme = t)) }
+                }
+            }
+            OptionCard("🔤", "Writing", "The lettering on your cards, and how big it is.") {
+                CardFont.entries.forEach { f ->
+                    // Each choice is written in its own lettering, so you can see it before picking.
+                    CompositionLocalProvider(LocalLook provides look.copy(font = f)) {
+                        ChoiceButton(f.label, selected = look.font == f, textStyle = Type.title.copy(fontSize = 22.sp)) {
+                            onLookChange(look.copy(font = f))
+                        }
+                    }
+                }
+            }
+            OptionCard("🔍", "Text size", "Bigger writing is easier to read from across the kitchen.") {
+                TextSize.entries.forEach { z ->
+                    ChoiceButton(z.label, selected = look.size == z, textStyle = Type.body.copy(fontSize = 16.sp * z.scale)) {
+                        onLookChange(look.copy(size = z))
+                    }
+                }
+            }
             OptionCard(
                 "✉", "Your name",
                 if (userName.isBlank()) "Cards you send say who they're from. You haven't set your name yet."
                 else "Cards you send say “From $userName”.",
             ) {
                 InkButton(if (userName.isBlank()) "Set your name" else "Change", onClick = onEditName)
-            }
-            OptionCard(
-                "🧊", "Fridge sync",
-                syncLabel ?: "Keep your cards in step with your Samsung Family Hub fridge.",
-            ) {
-                InkButton(fridgeButton.removePrefix("🧊 "), onClick = onFridge)
             }
             OptionCard(
                 "💾", "Back up your cards",
@@ -516,6 +533,50 @@ private fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
         }
+    }
+}
+
+/** A small preview of a theme's desk and top bar, with its name. */
+@Composable
+private fun ThemeChoice(theme: AppTheme, selected: Boolean, onClick: () -> Unit) {
+    val c = theme.colors
+    Column(
+        Modifier
+            .semantics { this.selected = selected; contentDescription = "${theme.label} theme" }
+            .clickable(role = Role.RadioButton, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        CompositionLocalProvider(LocalLook provides LocalLook.current.copy(theme = theme)) {
+            Column(
+                Modifier
+                    .size(width = 120.dp, height = 90.dp)
+                    .border(if (selected) 4.dp else 1.dp, if (selected) c.accent else Palette.InkSoft, RoundedCornerShape(8.dp))
+                    .padding(if (selected) 4.dp else 1.dp)
+                    .woodDesk(),
+            ) {
+                Box(Modifier.fillMaxWidth().height(20.dp).background(c.topBar))
+                // A tiny index card with its tape.
+                Box(Modifier.padding(start = 22.dp, top = 12.dp).size(width = 70.dp, height = 44.dp).background(Palette.Paper)) {
+                    Box(Modifier.align(Alignment.TopCenter).size(width = 30.dp, height = 8.dp).tape())
+                    Box(Modifier.padding(top = 14.dp).fillMaxWidth().height(1.dp).background(Palette.MarginRed))
+                }
+            }
+        }
+        Text((if (selected) "✓ " else "") + theme.label, style = Type.body.copy(fontSize = 17.sp), modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+@Composable
+private fun ChoiceButton(label: String, selected: Boolean, textStyle: androidx.compose.ui.text.TextStyle, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .semantics { this.selected = selected }
+            .background(if (selected) Palette.Yellow else Palette.Paper, RoundedCornerShape(8.dp))
+            .border(2.dp, if (selected) Palette.Ink else Palette.InkSoft.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        Text(label, style = textStyle)
     }
 }
 

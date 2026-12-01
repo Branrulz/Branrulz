@@ -47,19 +47,14 @@ import com.branrulz.recipebox.data.Incoming
 import com.branrulz.recipebox.data.PhotoStore
 import com.branrulz.recipebox.ui.LocalPhotoLoader
 import com.branrulz.recipebox.ui.MainTab
+import com.branrulz.recipebox.ui.AppLook
+import androidx.compose.runtime.mutableStateOf
 import com.branrulz.recipebox.ui.PhotoPicker
 import androidx.activity.result.PickVisualMediaRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.branrulz.recipebox.ui.loader
 import androidx.compose.runtime.CompositionLocalProvider
-import com.branrulz.recipebox.sync.SyncClient
-import com.branrulz.recipebox.sync.SyncManager
-import com.branrulz.recipebox.sync.SyncStatus
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
-import kotlinx.coroutines.delay
 import com.branrulz.recipebox.data.Provenance
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -88,7 +83,8 @@ class MainActivity : ComponentActivity() {
     private val photoStore by lazy { PhotoStore(this) }
     private val repo by lazy { RecipeRepository(File(filesDir, "recipes.json"), photoStore) }
     private val profile by lazy { Profile(this) }
-    private val sync by lazy { SyncManager(this, repo) }
+    /** Colors, lettering and text size, chosen in Settings. */
+    private var look by mutableStateOf(AppLook())
 
     /** A photo or PDF shared to Recipe Box from another app, waiting to be scanned. */
     private val sharedFile = MutableStateFlow<Uri?>(null)
@@ -97,8 +93,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) takeSharedFile(intent)
+        look = profile.look
         setContent {
-            RecipeBoxTheme {
+            RecipeBoxTheme(look) {
                 CompositionLocalProvider(LocalPhotoLoader provides photoStore.loader()) { App() }
             }
         }
@@ -147,21 +144,6 @@ class MainActivity : ComponentActivity() {
         val scope = rememberCoroutineScope()
         // Asking for the name shown on shared cards; remembers which card to send once it's set.
         var nameDialog by remember { mutableStateOf(false) }
-        var fridgeDialog by remember { mutableStateOf(false) }
-        val syncStatus by sync.status.collectAsStateWithLifecycle()
-
-        // ---------- Fridge sync ----------
-        // Sync shortly after any change to the box, and every 30 seconds while the app is open.
-        LaunchedEffect(recipes) { sync.syncSoon(scope) }
-        val lifecycleOwner = LocalLifecycleOwner.current
-        LaunchedEffect(Unit) {
-            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                while (true) {
-                    sync.syncNow()
-                    delay(SyncManager.EVERY_MS)
-                }
-            }
-        }
         var sendAfterName by remember { mutableStateOf<String?>(null) }
 
         fun send(recipe: Recipe) {
@@ -381,14 +363,8 @@ class MainActivity : ComponentActivity() {
                 },
                 onScanFile = { scanFileLauncher.launch(arrayOf("image/*", "application/pdf")) },
                 onEditName = { nameDialog = true },
-                onFridge = { fridgeDialog = true },
-                fridgeMenuLabel = if (syncStatus is SyncStatus.NotLinked) "🧊 Link to fridge" else "🧊 Fridge sync",
-                syncLabel = when (val st = syncStatus) {
-                    SyncStatus.NotLinked -> null
-                    SyncStatus.Syncing -> "🔄 Syncing with your fridge…"
-                    is SyncStatus.Synced -> "🧊 In sync with your fridge"
-                    is SyncStatus.Problem -> "⚠ ${st.message}"
-                },
+                look = look,
+                onLookChange = { look = it; profile.look = it },
             )
         }
 
@@ -429,10 +405,6 @@ class MainActivity : ComponentActivity() {
 
         if (scanning) ScanningDialog()
 
-        if (fridgeDialog) {
-            FridgeDialog(status = syncStatus, onClose = { fridgeDialog = false })
-        }
-
         if (nameDialog) {
             NameDialog(
                 current = profile.name,
@@ -462,96 +434,6 @@ class MainActivity : ComponentActivity() {
                 dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Cancel", style = Type.body) } },
             )
         }
-    }
-
-    /** Link this phone to the fridge with the code it shows, or check on / turn off syncing. */
-    @Composable
-    private fun FridgeDialog(status: SyncStatus, onClose: () -> Unit) {
-        val scope = rememberCoroutineScope()
-        var code by remember { mutableStateOf("") }
-        var address by remember { mutableStateOf(sync.serverUrl) }
-        var showAddress by remember { mutableStateOf(sync.serverUrl.isBlank()) }
-        var busy by remember { mutableStateOf(false) }
-        var error by remember { mutableStateOf<String?>(null) }
-        val linked = status !is SyncStatus.NotLinked
-        val fieldColors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Ink, cursorColor = Palette.Ink)
-
-        AlertDialog(
-            onDismissRequest = { if (!busy) onClose() },
-            title = { Text(if (linked) "Fridge sync" else "Link to your fridge", style = Type.title.copy(fontSize = 28.sp)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (linked) {
-                        Text(
-                            when (status) {
-                                is SyncStatus.Problem -> "⚠ ${status.message}"
-                                SyncStatus.Syncing -> "🔄 Syncing now…"
-                                is SyncStatus.Synced -> "✓ Your cards are in sync with the fridge. New cards, edits and deletions show up there within about 30 seconds."
-                                else -> ""
-                            },
-                            style = Type.body,
-                        )
-                    } else {
-                        Text("On the fridge, open Recipe Box and tap 📱 Link a phone. Type the code it shows:", style = Type.body)
-                        OutlinedTextField(
-                            value = code,
-                            onValueChange = { v -> code = v.uppercase().filter { it.isLetterOrDigit() || it == '-' }.take(9) },
-                            singleLine = true,
-                            placeholder = { Text("ABCD-EFGH", style = Type.body.copy(color = Palette.InkSoft)) },
-                            textStyle = Type.body.copy(fontSize = 24.sp),
-                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Done),
-                            colors = fieldColors,
-                        )
-                        if (showAddress) {
-                            OutlinedTextField(
-                                value = address,
-                                onValueChange = { address = it.trim() },
-                                singleLine = true,
-                                label = { Text("Sync service address", style = Type.body.copy(fontSize = 14.sp)) },
-                                placeholder = { Text("https://recipe-box-sync….workers.dev", style = Type.body.copy(color = Palette.InkSoft, fontSize = 14.sp)) },
-                                textStyle = Type.body.copy(fontSize = 16.sp),
-                                colors = fieldColors,
-                            )
-                        } else {
-                            TextButton(onClick = { showAddress = true }) { Text("Change sync service address", style = Type.body.copy(fontSize = 15.sp, color = Palette.InkSoft)) }
-                        }
-                    }
-                    error?.let { Text(it, style = Type.body.copy(color = Palette.RedText)) }
-                    if (busy) CircularProgressIndicator(color = Palette.Ink)
-                }
-            },
-            confirmButton = {
-                if (linked) {
-                    TextButton(enabled = !busy, onClick = { scope.launch { busy = true; sync.syncNow(); busy = false } }) { Text("Sync now", style = Type.body) }
-                } else {
-                    TextButton(
-                        enabled = !busy && code.count { it.isLetterOrDigit() } == 8 && address.isNotBlank(),
-                        onClick = {
-                            scope.launch {
-                                busy = true
-                                error = null
-                                try {
-                                    sync.serverUrl = address
-                                    sync.link(code)
-                                    toast("Linked! Your cards will show up on the fridge.")
-                                    onClose()
-                                } catch (e: SyncClient.SyncException) {
-                                    error = e.message
-                                } finally {
-                                    busy = false
-                                }
-                            }
-                        },
-                    ) { Text("Link", style = Type.body) }
-                }
-            },
-            dismissButton = {
-                Row {
-                    if (linked) TextButton(enabled = !busy, onClick = { sync.unlink(); onClose() }) { Text("Unlink this phone", style = Type.body.copy(color = Palette.RedText)) }
-                    TextButton(enabled = !busy, onClick = onClose) { Text("Close", style = Type.body) }
-                }
-            },
-        )
     }
 
     @Composable

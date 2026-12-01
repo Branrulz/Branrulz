@@ -172,7 +172,8 @@ fun DeskCard(recipe: Recipe, onClick: () -> Unit, modifier: Modifier = Modifier)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(5f / 3.4f)
+                // Taller with bigger text, so a card shows about as much as at normal size.
+                .aspectRatio(5f / (3.4f * LocalLook.current.size.scale))
                 .shadow(6.dp, RectangleShape)
                 .clipToBounds()
                 .semantics { contentDescription = "Open ${recipe.title}" }
@@ -216,7 +217,7 @@ fun DeskCard(recipe: Recipe, onClick: () -> Unit, modifier: Modifier = Modifier)
                 .offset(y = (-10).dp)
                 .rotate(-2f)
                 .size(90.dp, 22.dp)
-                .background(Color(0x8CFFFFFF)),
+                .tape(),
         )
     }
 }
@@ -235,11 +236,12 @@ fun DogEar(label: String, color: CardColor, onClick: () -> Unit, modifier: Modif
     ) {
         Text(label, style = Type.label.copy(fontSize = 24.sp), modifier = Modifier.padding(end = 6.dp, bottom = 8.dp))
         val fold = color.fold()
+        val deskColor = Palette.DogEarDesk
         Canvas(Modifier.size(size)) {
             val w = this.size.width
             val h = this.size.height
             // Lower-right half: the desk showing where the corner folded away.
-            drawPath(Path().apply { moveTo(w, 0f); lineTo(w, h); lineTo(0f, h); close() }, Palette.DogEarDesk)
+            drawPath(Path().apply { moveTo(w, 0f); lineTo(w, h); lineTo(0f, h); close() }, deskColor)
             // Upper-left half: the underside of the paper, folded up.
             drawPath(
                 Path().apply { moveTo(0f, 0f); lineTo(w, 0f); lineTo(0f, h); close() },

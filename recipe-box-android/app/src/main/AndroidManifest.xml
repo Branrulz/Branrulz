@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.NFC" />
-    <!-- Syncing cards with the fridge. -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Fridge sync is paused. (ML Kit's library still adds the INTERNET
+         permission on its own; list it here again when sync returns.) -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- Not required, so the recipe box still installs on phones without NFC. -->

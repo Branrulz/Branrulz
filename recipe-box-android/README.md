@@ -31,19 +31,21 @@ Recipe Box reads the text and sorts it into title, servings, time, ingredients, 
 - For PDFs, the first 4 pages are read.
 - The sorting logic is in `scan/RecipeParser.kt` and is tested against cookbook, website, recipe-card and all-caps layouts (`RecipeParserTest.kt`).
 
-## Syncing with your fridge
-Choose **⋯ → Link to fridge** and type the code your Samsung fridge shows under **📱 Link a phone**. After that:
-- Cards you add, edit or delete on the phone show up on the fridge within about 30 seconds, and the other way round.
-- That includes cards received by tapping phones and cards scanned from photos.
+## Themes and lettering
+Under **⚙️ Settings**:
+- **🎨 Theme:** *Classic* (a wooden desk) or *Christmas* (snow on a green desk, a cranberry-red top bar and tabs, gold buttons, candy-cane tape and a 🎄). Themes are easy to add; each one is a few colors plus a desk pattern in `ui/Theme.kt`.
+- **🔤 Writing:** the lettering on your cards: *Handwritten*, *Typewriter* or *Easy to read*, a very clear font designed for low vision.
+- **🔍 Text size:** Normal, Large or Extra large. Everything grows together, including the ruled lines, so the writing stays on them.
 
-This works through the [sync service](../sync-server/), which you deploy once to a free Cloudflare account. The phone asks for the service's address the first time you link, or you can build it in with `recipeBoxSyncUrl=https://...` in `gradle.properties`.
+## Fridge sync (paused)
+Syncing with a Samsung Family Hub fridge is switched off for now while the fridge side is developed, so none of Recipe Box's own features go online. (The app still lists the internet permission, because Google's text-reading library used for scanning includes it.) The sync code is still here (`sync/`, plus its tests); to bring it back, restore the Link to fridge option and background sync in `MainActivity.kt`. See [sync-server](../sync-server/).
 
 ## Getting around
 Holding the phone upright, four tabs run along the bottom:
 - **🏠 Home:** your index cards, with search and **+ New card**. If a book is open, a tag shows it; tap **✕** to see all cards.
 - **📚 Books:** your cookbooks as big covers. Tap one to see its cards, use **✎ Edit** to change it, or tap **+ New book**.
 - **📥 Import:** scan a recipe from a photo or PDF, receive a card by tapping phones, or open a recipe file.
-- **⚙️ Settings:** your name on shared cards, fridge sync, and backing up all your cards to a file.
+- **⚙️ Settings:** the theme, the lettering and text size, your name on shared cards, and backing up all your cards to a file.
 
 Turned sideways, there are no tabs. Home shows the bookshelf above the cards, and **⋯** opens Import and Settings. Opening or editing a card always uses the full screen.
 
@@ -88,4 +90,4 @@ That builds `app/build/outputs/apk/debug/app-debug.apk`. For a small, optimized 
 ```
 
 ## Licenses
-Fonts: [Caveat](https://github.com/googlefonts/caveat) and [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand), under the SIL Open Font License (see `licenses/`).
+Fonts: [Caveat](https://github.com/googlefonts/caveat), [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand) and [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) under the SIL Open Font License, and [Special Elite](https://fonts.google.com/specimen/Special+Elite) under the Apache License 2.0 (see `licenses/`).
