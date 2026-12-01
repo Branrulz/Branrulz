@@ -17,7 +17,8 @@ android {
         applicationId = "com.northstarsoftware.recipebox"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        // Raise versionCode for every Google Play upload.
+        versionCode = 2
         versionName = "1.0"
         // Address of the sync service (sync-server/) once it's deployed. Set it in
         // gradle.properties as recipeBoxSyncUrl=https://..., or type it in the app.
