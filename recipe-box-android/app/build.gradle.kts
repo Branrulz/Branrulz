@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -8,12 +10,13 @@ plugins {
 
 android {
     namespace = "com.branrulz.recipebox"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.branrulz.recipebox"
+        // The ID on Google Play. It can never change once the app is published.
+        applicationId = "com.northstarsoftware.recipebox"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
         // Address of the sync service (sync-server/) once it's deployed. Set it in
@@ -21,14 +24,28 @@ android {
         buildConfigField("String", "SYNC_URL", "\"${project.findProperty("recipeBoxSyncUrl") ?: ""}\"")
     }
 
+    // Google Play upload key. Its passwords live in keystore.properties next to this
+    // project (never in git); without that file, release builds use the debug key.
+    val keyProps = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { f ->
+        Properties().apply { f.inputStream().use { load(it) } }
+    }
+    signingConfigs {
+        if (keyProps != null) {
+            create("upload") {
+                storeFile = file(keyProps.getProperty("storeFile"))
+                storePassword = keyProps.getProperty("storePassword")
+                keyAlias = keyProps.getProperty("keyAlias")
+                keyPassword = keyProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            // Signed with the debug key so test builds can be installed and shared with friends.
-            // Set up a real release key before publishing to the Play Store.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (keyProps != null) signingConfigs.getByName("upload") else signingConfigs.getByName("debug")
         }
     }
 
@@ -36,12 +53,15 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 

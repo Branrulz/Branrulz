@@ -45,7 +45,10 @@ import org.junit.Test
 class ScreenshotTest {
 
     @get:Rule
-    val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_6, maxPercentDifference = 0.1)
+    val paparazzi = Paparazzi(
+        deviceConfig = DeviceConfig.PIXEL_6,
+        maxPercentDifference = 0.1,
+    )
 
     private val pancakes = SampleRecipes.all[0]
 
@@ -53,22 +56,7 @@ class ScreenshotTest {
         RecipeBoxTheme(look) { CompositionLocalProvider(LocalPhotoLoader provides { _, _ -> fakeDish }, LocalLoadPhotosImmediately provides true) { content() } }
     }
 
-    /** A stand-in food photo for screenshots: a plate of something golden on a wooden table. */
-    private val fakeDish: ImageBitmap by lazy {
-        val bmp = Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        c.drawColor(0xFF8B5A2B.toInt())
-        p.color = 0xFF7A4E25.toInt()
-        for (y in 0 until 600 step 46) c.drawRect(0f, y.toFloat(), 600f, y + 6f, p)
-        p.color = 0xFFF4F1EA.toInt(); c.drawCircle(300f, 300f, 230f, p)
-        p.color = 0xFFE4E0D6.toInt(); c.drawCircle(300f, 300f, 175f, p)
-        p.color = 0xFFE0A94A.toInt(); c.drawCircle(280f, 290f, 120f, p)
-        p.color = 0xFFD8962F.toInt(); c.drawCircle(320f, 320f, 110f, p)
-        p.color = 0xFFF3E3A8.toInt(); c.drawRoundRect(RectF(270f, 250f, 340f, 300f), 12f, 12f, p)
-        p.color = 0xFF6B3A1C.toInt(); c.drawCircle(250f, 340f, 14f, p); c.drawCircle(350f, 270f, 12f, p)
-        bmp.asImageBitmap()
-    }
+    private val fakeDish: ImageBitmap get() = TestPictures.dish
 
     private val withPhoto = SampleRecipes.all[0].copy(photoId = "photo-1")
 

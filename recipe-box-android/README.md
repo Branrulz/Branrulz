@@ -71,6 +71,20 @@ Turned sideways, there are no tabs. Home shows the bookshelf above the cards, an
 - Search and category filters
 - Export and import `.json` files, in the same format as the [web version](../recipe-cards/)
 
+## Google Play
+- **App ID:** `com.northstarsoftware.recipebox` (published by North Star Software). It can never change once the app is on Google Play.
+- **Upload file:** `./gradlew bundleRelease` builds `app/build/outputs/bundle/release/app-release.aab`.
+- **Signing:** release builds are signed with the upload key when a `keystore.properties` file sits next to this README. It's never committed, and looks like this:
+  ```
+  storeFile=/path/to/northstar-recipebox-upload.jks
+  storePassword=…
+  keyAlias=upload
+  keyPassword=…
+  ```
+  Without it, release builds fall back to the debug key, which is fine for testing on your own phone.
+- **Store listing, images and the step-by-step Play Console guide:** [`play-store/`](play-store/). **Privacy policy:** [`PRIVACY.md`](PRIVACY.md).
+- **Store images** are drawn from the app's own screens by `StoreAssets.kt` into `app/build/store-assets/` whenever the unit tests run.
+
 ## Build and install
 Open this folder in **Android Studio** and press **Run** with your phone plugged in (USB debugging on).
 
@@ -80,7 +94,7 @@ From the command line, with the Android SDK installed:
 ```
 That builds `app/build/outputs/apk/debug/app-debug.apk`. For a small, optimized build to share with friends, run `./gradlew assembleRelease` (about 2 MB, at `app/build/outputs/apk/release/app-release.apk`). Copy the file to a phone and open it to install, allowing installs from unknown sources when asked.
 
-> The release build is signed with Android's debug key so it can be installed for testing. Set up your own signing key before publishing to the Play Store.
+> Without `keystore.properties`, the release build is signed with Android's debug key: fine for testing, not for the Play Store (see **Google Play** above).
 
 ## Tests
 ```bash
