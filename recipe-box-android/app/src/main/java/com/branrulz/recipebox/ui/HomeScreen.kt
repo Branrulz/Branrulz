@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import com.branrulz.recipebox.data.Book
 import com.branrulz.recipebox.data.BookColor
 import com.branrulz.recipebox.data.CardFilter
+import com.branrulz.recipebox.data.Categories
 import com.branrulz.recipebox.data.Recipe
 
 /** The four main screens. On an upright phone they're tabs along the bottom. */
@@ -252,7 +253,7 @@ private fun CardsScreen(
     var menuOpen by remember { mutableStateOf(false) }
 
     val inBook = if (book == null) recipes else recipes.filter { book.id in it.bookIds }
-    val categories = inBook.map { it.category }.filter { it.isNotBlank() }.distinct().sorted()
+    val categories = Categories.forDesk(inBook)
     if (category != null && category !in categories) category = null
     val visible = CardFilter.apply(recipes, book?.id, category, query)
 
@@ -281,7 +282,7 @@ private fun CardsScreen(
                     Spacer(Modifier.height(8.dp))
                     SearchField(query, placeholder) { query = it }
                 }
-                if (categories.size >= 2) {
+                run {
                     Row(
                         Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),

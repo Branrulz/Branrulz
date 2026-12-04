@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextGeometricTransform
 import androidx.compose.ui.unit.Density
@@ -47,7 +48,7 @@ enum class AppTheme(val key: String, val label: String, val colors: ThemeColors)
         ThemeColors(
             desk1 = Color(0xFFB98A5E), desk2 = Color(0xFFA87A4F), topBar = Color(0xFF3C2614),
             onBar = Color(0xFFFFF6E0), accent = Color(0xFFFFD35C), dogEarDesk = Color(0xFF4A3020),
-            pattern = DeskPattern.WOOD_GRAIN, stripedTape = false, titleMark = "",
+            pattern = DeskPattern.WOOD_GRAIN, tape = TapeStyle.PLAIN, titleMark = "",
         ),
     ),
     CHRISTMAS(
@@ -55,7 +56,15 @@ enum class AppTheme(val key: String, val label: String, val colors: ThemeColors)
         ThemeColors(
             desk1 = Color(0xFF235E3E), desk2 = Color(0xFF17452D), topBar = Color(0xFF8E1B24),
             onBar = Color(0xFFFFF4E6), accent = Color(0xFFF0C24B), dogEarDesk = Color(0xFF17452D),
-            pattern = DeskPattern.SNOW, stripedTape = true, titleMark = "🎄 ",
+            pattern = DeskPattern.SNOW, tape = TapeStyle.CANDY_CANE, titleMark = "🎄 ",
+        ),
+    ),
+    NEW_YEARS(
+        "newyears", "New Year's",
+        ThemeColors(
+            desk1 = Color(0xFF1B2450), desk2 = Color(0xFF0C1230), topBar = Color(0xFF0A0F26),
+            onBar = Color(0xFFFFF3D6), accent = Color(0xFFE8C66A), dogEarDesk = Color(0xFF0C1230),
+            pattern = DeskPattern.CONFETTI, tape = TapeStyle.GOLD_FOIL, titleMark = "🎆 ",
         ),
     );
 
@@ -64,7 +73,9 @@ enum class AppTheme(val key: String, val label: String, val colors: ThemeColors)
     }
 }
 
-enum class DeskPattern { WOOD_GRAIN, SNOW }
+enum class DeskPattern { WOOD_GRAIN, SNOW, CONFETTI }
+
+enum class TapeStyle { PLAIN, CANDY_CANE, GOLD_FOIL }
 
 data class ThemeColors(
     val desk1: Color,
@@ -78,8 +89,8 @@ data class ThemeColors(
     /** Seen through the folded corner of a card. */
     val dogEarDesk: Color,
     val pattern: DeskPattern,
-    /** Candy-cane striped tape instead of plain. */
-    val stripedTape: Boolean,
+    /** The tape holding cards and photos down. */
+    val tape: TapeStyle,
     /** A little mark before "Recipe Box" in the top bar. */
     val titleMark: String,
 )
@@ -198,6 +209,7 @@ fun Modifier.woodDesk(): Modifier {
                     }
                 }
                 DeskPattern.SNOW -> drawSnow()
+                DeskPattern.CONFETTI -> drawConfetti()
             }
         }
 }
@@ -228,12 +240,16 @@ private fun DrawScope.drawSnow() {
     }
 }
 
-/** A strip of tape: plain, or candy-cane striped for Christmas. */
+/** A strip of tape: plain, candy-cane striped for Christmas, or shiny gold for New Year's. */
 @Composable
-fun Modifier.tape(): Modifier {
-    val striped = LocalLook.current.theme.colors.stripedTape
-    return if (!striped) background(Color(0x8CFFFFFF))
-    else background(Color(0xE6FFFFFF)).drawBehind {
+fun Modifier.tape(): Modifier = when (LocalLook.current.theme.colors.tape) {
+    TapeStyle.PLAIN -> background(Color(0x8CFFFFFF))
+    TapeStyle.GOLD_FOIL -> background(
+        Brush.linearGradient(
+            listOf(Color(0xE6B8892E), Color(0xF2F6E3A1), Color(0xE6C9A04A), Color(0xF2FFF1C2), Color(0xE6B8892E)),
+        ),
+    )
+    TapeStyle.CANDY_CANE -> background(Color(0xE6FFFFFF)).drawBehind {
         val stripe = 7.dp.toPx()
         var x = -size.height
         while (x < size.width) {
@@ -242,6 +258,40 @@ fun Modifier.tape(): Modifier {
             }
             drawPath(path, Color(0xFFC8102E).copy(alpha = 0.85f))
             x += stripe * 2
+        }
+    }
+}
+
+/** Gold and silver confetti with a few twinkling stars; the same pattern every time. */
+private fun DrawScope.drawConfetti() {
+    val gold = listOf(Color(0xFFE8C66A), Color(0xFFF6E3A1), Color(0xFFC9A04A))
+    val silver = Color(0xFFDCE3F0)
+    val cell = 40.dp.toPx()
+    val cols = (size.width / cell).toInt() + 1
+    val rows = (size.height / cell).toInt() + 1
+    for (r in 0 until rows) for (col in 0 until cols) {
+        val h = (r * 73856093) xor (col * 19349663) xor 0x5bd1e995
+        val jx = ((h ushr 3) and 0xFF) / 255f
+        val jy = ((h ushr 11) and 0xFF) / 255f
+        val c = Offset((col + jx) * cell, (r + jy) * cell)
+        val kind = (h ushr 19) and 15
+        val colour = if (kind % 4 == 0) silver else gold[kind % 3]
+        when {
+            kind < 6 -> drawCircle(colour.copy(alpha = 0.55f), radius = (1.4f + (kind % 3)).dp.toPx(), center = c)
+            kind < 11 -> {
+                // A little paper rectangle, tumbling at an angle.
+                val angle = ((h ushr 23) and 0xFF) / 255f * 180f
+                val w = 7.dp.toPx(); val ht = 3.dp.toPx()
+                rotate(angle, c) { drawRect(colour.copy(alpha = 0.6f), Offset(c.x - w / 2, c.y - ht / 2), Size(w, ht)) }
+            }
+            kind < 13 -> {
+                // A twinkle: a small four-pointed star.
+                val arm = 5.dp.toPx()
+                drawLine(Color(0xFFFFF6D8).copy(alpha = 0.75f), Offset(c.x - arm, c.y), Offset(c.x + arm, c.y), strokeWidth = 1.2.dp.toPx())
+                drawLine(Color(0xFFFFF6D8).copy(alpha = 0.75f), Offset(c.x, c.y - arm), Offset(c.x, c.y + arm), strokeWidth = 1.2.dp.toPx())
+                drawCircle(Color(0xFFFFF6D8).copy(alpha = 0.9f), radius = 1.3.dp.toPx(), center = c)
+            }
+            else -> Unit // some empty space so it doesn't look crowded
         }
     }
 }

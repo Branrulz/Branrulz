@@ -44,6 +44,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.branrulz.recipebox.data.Book
+import com.branrulz.recipebox.data.Categories
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.branrulz.recipebox.data.CardColor
 import com.branrulz.recipebox.data.Recipe
 
@@ -129,6 +131,8 @@ fun EditScreen(
                         CardField(title, { title = it }, "Recipe name", Type.title.copy(fontSize = 32.sp), singleLine = true, plain = true, words = true)
                     }
                     InlineField("Category", category, { category = it }, "Dinner", body, hint)
+                    // One-tap picks for the usual meals; typing your own still works.
+                    CategoryPicks(selected = category) { category = if (category.equals(it, ignoreCase = true)) "" else it }
                     InlineField("Serves", servings, { servings = it }, "4", body, hint)
                     InlineField("Time", time, { time = it }, "30 min", body, hint)
                     if (photos != null) {
@@ -255,4 +259,29 @@ interface PhotoPicker {
     fun pick(fromCamera: Boolean, onPicked: (String) -> Unit)
     /** Deletes a photo that was added but not kept. */
     fun discard(photoId: String)
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun CategoryPicks(selected: String, onPick: (String) -> Unit) {
+    Box(Modifier.snapToLines()) {
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(vertical = 4.dp),
+        ) {
+            Categories.standard.forEach { c ->
+                val on = selected.trim().equals(c, ignoreCase = true)
+                Text(
+                    (if (on) "✓ " else "") + c,
+                    style = Type.body.copy(fontSize = 16.sp, color = if (on) Palette.Ink else Palette.InkSoft),
+                    modifier = Modifier
+                        .background(if (on) Palette.Yellow else Palette.Paper.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
+                        .border(1.5.dp, if (on) Palette.Ink else Palette.InkSoft.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
+                        .clickable(role = Role.RadioButton) { onPick(c) }
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+            }
+        }
+    }
 }

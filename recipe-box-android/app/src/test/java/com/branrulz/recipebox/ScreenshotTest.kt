@@ -97,6 +97,20 @@ class ScreenshotTest {
         HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo", look = christmas)
     }
 
+    private val newYears = AppLook(theme = AppTheme.NEW_YEARS)
+
+    @Test fun newYearsHome() = snap(newYears) {
+        HomeScreen(shelfCards.mapIndexed { i, r -> if (i == 0) r.copy(photoId = "p") else r }, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf)
+    }
+
+    @Test fun newYearsCard() = snap(newYears) {
+        CardScreen(withPhoto, onClose = {}, onEdit = {}, onDelete = {}, onSend = {}, onExport = {})
+    }
+
+    @Test fun newYearsSettings() = snap(newYears) {
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo", look = newYears)
+    }
+
     @Test fun bookshelf() = snap {
         HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.BOOKS)
     }

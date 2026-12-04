@@ -63,6 +63,13 @@ class BookTest {
         assertEquals("all cards when no book is open", 3, CardFilter.apply(cards, null, null, "").size)
     }
 
+    @Test fun lunchAndSidesAreAlwaysThereInMealtimeOrder() {
+        val cards = SampleRecipes.all + Recipe(title = "Pickles", category = "canning") + Recipe(title = "Slaw", category = "sides")
+        assertEquals(listOf("Breakfast", "Lunch", "Dinner", "Sides", "Dessert", "canning"), com.branrulz.recipebox.data.Categories.forDesk(cards))
+        assertEquals("a card typed as 'sides' shows under Sides", listOf("Slaw"), CardFilter.apply(cards, null, "Sides", "").map { it.title })
+        assertTrue("an empty category just shows nothing", CardFilter.apply(SampleRecipes.all, null, "Lunch", "").isEmpty())
+    }
+
     @Test fun exportsKeepTheBooksTheirCardsAreIn() {
         val a = RecipeRepository(File(newDir(), "recipes.json"))
         val empty = a.addBook("Empty Book", BookColor.BLUE)

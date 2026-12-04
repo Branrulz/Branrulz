@@ -47,12 +47,26 @@ object BookJson {
         if (arr == null) emptyList() else (0 until arr.length()).mapNotNull { arr.optJSONObject(it)?.let(::fromJson) }
 }
 
+/** The meal categories everyone gets, in mealtime order. People can still type their own. */
+object Categories {
+    val standard = listOf("Breakfast", "Lunch", "Dinner", "Sides", "Dessert")
+
+    /** The category buttons for the desk: the standard ones, then any others the cards use. */
+    fun forDesk(cards: List<Recipe>): List<String> {
+        val custom = cards.map { it.category.trim() }
+            .filter { c -> c.isNotEmpty() && standard.none { it.equals(c, ignoreCase = true) } }
+            .distinctBy { it.lowercase() }
+            .sortedBy { it.lowercase() }
+        return standard + custom
+    }
+}
+
 /** Which cards to show on the desk: the open book, a category, and what's typed in search. */
 object CardFilter {
     fun apply(recipes: List<Recipe>, bookId: String?, category: String?, query: String): List<Recipe> =
         recipes
             .filter { bookId == null || bookId in it.bookIds }
-            .filter { category == null || it.category == category }
+            .filter { category == null || it.category.trim().equals(category, ignoreCase = true) }
             .filter { it.matches(query) }
             .sortedBy { it.title.lowercase() }
 }

@@ -30,7 +30,7 @@ Take a photo of a cookbook page, a printout or a recipe card, or open a photo or
 Trade recipes the way you'd pass a card across the table. One person taps Send, the other taps Receive, and you touch the backs of your phones together. It uses NFC, the same technology as tap to pay. No accounts, no internet, no fuss. Each card remembers who it came from ("From Grandma Jo · passed along by Sam"), so family recipes keep their story as they're passed around. (Both phones need NFC and Recipe Box.)
 
 🎄 MAKE IT YOURS
-Choose a theme (Classic wood desk, or Christmas with falling snow and candy-cane tape), pick your lettering (Handwritten, Typewriter or the extra-clear Easy to read), and make the text bigger for reading across the kitchen.
+Choose a theme (Classic wood desk, Christmas with falling snow and candy-cane tape, or New Year's with gold confetti on midnight blue), pick your lettering (Handwritten, Typewriter or the extra-clear Easy to read), and make the text bigger for reading across the kitchen.
 
 🔒 PRIVATE BY DESIGN
 Your recipes and photos stay on your phone. No sign-up, no ads, no tracking. Back up all your cards to a single file whenever you like, and use it to move to a new phone.
@@ -61,7 +61,12 @@ https://github.com/Branrulz/Branrulz/blob/main/recipe-box-android/PRIVACY.md
 | Feature graphic (1024 × 500) | `feature-graphic-1024x500.png` |
 | Phone screenshots (2–8) | `screenshot-1-home.png` … `screenshot-6-christmas.png` |
 
-## Release notes (for the first upload)
+## Release notes
+Version 1.0 (1):
 ```
 First release of Recipe Box: recipe cards with photos, cookbooks, recipe scanning, tap-to-trade between phones, and a Christmas theme.
+```
+Version 1.1 (2):
+```
+New Year's theme with gold confetti. Lunch and Sides categories, with one-tap category picks when writing a card.
 ```

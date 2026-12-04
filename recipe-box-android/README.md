@@ -33,7 +33,7 @@ Recipe Box reads the text and sorts it into title, servings, time, ingredients, 
 
 ## Themes and lettering
 Under **⚙️ Settings**:
-- **🎨 Theme:** *Classic* (a wooden desk) or *Christmas* (snow on a green desk, a cranberry-red top bar and tabs, gold buttons, candy-cane tape and a 🎄). Themes are easy to add; each one is a few colors plus a desk pattern in `ui/Theme.kt`.
+- **🎨 Theme:** *Classic* (a wooden desk), *Christmas* (snow on a green desk, a cranberry-red top bar and tabs, gold buttons, candy-cane tape and a 🎄) or *New Year's* (gold and silver confetti on midnight blue, gold-foil tape and a 🎆). Themes are easy to add; each one is a few colors plus a desk pattern in `ui/Theme.kt`.
 - **🔤 Writing:** the lettering on your cards: *Handwritten*, *Typewriter* or *Easy to read*, a very clear font designed for low vision.
 - **🔍 Text size:** Normal, Large or Extra large. Everything grows together, including the ruled lines, so the writing stays on them.
 
