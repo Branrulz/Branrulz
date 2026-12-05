@@ -53,14 +53,14 @@ enum class Where { ANY, UPRIGHT, SIDEWAYS }
  * PDFs, then pictures (on the Import screen), then the main screen.
  */
 enum class Spot(val title: String, val text: String, val tab: MainTab, val where: Where = Where.ANY) {
-    TRADE("Trade by tapping phones", "To get a card from someone nearby, tap Receive and touch the backs of your phones. To give one, open a card and tap Send.", MainTab.IMPORT),
+    TRADE("Trade by tapping phones", "To give a card, open it and tap Send. To get one, just have this Import screen open and touch the backs of your phones.", MainTab.IMPORT),
     PDF("Bring in a PDF", "Pick a recipe PDF (or a photo already on your phone) and Recipe Box turns it into a card for you to check.", MainTab.IMPORT),
     PHOTO("Scan a picture", "Take a picture of a cookbook page or an old recipe card, and it becomes a card.", MainTab.IMPORT),
     SEARCH("Search", "Find any recipe by its name or by an ingredient.", MainTab.HOME),
     CATEGORIES("Meals", "Tap a meal to see just those cards. Tap All to see everything again.", MainTab.HOME),
     NEW_CARD("New card", "Write a recipe yourself. You can add a photo of the dish too.", MainTab.HOME),
     BOOKS("Cookbooks", "Group your cards into books, like \"Grandma's Recipes\" or \"Holiday Baking\".", MainTab.HOME, Where.UPRIGHT),
-    IMPORT("Import", "Come back here any time to trade, or to bring in a PDF or a picture.", MainTab.HOME, Where.UPRIGHT),
+    IMPORT("Import", "Open this tab to receive a card by tapping phones, or to bring in a PDF or a picture.", MainTab.HOME, Where.UPRIGHT),
     SETTINGS("Settings", "Change your theme, lettering and name any time. You can take this tour again here.", MainTab.HOME, Where.UPRIGHT),
     MORE("More", "Import and Settings are in here.", MainTab.HOME, Where.SIDEWAYS),
 }

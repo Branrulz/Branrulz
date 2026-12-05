@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Test builds show up on the phone under their own name. -->
+    <string name="app_name">Recipe Box test</string>
+</resources>

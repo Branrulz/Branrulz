@@ -259,6 +259,14 @@ class ScreenshotTest {
         HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.IMPORT, look = modern)
     }
 
+    @Test fun modernImportPaused() = snap(modern) {
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.IMPORT, look = modern, receive = com.branrulz.recipebox.ui.ReceiveReady.PAUSED)
+    }
+
+    @Test fun importTabNfcOff() = snap {
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.IMPORT, receive = com.branrulz.recipebox.ui.ReceiveReady.NFC_OFF)
+    }
+
     @Test fun modernSettings() = snap(modern) {
         HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo", look = modern)
     }
@@ -313,7 +321,7 @@ class ScreenshotTest {
     @Test fun highlightSearchModern() = highlight(modern, MainTab.HOME, 3)
 
     @Test fun whatsNew() = snap {
-        OnDesk { com.branrulz.recipebox.ui.WhatsNewCard(com.branrulz.recipebox.data.WhatsNew.since(1, 2), onDismiss = {}, onTryModern = {}) }
+        OnDesk { com.branrulz.recipebox.ui.WhatsNewCard(com.branrulz.recipebox.data.WhatsNew.since(1, 3), onDismiss = {}, onTryModern = {}) }
     }
 
     @Test fun whatsNewModern() = snap(modern) {

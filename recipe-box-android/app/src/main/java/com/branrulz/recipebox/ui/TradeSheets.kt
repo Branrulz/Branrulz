@@ -217,3 +217,45 @@ private fun Buttons(content: @Composable () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
     ) { content() }
 }
+
+// ---------- Receiving from the Import tab ----------
+
+/** How the Import tab's "Receive from a phone" card looks. */
+enum class ReceiveReady {
+    /** Listening now: just touch phones. */
+    LISTENING,
+    /** Stopped after a while with nobody using the phone. */
+    PAUSED,
+    NFC_OFF,
+    /** This phone can't read NFC at all. */
+    NO_NFC,
+}
+
+fun receiveBlurb(r: ReceiveReady): String = when (r) {
+    ReceiveReady.LISTENING -> "Ready to receive. Ask them to open a card and tap Send, then touch the backs of your phones."
+    ReceiveReady.PAUSED -> "Stopped listening to save battery and keep tap-to-pay free. Tap Start listening when you're ready."
+    ReceiveReady.NFC_OFF -> "Turn on NFC to get cards by tapping phones."
+    ReceiveReady.NO_NFC -> "This phone can't trade by tapping. Ask them to send the card with Export card instead."
+}
+
+fun receiveFor(nfc: NfcStatus, paused: Boolean): ReceiveReady = when (nfc) {
+    NfcStatus.NO_NFC -> ReceiveReady.NO_NFC
+    NfcStatus.OFF -> ReceiveReady.NFC_OFF
+    // Receiving only needs a card reader, so phones that can't send can still receive.
+    NfcStatus.READY, NfcStatus.NO_CARD_EMULATION -> if (paused) ReceiveReady.PAUSED else ReceiveReady.LISTENING
+}
+
+/** A softly pulsing dot and "Listening…", so it's clear the phone is ready. */
+@Composable
+fun ListeningLabel(color: androidx.compose.ui.graphics.Color, style: androidx.compose.ui.text.TextStyle) {
+    val t = rememberInfiniteTransition(label = "listening")
+    val a by t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "pulse")
+    Row(
+        Modifier.height(44.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(Modifier.size(10.dp).graphicsLayer { alpha = a }.background(color, androidx.compose.foundation.shape.CircleShape))
+        Text("Listening…", style = style)
+    }
+}

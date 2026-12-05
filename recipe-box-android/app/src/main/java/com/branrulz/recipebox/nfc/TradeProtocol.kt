@@ -88,7 +88,8 @@ object TradeProtocol {
         }
     }
 
-    class TradeException(message: String) : Exception(message)
+    /** [notOurs]: the other side isn't Recipe Box at all (a bank card, a transit pass…). */
+    class TradeException(message: String, val notOurs: Boolean = false) : Exception(message)
 
     /**
      * The receiving phone's side. [transceive] sends one command to the other
@@ -102,7 +103,8 @@ object TradeProtocol {
         if (!header.endsWith(SW_OK)) {
             throw TradeException(
                 if (header.endsWith(SW_NOT_READY)) "The other phone isn't sending yet. Ask them to tap 📤 Send."
-                else "That isn't a phone sending a recipe."
+                else "That isn't a phone sending a recipe.",
+                notOurs = !header.endsWith(SW_NOT_READY),
             )
         }
         if (header.size != 1 + 4 + 4 + 2) throw TradeException("The other phone sent something unexpected.")

@@ -33,6 +33,8 @@ sealed interface SendState {
 sealed interface ReceiveState {
     data object Idle : ReceiveState
     data object Waiting : ReceiveState
+    /** Listening quietly in the background (Import tab open); nothing on screen yet. */
+    data object Listening : ReceiveState
     data class Receiving(val received: Int, val total: Int) : ReceiveState
     class Got(val recipe: Recipe, val photo: ByteArray?) : ReceiveState
     /** Something went wrong; the phone keeps listening so they can just tap again. */
@@ -120,6 +122,24 @@ object NfcTrade {
         enableReader(activity)
     }
 
+    /**
+     * Listen without a Receive screen: used while the Import tab is open. Stray
+     * taps (a bank card, a phone brushing past) are ignored; a real trade shows
+     * up as [ReceiveState.Receiving] and then [ReceiveState.Got].
+     */
+    fun listen(activity: Activity) {
+        if (_receive.value != ReceiveState.Idle) return
+        _receive.value = ReceiveState.Listening
+        enableReader(activity)
+    }
+
+    /** Stop background listening (does nothing if a trade is under way or the Receive screen is open). */
+    fun stopListening(activity: Activity) {
+        if (_receive.value != ReceiveState.Listening) return
+        _receive.value = ReceiveState.Idle
+        NfcAdapter.getDefaultAdapter(activity)?.disableReaderMode(activity)
+    }
+
     fun stopReceiving(activity: Activity) {
         _receive.value = ReceiveState.Idle
         NfcAdapter.getDefaultAdapter(activity)?.disableReaderMode(activity)
@@ -141,9 +161,12 @@ object NfcTrade {
     /** Runs on a background thread whenever a phone or card comes into range. */
     private fun onTag(activity: Activity, tag: Tag) {
         if (_receive.value is ReceiveState.Got || _receive.value == ReceiveState.Idle) return
+        // Listening in the background: only speak up once a real trade has started.
+        val quiet = _receive.value == ReceiveState.Listening
+        var started = false
         val iso = IsoDep.get(tag)
         if (iso == null) {
-            _receive.value = ReceiveState.Retry("That's not a phone. Touch the back of the sender's phone.")
+            if (!quiet) _receive.value = ReceiveState.Retry("That's not a phone. Touch the back of the sender's phone.")
             return
         }
         try {
@@ -151,17 +174,19 @@ object NfcTrade {
             iso.timeout = 3000
             val bytes = TradeProtocol.receive(
                 transceive = { iso.transceive(it) },
-                onProgress = { got, total -> _receive.value = ReceiveState.Receiving(got, total) },
+                onProgress = { got, total -> started = true; _receive.value = ReceiveState.Receiving(got, total) },
             )
             val got = TradeCodec.decodeWithPhoto(bytes)
             _receive.value = ReceiveState.Got(got.recipe, got.photo)
             vibrate(activity.applicationContext, success = true)
             activity.runOnUiThread { pauseReader(activity) }
         } catch (e: TradeProtocol.TradeException) {
+            if (quiet && e.notOurs) return
             _receive.value = ReceiveState.Retry(e.message ?: "Something went wrong. Try again.")
             vibrate(activity.applicationContext, success = false)
         } catch (e: Exception) {
             // Usually the phones moved apart mid-transfer (TagLostException / IOException).
+            if (quiet && !started) return
             _receive.value = ReceiveState.Retry("The phones moved apart. Hold them together a little longer.")
             vibrate(activity.applicationContext, success = false)
         } finally {

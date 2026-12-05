@@ -4,6 +4,14 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.MotionEvent
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableLongStateOf
+import com.branrulz.recipebox.nfc.NfcStatus
+import com.branrulz.recipebox.nfc.ReceiveState
+import com.branrulz.recipebox.ui.receiveFor
+import kotlinx.coroutines.delay
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -89,6 +97,9 @@ import com.branrulz.recipebox.ui.HighlightTargets
 import com.branrulz.recipebox.ui.LocalHighlights
 import com.branrulz.recipebox.ui.WhatsNewDialog
 import com.branrulz.recipebox.ui.showsDark
+
+/** How long the Import tab listens for a tap with nobody touching the screen. */
+private const val LISTEN_FOR_MS = 2 * 60 * 1000L
 
 class MainActivity : ComponentActivity() {
 
@@ -205,6 +216,14 @@ class MainActivity : ComponentActivity() {
         NfcTrade.onResume(this)
     }
 
+    /** When someone last touched the screen; background listening stops after a while without touches. */
+    private var lastTouch by mutableLongStateOf(0L)
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) lastTouch = SystemClock.elapsedRealtime()
+        return super.dispatchTouchEvent(ev)
+    }
+
     override fun onPause() {
         NfcTrade.onPause(this)
         super.onPause()
@@ -250,6 +269,36 @@ class MainActivity : ComponentActivity() {
         LifecycleResumeEffect(Unit) {
             nfc = NfcTrade.status(this@MainActivity)
             onPauseOrDispose { }
+        }
+
+        // ---------- Receiving by tap, while the Import tab is open ----------
+        // No Receive button: the phone listens on its own while the Import tab is
+        // showing, and stops after LISTEN_FOR_MS with nobody touching the screen
+        // (listening blocks tap-to-pay on this phone while Recipe Box is open).
+        var listenPaused by rememberSaveable { mutableStateOf(false) }
+        val onImportTab = screen == "home" && tab == MainTab.IMPORT && !showHighlights
+        val canListen = nfc == NfcStatus.READY || nfc == NfcStatus.NO_CARD_EMULATION
+        val wantListen = onImportTab && canListen && !listenPaused && sendingId == null && !receiving
+        LaunchedEffect(onImportTab) { if (!onImportTab) listenPaused = false }
+        LaunchedEffect(wantListen) {
+            if (wantListen) {
+                delay(1500) // a moment's gap, so the tap that just finished isn't read twice
+                NfcTrade.listen(this@MainActivity)
+            } else {
+                NfcTrade.stopListening(this@MainActivity)
+            }
+        }
+        LaunchedEffect(wantListen, lastTouch) {
+            if (wantListen) {
+                delay(LISTEN_FOR_MS)
+                listenPaused = true
+            }
+        }
+        DisposableEffect(Unit) { onDispose { NfcTrade.stopListening(this@MainActivity) } }
+        // A trade picked up in the background opens the receive screen.
+        LaunchedEffect(receiveState) {
+            val s = receiveState
+            if (!receiving && (s is ReceiveState.Receiving || s is ReceiveState.Got || s is ReceiveState.Retry)) receiving = true
         }
 
         // ---------- Files ----------
@@ -430,10 +479,9 @@ class MainActivity : ComponentActivity() {
                     else repo.updateBook(existingBook.copy(name = name, color = color))
                 },
                 onDeleteBook = repo::deleteBook,
-                onReceive = {
-                    receiving = true
-                    NfcTrade.startReceiving(this)
-                },
+                onReceive = { listenPaused = false },
+                receive = receiveFor(nfc, listenPaused),
+                onOpenNfcSettings = ::openNfcSettings,
                 onExportAll = {
                     if (recipes.isEmpty()) toast("There are no cards to export yet.")
                     else export("recipe-box-${LocalDate.now()}.json", recipes)
