@@ -63,7 +63,7 @@ class ScreenshotTest {
     private val withPhoto = SampleRecipes.all[0].copy(photoId = "photo-1")
 
     @Test fun home() = snap {
-        HomeScreen(SampleRecipes.all, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {})
+        HomeScreen(SampleRecipes.all, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {})
     }
 
     private val shelf = listOf(
@@ -76,11 +76,11 @@ class ScreenshotTest {
     private val christmas = AppLook(theme = AppTheme.CHRISTMAS)
 
     @Test fun christmasHome() = snap(christmas) {
-        HomeScreen(shelfCards.mapIndexed { i, r -> if (i == 0) r.copy(photoId = "p") else r }, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf)
+        HomeScreen(shelfCards.mapIndexed { i, r -> if (i == 0) r.copy(photoId = "p") else r }, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf)
     }
 
     @Test fun christmasBooks() = snap(christmas) {
-        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.BOOKS)
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.BOOKS)
     }
 
     @Test fun christmasCard() = snap(christmas) {
@@ -92,17 +92,17 @@ class ScreenshotTest {
     }
 
     @Test fun easyToReadExtraLarge() = snap(AppLook(font = CardFont.EASY, size = TextSize.EXTRA_LARGE)) {
-        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf)
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf)
     }
 
     @Test fun settingsChristmas() = snap(christmas) {
-        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo", look = christmas)
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo", look = christmas)
     }
 
     private val newYears = AppLook(theme = AppTheme.NEW_YEARS)
 
     @Test fun newYearsHome() = snap(newYears) {
-        HomeScreen(shelfCards.mapIndexed { i, r -> if (i == 0) r.copy(photoId = "p") else r }, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf)
+        HomeScreen(shelfCards.mapIndexed { i, r -> if (i == 0) r.copy(photoId = "p") else r }, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf)
     }
 
     @Test fun newYearsCard() = snap(newYears) {
@@ -110,28 +110,28 @@ class ScreenshotTest {
     }
 
     @Test fun newYearsSettings() = snap(newYears) {
-        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo", look = newYears)
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo", look = newYears)
     }
 
     @Test fun bookshelf() = snap {
-        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.BOOKS)
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.BOOKS)
     }
 
     @Test fun importTab() = snap {
-        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.IMPORT)
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.IMPORT)
     }
 
     @Test fun settingsTab() = snap {
-        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo")
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo")
     }
 
     @Test fun sidewaysHome() {
         paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_6.copy(orientation = ScreenOrientation.LANDSCAPE))
-        snap { HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf) }
+        snap { HomeScreen(shelfCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf) }
     }
 
     @Test fun bookOpen() = snap {
-        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialBook = "sample-book-favorites")
+        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, initialBook = "sample-book-favorites")
     }
 
     @Test fun editWithBooks() = snap {
@@ -140,7 +140,7 @@ class ScreenshotTest {
 
     @Test fun homeWithPhotos() = snap {
         val cards = SampleRecipes.all.mapIndexed { i, r -> if (i != 2) r.copy(photoId = "p$i") else r }
-        HomeScreen(cards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {})
+        HomeScreen(cards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {})
     }
 
     @Test fun cardWithPhoto() = snap {
@@ -236,11 +236,11 @@ class ScreenshotTest {
     }
 
     @Test fun modernHome() = snap(modern) {
-        HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, userName = "Grandma Jo", look = modern)
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, userName = "Grandma Jo", look = modern)
     }
 
     @Test fun modernHomeDark() = snap(modernDark) {
-        HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, userName = "Grandma Jo", look = modernDark)
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, userName = "Grandma Jo", look = modernDark)
     }
 
     @Test fun modernCard() = snap(modern) {
@@ -252,27 +252,21 @@ class ScreenshotTest {
     }
 
     @Test fun modernBooks() = snap(modern) {
-        HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.BOOKS, look = modern)
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.BOOKS, look = modern)
     }
 
     @Test fun modernImport() = snap(modern) {
-        HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.IMPORT, look = modern)
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.IMPORT, look = modern)
     }
 
-    @Test fun modernImportPaused() = snap(modern) {
-        HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.IMPORT, look = modern, receive = com.branrulz.recipebox.ui.ReceiveReady.PAUSED)
-    }
 
-    @Test fun importTabNfcOff() = snap {
-        HomeScreen(shelfCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.IMPORT, receive = com.branrulz.recipebox.ui.ReceiveReady.NFC_OFF)
-    }
 
     @Test fun modernSettings() = snap(modern) {
-        HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo", look = modern)
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo", look = modern)
     }
 
     @Test fun modernSettingsDark() = snap(modernDark) {
-        HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo", look = modernDark)
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo", look = modernDark)
     }
 
     @Test fun modernEdit() = snap(modern) {
@@ -281,7 +275,7 @@ class ScreenshotTest {
 
     @Test fun modernSideways() {
         paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_6.copy(orientation = ScreenOrientation.LANDSCAPE))
-        snap(modern) { HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, look = modern) }
+        snap(modern) { HomeScreen(modernCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, look = modern) }
     }
 
     @Test fun modernReceive() = snap(modern) {
@@ -307,7 +301,7 @@ class ScreenshotTest {
     private fun highlight(look: AppLook, tab: MainTab, step: Int) = snap(look) {
         val targets = com.branrulz.recipebox.ui.HighlightTargets()
         CompositionLocalProvider(com.branrulz.recipebox.ui.LocalHighlights provides targets) {
-            HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, look = look, initialTab = tab)
+            HomeScreen(modernCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, look = look, initialTab = tab)
         }
         com.branrulz.recipebox.ui.HighlightOverlay(targets, onShowTab = {}, onDone = {}, startAt = step)
     }
@@ -321,7 +315,7 @@ class ScreenshotTest {
     @Test fun highlightSearchModern() = highlight(modern, MainTab.HOME, 3)
 
     @Test fun whatsNew() = snap {
-        OnDesk { com.branrulz.recipebox.ui.WhatsNewCard(com.branrulz.recipebox.data.WhatsNew.since(1, 3), onDismiss = {}, onTryModern = {}) }
+        OnDesk { com.branrulz.recipebox.ui.WhatsNewCard(com.branrulz.recipebox.data.WhatsNew.since(1, 4), onDismiss = {}, onTryModern = {}) }
     }
 
     @Test fun whatsNewModern() = snap(modern) {

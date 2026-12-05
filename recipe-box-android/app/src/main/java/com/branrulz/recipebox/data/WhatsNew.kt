@@ -10,10 +10,10 @@ data class Release(val code: Int, val name: String, val notes: List<String>)
 object WhatsNew {
     val releases = listOf(
         Release(
-            3, "1.2",
+            4, "1.2",
             listOf(
-                "Getting a card by tap is simpler: no Receive button. Open the Import tab and touch the backs of your phones while the other person taps Send.",
-                "To save battery and keep tap-to-pay free, the Import tab stops listening after two minutes without a touch. Tap Start listening to pick up again.",
+                "Getting a card by tap is simpler: no Receive button. With Recipe Box open, touch the backs of your phones while the other person taps Send.",
+                "If nobody touches the screen for two minutes, Recipe Box stops listening so tap-to-pay works. Touch the screen and it's ready again.",
             ),
         ),
         Release(

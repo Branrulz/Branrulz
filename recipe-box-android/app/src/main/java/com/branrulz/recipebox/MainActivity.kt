@@ -10,7 +10,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableLongStateOf
 import com.branrulz.recipebox.nfc.NfcStatus
 import com.branrulz.recipebox.nfc.ReceiveState
-import com.branrulz.recipebox.ui.receiveFor
 import kotlinx.coroutines.delay
 import android.provider.Settings
 import android.widget.Toast
@@ -98,7 +97,7 @@ import com.branrulz.recipebox.ui.LocalHighlights
 import com.branrulz.recipebox.ui.WhatsNewDialog
 import com.branrulz.recipebox.ui.showsDark
 
-/** How long the Import tab listens for a tap with nobody touching the screen. */
+/** How long Recipe Box keeps listening for a tap with nobody touching the screen. */
 private const val LISTEN_FOR_MS = 2 * 60 * 1000L
 
 class MainActivity : ComponentActivity() {
@@ -271,27 +270,24 @@ class MainActivity : ComponentActivity() {
             onPauseOrDispose { }
         }
 
-        // ---------- Receiving by tap, while the Import tab is open ----------
-        // No Receive button: the phone listens on its own while the Import tab is
-        // showing, and stops after LISTEN_FOR_MS with nobody touching the screen
-        // (listening blocks tap-to-pay on this phone while Recipe Box is open).
-        var listenPaused by rememberSaveable { mutableStateOf(false) }
-        val onImportTab = screen == "home" && tab == MainTab.IMPORT && !showHighlights
+        // ---------- Receiving by tap ----------
+        // No Receive button: while Recipe Box is open the phone listens on its own.
+        // Listening blocks tap-to-pay on this phone, so it stops after LISTEN_FOR_MS
+        // with nobody touching the screen, and starts again at the next touch.
+        var idle by remember { mutableStateOf(false) }
+        LaunchedEffect(lastTouch) {
+            idle = false
+            delay(LISTEN_FOR_MS)
+            idle = true
+        }
         val canListen = nfc == NfcStatus.READY || nfc == NfcStatus.NO_CARD_EMULATION
-        val wantListen = onImportTab && canListen && !listenPaused && sendingId == null && !receiving
-        LaunchedEffect(onImportTab) { if (!onImportTab) listenPaused = false }
+        val wantListen = canListen && !idle && sendingId == null && !receiving && !showHighlights
         LaunchedEffect(wantListen) {
             if (wantListen) {
                 delay(1500) // a moment's gap, so the tap that just finished isn't read twice
                 NfcTrade.listen(this@MainActivity)
             } else {
                 NfcTrade.stopListening(this@MainActivity)
-            }
-        }
-        LaunchedEffect(wantListen, lastTouch) {
-            if (wantListen) {
-                delay(LISTEN_FOR_MS)
-                listenPaused = true
             }
         }
         DisposableEffect(Unit) { onDispose { NfcTrade.stopListening(this@MainActivity) } }
@@ -479,9 +475,6 @@ class MainActivity : ComponentActivity() {
                     else repo.updateBook(existingBook.copy(name = name, color = color))
                 },
                 onDeleteBook = repo::deleteBook,
-                onReceive = { listenPaused = false },
-                receive = receiveFor(nfc, listenPaused),
-                onOpenNfcSettings = ::openNfcSettings,
                 onExportAll = {
                     if (recipes.isEmpty()) toast("There are no cards to export yet.")
                     else export("recipe-box-${LocalDate.now()}.json", recipes)

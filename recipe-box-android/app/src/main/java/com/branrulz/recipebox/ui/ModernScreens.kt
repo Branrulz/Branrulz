@@ -273,9 +273,6 @@ private fun BookTile(name: String, count: String, icon: ImageVector, cover: Colo
 fun ModernImportScreen(
     onScanPhoto: () -> Unit,
     onScanFile: () -> Unit,
-    receive: ReceiveReady,
-    onReceive: () -> Unit,
-    onOpenNfcSettings: () -> Unit,
     onOpenFile: () -> Unit,
     onBack: (() -> Unit)?,
 ) {
@@ -291,14 +288,6 @@ fun ModernImportScreen(
         ImportCard(Ic.camera, Color(0xFFE8603C), "Scan a recipe", "Take a photo of a recipe, or pick a photo or PDF. Recipe Box reads it and makes a card for you to check.") {
             MButton("Take a photo", icon = Ic.camera, onClick = onScanPhoto, modifier = Modifier.spot(Spot.PHOTO))
             MButton("Photo or PDF", icon = Ic.photo, kind = ButtonKind.SECONDARY, onClick = onScanFile, modifier = Modifier.spot(Spot.PDF))
-        }
-        ImportCard(Ic.tap, Color(0xFF4C6FD1), "Receive from a phone", receiveBlurb(receive), Modifier.spot(Spot.TRADE)) {
-            when (receive) {
-                ReceiveReady.LISTENING -> ListeningLabel(M.accent, Type.modern(15f, FontWeight.SemiBold, M.ink))
-                ReceiveReady.PAUSED -> MButton("Start listening", icon = Ic.tap, onClick = onReceive)
-                ReceiveReady.NFC_OFF -> MButton("Open NFC settings", icon = Ic.tap, onClick = onOpenNfcSettings)
-                ReceiveReady.NO_NFC -> {}
-            }
         }
         ImportCard(Ic.file, Color(0xFF3E9C6B), "Open a recipe file", "A Recipe Box file someone sent you, or a backup you saved.") {
             MButton("Choose a file", icon = Ic.file, kind = ButtonKind.SECONDARY, onClick = onOpenFile)

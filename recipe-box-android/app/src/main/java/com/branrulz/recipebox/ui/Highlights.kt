@@ -52,15 +52,22 @@ enum class Where { ANY, UPRIGHT, SIDEWAYS }
  * The spots the highlight walkthrough points at, in order: trading by tap, then
  * PDFs, then pictures (on the Import screen), then the main screen.
  */
-enum class Spot(val title: String, val text: String, val tab: MainTab, val where: Where = Where.ANY) {
-    TRADE("Trade by tapping phones", "To give a card, open it and tap Send. To get one, just have this Import screen open and touch the backs of your phones.", MainTab.IMPORT),
+enum class Spot(
+    val title: String,
+    val text: String,
+    val tab: MainTab,
+    val where: Where = Where.ANY,
+    /** A tip about the whole app, shown in the middle with nothing lit up. */
+    val everywhere: Boolean = false,
+) {
+    TRADE("Trade by tapping phones", "To give a card, open it and tap Send. To get one, just have Recipe Box open and touch the backs of your phones. Both phones buzz when it's done.", MainTab.HOME, everywhere = true),
     PDF("Bring in a PDF", "Pick a recipe PDF (or a photo already on your phone) and Recipe Box turns it into a card for you to check.", MainTab.IMPORT),
     PHOTO("Scan a picture", "Take a picture of a cookbook page or an old recipe card, and it becomes a card.", MainTab.IMPORT),
     SEARCH("Search", "Find any recipe by its name or by an ingredient.", MainTab.HOME),
     CATEGORIES("Meals", "Tap a meal to see just those cards. Tap All to see everything again.", MainTab.HOME),
     NEW_CARD("New card", "Write a recipe yourself. You can add a photo of the dish too.", MainTab.HOME),
     BOOKS("Cookbooks", "Group your cards into books, like \"Grandma's Recipes\" or \"Holiday Baking\".", MainTab.HOME, Where.UPRIGHT),
-    IMPORT("Import", "Open this tab to receive a card by tapping phones, or to bring in a PDF or a picture.", MainTab.HOME, Where.UPRIGHT),
+    IMPORT("Import", "Come here to bring in a PDF, a picture or a recipe file.", MainTab.HOME, Where.UPRIGHT),
     SETTINGS("Settings", "Change your theme, lettering and name any time. You can take this tour again here.", MainTab.HOME, Where.UPRIGHT),
     MORE("More", "Import and Settings are in here.", MainTab.HOME, Where.SIDEWAYS),
 }
@@ -104,11 +111,13 @@ fun HighlightOverlay(targets: HighlightTargets, onShowTab: (MainTab) -> Unit, on
             onShowTab(spot.tab)
             // Give the screen a moment to appear; if the spot never does, go on without it.
             delay(1500)
-            if (spot !in targets.bounds) step++
+            if (!spot.everywhere && spot !in targets.bounds) step++
         }
         BackHandler(onBack = onDone)
         val target = targets.bounds[spot]
-        if (target == null) {
+        if (spot.everywhere) {
+            Spotlight(null, spot, step, steps.size, onNext = { step++ }, onSkip = onDone)
+        } else if (target == null) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.66f)).pointerInput(Unit) { detectTapGestures { } })
         } else {
             Spotlight(target, spot, step, steps.size, onNext = { step++ }, onSkip = onDone)
@@ -117,13 +126,13 @@ fun HighlightOverlay(targets: HighlightTargets, onShowTab: (MainTab) -> Unit, on
 }
 
 @Composable
-private fun Spotlight(target: Rect, spot: Spot, step: Int, count: Int, onNext: () -> Unit, onSkip: () -> Unit) {
+private fun Spotlight(target: Rect?, spot: Spot, step: Int, count: Int, onNext: () -> Unit, onSkip: () -> Unit) {
     val last = step == count - 1
     fun next() = onNext()
     val density = LocalDensity.current
     val pad = with(density) { 6.dp.toPx() }
     val hole by animateRectAsState(
-        Rect(target.left - pad, target.top - pad, target.right + pad, target.bottom + pad),
+        target?.let { Rect(it.left - pad, it.top - pad, it.right + pad, it.bottom + pad) } ?: Rect.Zero,
         tween(350),
         label = "spotlight",
     )
@@ -139,6 +148,7 @@ private fun Spotlight(target: Rect, spot: Spot, step: Int, count: Int, onNext: (
         Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
             val radius = CornerRadius(18.dp.toPx())
             drawRect(Color.Black.copy(alpha = 0.66f))
+            if (target == null) return@Canvas
             // Cut the spot out of the dimming, then ring it.
             drawRoundRect(Color.Black, topLeft = hole.topLeft, size = hole.size, cornerRadius = radius, blendMode = BlendMode.Clear)
             drawRoundRect(ring, topLeft = hole.topLeft, size = hole.size, cornerRadius = radius, style = Stroke(3.dp.toPx()))
@@ -148,7 +158,9 @@ private fun Spotlight(target: Rect, spot: Spot, step: Int, count: Int, onNext: (
         val screenH = with(density) { maxHeight.toPx() }
         val below = hole.center.y < screenH / 2
         val gap = 14.dp
-        val tipModifier = if (below) {
+        val tipModifier = if (target == null) {
+            Modifier.align(Alignment.Center)
+        } else if (below) {
             Modifier.align(Alignment.TopCenter).padding(top = with(density) { hole.bottom.toDp() } + gap)
         } else {
             Modifier.align(Alignment.BottomCenter).padding(bottom = with(density) { (screenH - hole.top).toDp() } + gap)

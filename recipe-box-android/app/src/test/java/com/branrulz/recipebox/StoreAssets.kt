@@ -116,7 +116,7 @@ class StoreAssets {
 
     @Composable
     private fun home(tab: MainTab = MainTab.HOME, look: AppLook = AppLook()) =
-        HomeScreen(cards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = tab, userName = "Grandma Jo", look = look)
+        HomeScreen(cards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = tab, userName = "Grandma Jo", look = look)
 
     @Test fun screenshot1_home() = shot("screenshot-1-home") { home() }
 

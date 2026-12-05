@@ -85,7 +85,6 @@ fun HomeScreen(
     onOpen: (Recipe) -> Unit,
     /** New card; the id is the book that's open, so the card starts in it. */
     onNew: (String?) -> Unit,
-    onReceive: () -> Unit,
     onExportAll: () -> Unit,
     onImport: () -> Unit,
     onScanPhoto: () -> Unit = {},
@@ -105,9 +104,6 @@ fun HomeScreen(
     userName: String = "",
     /** The highlight walkthrough asks for a tab to be shown. */
     showTab: MainTab? = null,
-    /** How the Import tab's receive card looks; [onReceive] starts listening again, [onOpenNfcSettings] fixes NFC. */
-    receive: ReceiveReady = ReceiveReady.LISTENING,
-    onOpenNfcSettings: () -> Unit = {},
     onWhatsNew: () -> Unit = {},
     onTour: () -> Unit = {},
 ) {
@@ -158,7 +154,7 @@ fun HomeScreen(
                 MainTab.HOME -> ModernCards()
                 MainTab.BOOKS -> if (upright) ModernBooksScreen(books, counts, recipes.size,
                     onOpen = { openBookAt(it); goTo(MainTab.HOME) }, onEdit = { bookDialog = it }, onNewBook = { newBookDialog = true }) else ModernCards()
-                MainTab.IMPORT -> ModernImportScreen(onScanPhoto, onScanFile, receive, onReceive, onOpenNfcSettings, onImport, onBack = back)
+                MainTab.IMPORT -> ModernImportScreen(onScanPhoto, onScanFile, onImport, onBack = back)
                 MainTab.SETTINGS -> ModernSettingsScreen(userName, onEditName, look, onLookChange, onExportAll, onWhatsNew, onTour, onBack = back)
             }
             if (upright) ModernBottomNav(tab, ::goTo, Modifier.align(Alignment.BottomCenter))
@@ -170,7 +166,7 @@ fun HomeScreen(
                         MainTab.BOOKS -> BooksScreen(books, counts, recipes.size, book?.id,
                             onOpen = { openBookAt(it); goTo(MainTab.HOME) },
                             onEdit = { bookDialog = it }, onNewBook = { newBookDialog = true })
-                        MainTab.IMPORT -> ImportScreen(onScanPhoto, onScanFile, receive, onReceive, onOpenNfcSettings, onImport, onBack = null)
+                        MainTab.IMPORT -> ImportScreen(onScanPhoto, onScanFile, onImport, onBack = null)
                         MainTab.SETTINGS -> SettingsScreen(userName, onEditName, look, onLookChange, onExportAll, onWhatsNew, onTour, onBack = null)
                     }
                 }
@@ -178,7 +174,7 @@ fun HomeScreen(
             }
         } else {
             when (tab) {
-                MainTab.IMPORT -> ImportScreen(onScanPhoto, onScanFile, receive, onReceive, onOpenNfcSettings, onImport, onBack = { goTo(MainTab.HOME) })
+                MainTab.IMPORT -> ImportScreen(onScanPhoto, onScanFile, onImport, onBack = { goTo(MainTab.HOME) })
                 MainTab.SETTINGS -> SettingsScreen(userName, onEditName, look, onLookChange, onExportAll, onWhatsNew, onTour, onBack = { goTo(MainTab.HOME) })
                 // Sideways, the bookshelf sits above the cards, so Books and Home are the same screen.
                 else -> Cards(showShelf = true)
@@ -483,9 +479,6 @@ private fun BooksScreen(
 private fun ImportScreen(
     onScanPhoto: () -> Unit,
     onScanFile: () -> Unit,
-    receive: ReceiveReady,
-    onReceive: () -> Unit,
-    onOpenNfcSettings: () -> Unit,
     onOpenFile: () -> Unit,
     onBack: (() -> Unit)?,
 ) {
@@ -500,18 +493,6 @@ private fun ImportScreen(
             ) {
                 InkButton("Take a photo", color = Palette.Yellow, onClick = onScanPhoto, modifier = Modifier.spot(Spot.PHOTO))
                 InkButton("Choose a photo or PDF", onClick = onScanFile, modifier = Modifier.spot(Spot.PDF))
-            }
-            OptionCard(
-                "📲", "Receive from a phone",
-                receiveBlurb(receive),
-                modifier = Modifier.spot(Spot.TRADE),
-            ) {
-                when (receive) {
-                    ReceiveReady.LISTENING -> ListeningLabel(Palette.RedText, Type.body.copy(fontSize = 18.sp, color = Palette.Ink))
-                    ReceiveReady.PAUSED -> InkButton("Start listening", color = Palette.Yellow, onClick = onReceive)
-                    ReceiveReady.NFC_OFF -> InkButton("Open NFC settings", color = Palette.Yellow, onClick = onOpenNfcSettings)
-                    ReceiveReady.NO_NFC -> {}
-                }
             }
             OptionCard(
                 "🗂", "Open a recipe file",
