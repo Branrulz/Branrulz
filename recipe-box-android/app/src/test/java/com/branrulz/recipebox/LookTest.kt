@@ -2,6 +2,7 @@ package com.branrulz.recipebox
 
 import com.branrulz.recipebox.ui.AppTheme
 import com.branrulz.recipebox.ui.CardFont
+import com.branrulz.recipebox.ui.DarkMode
 import com.branrulz.recipebox.ui.TextSize
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -12,6 +13,7 @@ class LookTest {
         AppTheme.entries.forEach { assertEquals(it, AppTheme.fromKey(it.key)) }
         CardFont.entries.forEach { assertEquals(it, CardFont.fromKey(it.key)) }
         TextSize.entries.forEach { assertEquals(it, TextSize.fromKey(it.key)) }
+        DarkMode.entries.forEach { assertEquals(it, DarkMode.fromKey(it.key)) }
     }
 
     @Test fun anythingUnknownFallsBackToTheDefaults() {
@@ -19,6 +21,7 @@ class LookTest {
         assertEquals(AppTheme.CLASSIC, AppTheme.fromKey("halloween")) // a theme from a newer version
         assertEquals(CardFont.HANDWRITTEN, CardFont.fromKey(""))
         assertEquals(TextSize.NORMAL, TextSize.fromKey("huge"))
+        assertEquals(DarkMode.SYSTEM, DarkMode.fromKey(null))
     }
 
     @Test fun textSizesOnlyGrow() {

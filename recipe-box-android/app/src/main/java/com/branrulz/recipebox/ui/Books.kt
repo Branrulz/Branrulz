@@ -318,8 +318,8 @@ fun BookPicker(books: List<Book>, selected: Set<String>, onToggle: (String) -> U
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(if (on) "✓ " else "", style = Type.body.copy(fontSize = 16.sp, color = Palette.Cream))
-                Text(b.name, style = Type.body.copy(fontSize = 16.sp, color = if (on) Palette.Cream else Palette.Ink))
+                Text(if (on) "✓ " else "", style = Type.body.copy(fontSize = 16.sp, color = Color(0xFFFFF6E0)))
+                Text(b.name, style = Type.body.copy(fontSize = 16.sp, color = if (on) Color(0xFFFFF6E0) else Palette.Ink))
             }
         }
     }

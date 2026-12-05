@@ -73,13 +73,16 @@ fun lineDp(): Dp = with(LocalDensity.current) { LocalLine.current.toDp() }
 @Composable
 fun Modifier.ruledPaper(color: CardColor): Modifier {
     val linePx = with(LocalDensity.current) { LocalLine.current.toPx() }
+    // The Modern theme has plain sheets: no ruled lines, no colored paper.
+    if (isModern) return background(Palette.Paper)
+    val ruleColor = Palette.Rule
     return this
         .background(color.paper())
         .drawBehind {
             val rule = 1.dp.toPx()
             var y = linePx * 3 - rule
             while (y < size.height) {
-                drawRect(Palette.Rule, topLeft = Offset(0f, y), size = Size(size.width, rule))
+                drawRect(ruleColor, topLeft = Offset(0f, y), size = Size(size.width, rule))
                 y += linePx
             }
             drawRect(Palette.MarginRed, topLeft = Offset(0f, linePx * 2 - 1.dp.toPx()), size = Size(size.width, 2.dp.toPx()))

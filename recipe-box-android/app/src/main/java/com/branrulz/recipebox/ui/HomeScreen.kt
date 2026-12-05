@@ -95,6 +95,8 @@ fun HomeScreen(
     initialTab: MainTab = MainTab.HOME,
     onTabChange: (MainTab) -> Unit = {},
     userName: String = "",
+    onWhatsNew: () -> Unit = {},
+    onTour: () -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     var openBook by rememberSaveable { mutableStateOf(initialBook) }
@@ -128,7 +130,25 @@ fun HomeScreen(
             padForNavBar = !upright,
         )
 
-        if (upright) {
+        if (isModern) {
+            // The Modern theme: flat screens, with a floating tab bar when upright.
+            val sideways: ((MainTab) -> Unit)? = if (upright) null else ::goTo
+            @Composable
+            fun ModernCards() = ModernCardsScreen(
+                recipes, book, books, counts, userName, onOpen,
+                onNew = { onNew(book?.id) }, onCloseBook = { openBookAt(null) }, onSelectBook = ::openBookAt,
+                onEditBook = { bookDialog = it }, sidewaysMenu = sideways,
+            )
+            val back: (() -> Unit)? = if (upright) null else ({ goTo(MainTab.HOME) })
+            when (tab) {
+                MainTab.HOME -> ModernCards()
+                MainTab.BOOKS -> if (upright) ModernBooksScreen(books, counts, recipes.size,
+                    onOpen = { openBookAt(it); goTo(MainTab.HOME) }, onEdit = { bookDialog = it }, onNewBook = { newBookDialog = true }) else ModernCards()
+                MainTab.IMPORT -> ModernImportScreen(onScanPhoto, onScanFile, onReceive, onImport, onBack = back)
+                MainTab.SETTINGS -> ModernSettingsScreen(userName, onEditName, look, onLookChange, onExportAll, onWhatsNew, onTour, onBack = back)
+            }
+            if (upright) ModernBottomNav(tab, ::goTo, Modifier.align(Alignment.BottomCenter))
+        } else if (upright) {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
                     when (tab) {
@@ -137,7 +157,7 @@ fun HomeScreen(
                             onOpen = { openBookAt(it); goTo(MainTab.HOME) },
                             onEdit = { bookDialog = it }, onNewBook = { newBookDialog = true })
                         MainTab.IMPORT -> ImportScreen(onScanPhoto, onScanFile, onReceive, onImport, onBack = null)
-                        MainTab.SETTINGS -> SettingsScreen(userName, onEditName, look, onLookChange, onExportAll, onBack = null)
+                        MainTab.SETTINGS -> SettingsScreen(userName, onEditName, look, onLookChange, onExportAll, onWhatsNew, onTour, onBack = null)
                     }
                 }
                 BottomTabs(tab, onSelect = ::goTo)
@@ -145,7 +165,7 @@ fun HomeScreen(
         } else {
             when (tab) {
                 MainTab.IMPORT -> ImportScreen(onScanPhoto, onScanFile, onReceive, onImport, onBack = { goTo(MainTab.HOME) })
-                MainTab.SETTINGS -> SettingsScreen(userName, onEditName, look, onLookChange, onExportAll, onBack = { goTo(MainTab.HOME) })
+                MainTab.SETTINGS -> SettingsScreen(userName, onEditName, look, onLookChange, onExportAll, onWhatsNew, onTour, onBack = { goTo(MainTab.HOME) })
                 // Sideways, the bookshelf sits above the cards, so Books and Home are the same screen.
                 else -> Cards(showShelf = true)
             }
@@ -488,6 +508,8 @@ private fun SettingsScreen(
     look: AppLook,
     onLookChange: (AppLook) -> Unit,
     onBackUp: () -> Unit,
+    onWhatsNew: () -> Unit,
+    onTour: () -> Unit,
     onBack: (() -> Unit)?,
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -495,7 +517,7 @@ private fun SettingsScreen(
         OptionList(padForNavBar = onBack != null) {
             OptionCard("🎨", "Theme", "How the app looks.") {
                 AppTheme.entries.forEach { t ->
-                    ThemeChoice(t, selected = look.theme == t) { onLookChange(look.copy(theme = t)) }
+                    ThemeChoice(t, selected = look.theme == t) { onLookChange(look.withTheme(t)) }
                 }
             }
             OptionCard("🔤", "Writing", "The lettering on your cards, and how big it is.") {
@@ -528,8 +550,12 @@ private fun SettingsScreen(
             ) {
                 InkButton("Back up now", onClick = onBackUp)
             }
+            OptionCard("🎁", "What's new", "See what changed in this version, or take the welcome tour again to pick your style.") {
+                InkButton("What's new", onClick = onWhatsNew)
+                InkButton("Welcome tour", onClick = onTour)
+            }
             Text(
-                "Recipe Box · version 1.0",
+                "Recipe Box · version ${com.branrulz.recipebox.BuildConfig.VERSION_NAME}",
                 style = Type.body.copy(fontSize = 15.sp, color = Palette.Cream.copy(alpha = 0.7f), textAlign = TextAlign.Center),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
@@ -547,7 +573,15 @@ private fun ThemeChoice(theme: AppTheme, selected: Boolean, onClick: () -> Unit)
             .clickable(role = Role.RadioButton, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        CompositionLocalProvider(LocalLook provides LocalLook.current.copy(theme = theme)) {
+        if (theme.modern) {
+            MiniTheme(
+                theme, dark = false,
+                Modifier
+                    .size(width = 120.dp, height = 90.dp)
+                    .border(if (selected) 4.dp else 1.dp, if (selected) c.accent else Palette.InkSoft, RoundedCornerShape(8.dp))
+                    .padding(if (selected) 4.dp else 1.dp),
+            )
+        } else CompositionLocalProvider(LocalLook provides LocalLook.current.copy(theme = theme)) {
             Column(
                 Modifier
                     .size(width = 120.dp, height = 90.dp)
@@ -604,7 +638,7 @@ private fun OptionCard(icon: String, title: String, text: String, buttons: @Comp
     Column(
         Modifier
             .fillMaxWidth()
-            .shadow(6.dp, RectangleShape)
+            .paperShadow(6.dp)
             .background(Palette.Paper)
             .padding(18.dp),
     ) {

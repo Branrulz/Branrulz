@@ -36,6 +36,8 @@ import com.branrulz.recipebox.ui.AppTheme
 import com.branrulz.recipebox.ui.CardFont
 import com.branrulz.recipebox.ui.TextSize
 import org.junit.Rule
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import org.junit.Test
 
 /**
@@ -219,5 +221,83 @@ class ScreenshotTest {
 
     @Test fun nfcOff() = snap {
         OnDesk { ReceiveSheet(ReceiveState.Waiting, NfcStatus.OFF, null, {}, {}, {}, {}, inDialog = false) }
+    }
+
+    // ---------- Modern theme ----------
+
+    private val modern = AppLook().withTheme(AppTheme.MODERN).copy(dark = com.branrulz.recipebox.ui.DarkMode.LIGHT)
+    private val modernDark = modern.copy(dark = com.branrulz.recipebox.ui.DarkMode.DARK)
+    private val modernCards = shelfCards.mapIndexed { i, r ->
+        when (i) {
+            0 -> r.copy(photoId = "p")
+            1 -> r.copy(passedFrom = listOf("Grandma Jo"))
+            else -> r
+        }
+    }
+
+    @Test fun modernHome() = snap(modern) {
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, userName = "Grandma Jo", look = modern)
+    }
+
+    @Test fun modernHomeDark() = snap(modernDark) {
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, userName = "Grandma Jo", look = modernDark)
+    }
+
+    @Test fun modernCard() = snap(modern) {
+        CardScreen(withPhoto.copy(passedFrom = listOf("Grandma Jo", "Sam")), onClose = {}, onEdit = {}, onDelete = {}, onSend = {}, onExport = {}, bookNames = listOf("Family Favorites"))
+    }
+
+    @Test fun modernCardDarkNoPhoto() = snap(modernDark) {
+        CardScreen(SampleRecipes.all[1], onClose = {}, onEdit = {}, onDelete = {}, onSend = {}, onExport = {})
+    }
+
+    @Test fun modernBooks() = snap(modern) {
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.BOOKS, look = modern)
+    }
+
+    @Test fun modernImport() = snap(modern) {
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.IMPORT, look = modern)
+    }
+
+    @Test fun modernSettings() = snap(modern) {
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo", look = modern)
+    }
+
+    @Test fun modernSettingsDark() = snap(modernDark) {
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, initialTab = MainTab.SETTINGS, userName = "Grandma Jo", look = modernDark)
+    }
+
+    @Test fun modernEdit() = snap(modern) {
+        EditScreen(shelfCards[2], onSave = {}, onCancel = {}, books = shelf)
+    }
+
+    @Test fun modernSideways() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_6.copy(orientation = ScreenOrientation.LANDSCAPE))
+        snap(modern) { HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, look = modern) }
+    }
+
+    @Test fun modernReceive() = snap(modern) {
+        val r: Recipe = SampleRecipes.all[1].copy(passedFrom = listOf("Grandma Jo", "Sam"))
+        OnDesk { ReceiveSheet(ReceiveState.Got(r, null), NfcStatus.READY, null, {}, {}, {}, {}, inDialog = false) }
+    }
+
+    // ---------- Welcome tour and What's new ----------
+
+    @Test fun tourWelcome() = snap { com.branrulz.recipebox.ui.WelcomeTour(AppLook(), {}, "", {}) }
+
+    @Test fun tourWelcomeModern() = snap(modern) { com.branrulz.recipebox.ui.WelcomeTour(modern, {}, "", {}) }
+
+    @Test fun tourStyle() = snap { com.branrulz.recipebox.ui.WelcomeTour(AppLook(), {}, "", {}, startAt = 2) }
+
+    @Test fun tourStyleModernDark() = snap(modernDark) { com.branrulz.recipebox.ui.WelcomeTour(modernDark, {}, "", {}, startAt = 2) }
+
+    @Test fun tourFeaturesModern() = snap(modern) { com.branrulz.recipebox.ui.WelcomeTour(modern, {}, "", {}, startAt = 1) }
+
+    @Test fun whatsNew() = snap {
+        OnDesk { com.branrulz.recipebox.ui.WhatsNewCard(com.branrulz.recipebox.data.WhatsNew.since(2, 3), onDismiss = {}, onTryModern = {}) }
+    }
+
+    @Test fun whatsNewModern() = snap(modern) {
+        OnDesk { androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { com.branrulz.recipebox.ui.WhatsNewCard(com.branrulz.recipebox.data.WhatsNew.since(1, 3), onDismiss = {}) } }
     }
 }

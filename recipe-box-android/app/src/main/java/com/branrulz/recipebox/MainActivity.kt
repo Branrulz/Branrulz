@@ -77,6 +77,15 @@ import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import androidx.activity.SystemBarStyle
+import androidx.compose.foundation.isSystemInDarkTheme
+import com.branrulz.recipebox.data.Release
+import com.branrulz.recipebox.data.Startup
+import com.branrulz.recipebox.data.WhatsNew
+import com.branrulz.recipebox.ui.AppTheme
+import com.branrulz.recipebox.ui.WelcomeTour
+import com.branrulz.recipebox.ui.WhatsNewDialog
+import com.branrulz.recipebox.ui.showsDark
 
 class MainActivity : ComponentActivity() {
 
@@ -94,11 +103,71 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) takeSharedFile(intent)
         look = profile.look
+        planStartup()
         setContent {
+            // Dark status bar icons on Modern's light background; light icons everywhere else.
+            val lightBars = look.theme.modern && !look.showsDark(isSystemInDarkTheme())
+            LaunchedEffect(lightBars) {
+                val style = if (lightBars) SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                else SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
             RecipeBoxTheme(look) {
-                CompositionLocalProvider(LocalPhotoLoader provides photoStore.loader()) { App() }
+                if (showTour) {
+                    WelcomeTour(
+                        look = look,
+                        onLookChange = { look = it; profile.look = it },
+                        name = profile.name,
+                        onDone = { name ->
+                            if (name.isNotBlank()) profile.name = name
+                            profile.look = look
+                            profile.tourDone = true
+                            profile.lastSeenVersion = maxOf(profile.lastSeenVersion, BuildConfig.VERSION_CODE)
+                            showTour = false
+                        },
+                    )
+                } else {
+                    CompositionLocalProvider(LocalPhotoLoader provides photoStore.loader()) { App() }
+                }
+                if (whatsNew.isNotEmpty() && !showTour) {
+                    val offersModern = whatsNew.any { it.code == 3 } && look.theme != AppTheme.MODERN
+                    WhatsNewDialog(
+                        whatsNew,
+                        onDismiss = ::closeWhatsNew,
+                        onTryModern = if (offersModern) ({ look = look.withTheme(AppTheme.MODERN); profile.look = look; closeWhatsNew() }) else null,
+                    )
+                }
             }
         }
+    }
+
+    /** The welcome tour is showing (new install, or opened again from Settings). */
+    private var showTour by mutableStateOf(false)
+    /** Release notes waiting to be shown. */
+    private var whatsNew by mutableStateOf<List<Release>>(emptyList())
+
+    /** New people get the welcome tour; after an update, everyone else gets "What's new". */
+    private fun planStartup() {
+        val current = BuildConfig.VERSION_CODE
+        val plan = Startup.plan(
+            tourDone = profile.tourDone,
+            tourStarted = profile.tourStarted,
+            hadAppBefore = File(filesDir, "recipes.json").exists() || profile.hasSavedSettings,
+            lastSeen = profile.lastSeenVersion,
+            current = current,
+        )
+        if (plan.showTour) profile.tourStarted = true
+        if (plan.skipTourForOldInstall) {
+            profile.tourDone = true
+            profile.lastSeenVersion = plan.lastSeen
+        }
+        showTour = plan.showTour
+        whatsNew = plan.whatsNew
+    }
+
+    private fun closeWhatsNew() {
+        profile.lastSeenVersion = maxOf(profile.lastSeenVersion, BuildConfig.VERSION_CODE)
+        whatsNew = emptyList()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -365,6 +434,8 @@ class MainActivity : ComponentActivity() {
                 onEditName = { nameDialog = true },
                 look = look,
                 onLookChange = { look = it; profile.look = it },
+                onWhatsNew = { whatsNew = WhatsNew.upTo(BuildConfig.VERSION_CODE) },
+                onTour = { showTour = true },
             )
         }
 

@@ -122,13 +122,16 @@ fun EditScreen(
             )
         }
         CompositionLocalProvider(LocalLine provides 34.sp) {
-            val body = Type.body.copy(fontSize = 21.sp)
+            // Modern's clean letters read best a little smaller than handwriting.
+            val modernFont = LocalLook.current.font == CardFont.MODERN
+            val body = Type.body.copy(fontSize = if (modernFont) 17.sp else 21.sp)
+            val label = if (modernFont) Type.label else Type.label.copy(fontSize = 25.sp)
             val hint = body.copy(color = Palette.InkSoft.copy(alpha = 0.6f))
-            Box(Modifier.weight(1f).fillMaxWidth().shadow(10.dp, RectangleShape)) {
+            Box(Modifier.weight(1f).fillMaxWidth().paperShadow()) {
                 RuledColumn(color, Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     // Title sits in the two-line header above the red line.
                     Box(Modifier.fillMaxWidth().height(lineDp() * 2).padding(bottom = 6.dp), contentAlignment = Alignment.BottomStart) {
-                        CardField(title, { title = it }, "Recipe name", Type.title.copy(fontSize = 32.sp), singleLine = true, plain = true, words = true)
+                        CardField(title, { title = it }, "Recipe name", Type.title.copy(fontSize = if (modernFont) 24.sp else 32.sp), singleLine = true, plain = true, words = true)
                     }
                     InlineField("Category", category, { category = it }, "Dinner", body, hint)
                     // One-tap picks for the usual meals; typing your own still works.
@@ -165,18 +168,18 @@ fun EditScreen(
                         }
                     }
                     if (books.isNotEmpty()) {
-                        LineText("Cookbooks  (tap to add or remove)", Type.label.copy(fontSize = 25.sp))
+                        LineText("Cookbooks  (tap to add or remove)", label)
                         Box(Modifier.snapToLines()) {
                             BookPicker(books, bookIds) { id ->
                                 bookIdsText = (if (id in bookIds) bookIds - id else bookIds + id).joinToString("\n")
                             }
                         }
                     }
-                    LineText("Ingredients  (one per line)", Type.label.copy(fontSize = 25.sp))
+                    LineText("Ingredients  (one per line)", label)
                     CardField(ingredients, { ingredients = it }, "2 cups flour\n1 tsp salt", body, minLines = 5)
-                    LineText("Directions  (one step per line)", Type.label.copy(fontSize = 25.sp))
+                    LineText("Directions  (one step per line)", label)
                     CardField(steps, { steps = it }, "Preheat oven to 350°F\nMix dry ingredients", body, minLines = 5)
-                    LineText("Notes", Type.label.copy(fontSize = 25.sp))
+                    LineText("Notes", label)
                     CardField(notes, { notes = it }, "Grandma's tip…", body, minLines = 2)
                     Row(
                         Modifier.fillMaxWidth().height(lineDp() * 2),

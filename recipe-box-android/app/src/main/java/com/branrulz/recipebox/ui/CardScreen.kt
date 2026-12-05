@@ -62,6 +62,10 @@ fun CardScreen(
     /** Names of the cookbooks this card is in. */
     bookNames: List<String> = emptyList(),
 ) {
+    if (isModern) {
+        ModernCardScreen(recipe, onClose, onEdit, onDelete, onSend, onExport, bookNames)
+        return
+    }
     var flipped by rememberSaveable(recipe.id) { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var viewingPhoto by remember { mutableStateOf(false) }

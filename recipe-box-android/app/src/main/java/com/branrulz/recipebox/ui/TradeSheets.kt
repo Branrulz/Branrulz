@@ -141,7 +141,7 @@ fun ReceiveSheet(
 @Composable
 private fun TradeDialog(onDismiss: () -> Unit, inDialog: Boolean, content: @Composable () -> Unit) {
     val card = @Composable {
-        Box(Modifier.padding(16.dp).widthIn(max = 520.dp).fillMaxWidth().shadow(12.dp, RectangleShape)) {
+        Box(Modifier.padding(16.dp).widthIn(max = 520.dp).fillMaxWidth().paperShadow(12.dp)) {
             RuledColumn(CardColor.WHITE, Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { content() }
             }
