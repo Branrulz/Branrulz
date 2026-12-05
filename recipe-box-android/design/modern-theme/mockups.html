@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recipe Box: Modern theme mockups</title>
+<style>
+@font-face { font-family: Inter; font-weight: 400; src: url(fonts/inter-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 500; src: url(fonts/inter-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 600; src: url(fonts/inter-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 700; src: url(fonts/inter-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 800; src: url(fonts/inter-latin-800-normal.woff2) format("woff2"); }
+
+/* ---------- Design tokens ---------- */
+.frame {
+  --bg: #F7F5F1; --surface: #FFFFFF; --surface2: #F1EEE8; --ink: #1E1C19; --ink2: #6E6A63; --ink3: #A29D95;
+  --line: #ECE8E1; --accent: #E8603C; --accent-strong: #C94B2A; --accent-soft: #FDEBE5; --on-accent: #FFFFFF;
+  --danger: #D64545; --danger-soft: #FCE8E8; --shadow: 0 1px 2px rgba(30,28,25,.04), 0 8px 24px rgba(30,28,25,.07);
+  --breakfast: #E9972B; --lunch: #3E9C6B; --dinner: #4C6FD1; --sides: #9B6BD3; --dessert: #E2577A;
+}
+.frame.dark {
+  --bg: #141312; --surface: #1F1D1B; --surface2: #282623; --ink: #F4F1EC; --ink2: #A8A39B; --ink3: #77726B;
+  --line: #2E2B28; --accent: #F07450; --accent-strong: #FF8E6C; --accent-soft: #3A2620; --on-accent: #1A0F0B;
+  --danger-soft: #3A2222; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #DAD6CF; font-family: Inter, system-ui, sans-serif; padding: 40px; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+.frame { width: 390px; height: 844px; background: var(--bg); color: var(--ink); position: relative; overflow: hidden; border-radius: 36px; font-size: 15px; -webkit-font-smoothing: antialiased; }
+.frame.sheet { width: 860px; height: auto; border-radius: 24px; padding: 40px 44px 48px; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.i.sm { width: 16px; height: 16px; } svg.i.lg { width: 26px; height: 26px; }
+
+/* ---------- Status bar ---------- */
+.status { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; font-weight: 600; font-size: 14px; }
+.status .dots { display: flex; gap: 6px; align-items: center; }
+.status .bat { width: 24px; height: 11px; border: 1.6px solid var(--ink); border-radius: 3px; position: relative; }
+.status .bat::after { content: ""; position: absolute; inset: 1.5px; right: 5px; background: var(--ink); border-radius: 1px; }
+
+/* ---------- Buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 14px; font: 600 15px Inter; border: none; letter-spacing: -.1px; white-space: nowrap; }
+.btn.primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 16px rgba(232,96,60,.28); }
+.btn.secondary { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn.tonal { background: var(--accent-soft); color: var(--accent-strong); }
+.btn.text { background: transparent; color: var(--accent-strong); padding: 0 10px; }
+.btn.danger { background: var(--danger-soft); color: var(--danger); }
+.btn.disabled { background: var(--surface2); color: var(--ink3); box-shadow: none; }
+.btn.pressed.primary { background: var(--accent-strong); box-shadow: 0 2px 6px rgba(232,96,60,.3); transform: scale(.98); }
+.btn.lg { height: 56px; border-radius: 16px; font-size: 16px; padding: 0 24px; }
+.btn.sm { height: 36px; border-radius: 11px; font-size: 13.5px; padding: 0 14px; }
+.btn.block { width: 100%; }
+.icon-btn { width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: none; }
+.icon-btn.glass { background: rgba(255,255,255,.88); color: #1E1C19; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+.icon-btn.filled { background: var(--accent); color: var(--on-accent); }
+.icon-btn.tonal { background: var(--accent-soft); color: var(--accent-strong); }
+.icon-btn.outline { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.icon-btn.plain { background: transparent; color: var(--ink); }
+.fab { position: absolute; right: 20px; bottom: 112px; height: 56px; padding: 0 22px 0 18px; border-radius: 18px; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; gap: 10px; font: 700 15.5px Inter; box-shadow: 0 10px 24px rgba(232,96,60,.35); }
+.fab.round { position: static; width: 56px; padding: 0; justify-content: center; }
+
+/* ---------- Chips, toggles ---------- */
+.chips { display: flex; gap: 8px; padding: 0 20px; overflow: hidden; }
+.chip { height: 36px; padding: 0 14px; border-radius: 18px; display: inline-flex; align-items: center; gap: 7px; font: 600 13.5px Inter; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); white-space: nowrap; }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+.chip.on { background: var(--ink); color: var(--bg); box-shadow: none; }
+.seg { display: flex; background: var(--surface2); border-radius: 14px; padding: 4px; }
+.seg span { flex: 1; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter; color: var(--ink2); }
+.seg span.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.switch { width: 50px; height: 30px; border-radius: 15px; background: var(--surface2); position: relative; box-shadow: inset 0 0 0 1.5px var(--line); flex: none; }
+.switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.switch.on { background: var(--accent); box-shadow: none; } .switch.on::after { left: 24px; }
+.check { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line); display: flex; align-items: center; justify-content: center; flex: none; color: #fff; }
+.check.on { background: var(--accent); box-shadow: none; }
+
+/* ---------- Home ---------- */
+.head { padding: 8px 20px 0; display: flex; align-items: center; justify-content: space-between; }
+.hello { color: var(--ink2); font-size: 14px; font-weight: 500; }
+h1 { font: 800 30px/1.15 Inter; letter-spacing: -.8px; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg,#F4B183,#E8603C); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 16px Inter; }
+.search { margin: 16px 20px 14px; height: 52px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; color: var(--ink3); font-size: 15px; }
+.search span { flex: 1; }
+.section { display: flex; justify-content: space-between; align-items: baseline; padding: 22px 20px 12px; }
+.section h2 { font: 700 18px Inter; letter-spacing: -.3px; } .section a { color: var(--accent-strong); font: 600 14px Inter; }
+.list { padding: 0 20px; display: flex; flex-direction: column; gap: 12px; }
+.rcard { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); display: flex; gap: 14px; padding: 14px; position: relative; overflow: hidden; }
+.rcard .body { flex: 1; min-width: 0; padding: 2px 0 0 6px; }
+.rcard::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c); }
+.cat { font: 700 11.5px Inter; letter-spacing: .5px; text-transform: uppercase; color: var(--c); }
+.rcard h3 { font: 700 17px/1.25 Inter; letter-spacing: -.3px; margin: 3px 0 6px; }
+.meta { display: flex; gap: 12px; color: var(--ink2); font-size: 13px; font-weight: 500; align-items: center; }
+.meta span { display: inline-flex; gap: 5px; align-items: center; }
+.ing { color: var(--ink3); font-size: 13px; margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thumb { width: 86px; height: 86px; border-radius: 14px; overflow: hidden; flex: none; }
+.thumb.empty { background: var(--surface2); display: flex; align-items: center; justify-content: center; color: var(--ink3); }
+.from { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink2); margin-top: 6px; background: var(--surface2); padding: 3px 8px; border-radius: 8px; }
+
+/* ---------- Bottom navigation ---------- */
+.nav { position: absolute; left: 16px; right: 16px; bottom: 22px; height: 72px; border-radius: 26px; background: var(--surface); box-shadow: 0 10px 30px rgba(30,28,25,.12); display: flex; align-items: center; justify-content: space-around; padding: 0 8px; }
+.frame.dark .nav { box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.nav div { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 600 11.5px Inter; color: var(--ink3); width: 76px; }
+.nav div .pill { width: 56px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+.nav div.on { color: var(--accent-strong); } .nav div.on .pill { background: var(--accent-soft); }
+
+/* ---------- Card detail ---------- */
+.hero { height: 272px; position: relative; border-radius: 0 0 32px 32px; overflow: hidden; }
+.hero .bar { position: absolute; top: 52px; left: 16px; right: 16px; display: flex; justify-content: space-between; }
+.hero .bar div { display: flex; gap: 10px; }
+.detail { padding: 20px 20px 0; }
+.tag { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 14px; font: 700 12px Inter; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); }
+.detail h1 { font-size: 27px; margin: 10px 0 8px; }
+.stats { display: flex; gap: 10px; margin: 16px 0 18px; }
+.stat { flex: 1; background: var(--surface); border-radius: 16px; padding: 12px; box-shadow: var(--shadow); }
+.stat b { display: block; font: 700 16px Inter; margin-top: 6px; } .stat small { color: var(--ink2); font-size: 12px; font-weight: 500; }
+.stat svg { color: var(--accent); }
+.checklist { margin-top: 16px; display: flex; flex-direction: column; }
+.checklist div { display: flex; align-items: center; gap: 14px; padding: 12px 2px; border-bottom: 1px solid var(--line); font-size: 15.5px; font-weight: 500; }
+.checklist div.done { color: var(--ink3); text-decoration: line-through; text-decoration-color: var(--ink3); }
+.actionbar { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 20px 30px; background: linear-gradient(to bottom, rgba(247,245,241,0), var(--bg) 34%); display: flex; gap: 10px; }
+
+/* ---------- Books ---------- */
+.books { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 0 20px; }
+.book { height: 190px; border-radius: 22px; padding: 16px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; box-shadow: var(--shadow); }
+.book::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: rgba(0,0,0,.14); }
+.book::after { content: ""; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,.12); }
+.book .ic { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; margin-left: 8px; }
+.book b { font: 700 17px/1.2 Inter; letter-spacing: -.3px; margin-left: 8px; display: block; } .book small { opacity: .85; font: 500 13px Inter; margin-left: 8px; }
+.book.all { background: var(--surface); color: var(--ink); }
+.book.all .ic { background: var(--accent-soft); color: var(--accent-strong); } .book.all::before { display: none; } .book.all::after { background: var(--accent-soft); opacity: .6; }
+.book.new { background: transparent; box-shadow: inset 0 0 0 2px var(--line); color: var(--ink2); align-items: center; justify-content: center; gap: 10px; font: 600 15px Inter; }
+.book.new::before, .book.new::after { display: none; }
+
+/* ---------- Settings ---------- */
+.group-title { font: 700 12.5px Inter; letter-spacing: .6px; text-transform: uppercase; color: var(--ink2); padding: 18px 24px 8px; }
+.group { margin: 0 20px; background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+.row { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-bottom: 1px solid var(--line); min-height: 60px; }
+.row:last-child { border-bottom: none; }
+.row .sq { width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex: none; }
+.row .txt { flex: 1; } .row .txt b { display: block; font: 600 15px Inter; } .row .txt small { color: var(--ink2); font-size: 13px; }
+.row .val { color: var(--ink2); font: 500 14px Inter; display: flex; align-items: center; gap: 4px; }
+.sizes { display: flex; gap: 6px; } .sizes span { width: 38px; height: 34px; border-radius: 10px; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--ink2); }
+.sizes span.on { background: var(--ink); color: var(--bg); }
+.swatches { display: flex; gap: 8px; padding: 4px 16px 16px 66px; }
+.swatches div { flex: 1; height: 58px; border-radius: 14px; position: relative; display: flex; align-items: flex-end; padding: 7px; font: 600 11px Inter; }
+.swatches div.on { box-shadow: 0 0 0 2.5px var(--accent); }
+
+/* ---------- Component sheet ---------- */
+.sheet h1 { font-size: 30px; } .sheet .lead { color: var(--ink2); margin: 6px 0 26px; font-size: 15px; }
+.sheet h4 { font: 700 13px Inter; letter-spacing: .6px; text-transform: uppercase; color: var(--ink2); margin: 26px 0 12px; }
+.sheet .rowx { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.sheet .cell { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.sheet .cell em { font-style: normal; font-size: 12px; color: var(--ink3); font-weight: 500; }
+.sheet .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.sheet .panel { background: var(--surface); border-radius: 20px; padding: 18px; box-shadow: var(--shadow); }
+.swatch-row { display: flex; gap: 10px; }
+.swatch-row div { width: 92px; } .swatch-row div i { display: block; height: 52px; border-radius: 14px; margin-bottom: 6px; } .swatch-row div span { font-size: 12px; color: var(--ink2); font-weight: 500; display: block; } .swatch-row div b { font-size: 12.5px; }
+</style>
+</head>
+<body>
+
+<!-- Icons (line style, 24px grid) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6h-6v6H4.5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M4.5 19.5v-14A2.5 2.5 0 0 1 7 3h12.5v16H7a2.5 2.5 0 0 0-2.5 2.5Zm0 0A2.5 2.5 0 0 1 7 17h12.5"/></symbol>
+    <symbol id="import" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 15.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5a3.5 3.5 0 0 1 0 7M21 20c0-2.7-1.7-5-4-5.8"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+    <symbol id="send" viewBox="0 0 24 24"><path d="M20.5 3.5 10 14M20.5 3.5 14 20.5l-4-6.5-6.5-4z"/></symbol>
+    <symbol id="tap" viewBox="0 0 24 24"><path d="M8.5 9a4.5 4.5 0 0 1 0 6M5.5 6.5a8 8 0 0 1 0 11M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20Z"/></symbol>
+    <symbol id="more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><path d="M4 8.5h3l2-3h6l2 3h3V19H4z"/><circle cx="12" cy="13.5" r="3.3"/></symbol>
+    <symbol id="sparkle" viewBox="0 0 24 24"><path d="M12 3.5 13.8 10l6.7 2-6.7 2L12 20.5 10.2 14l-6.7-2 6.7-2z"/></symbol>
+    <symbol id="type" viewBox="0 0 24 24"><path d="M5 7.5V5h14v2.5M12 5v14M9 19h6"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
+    <symbol id="text" viewBox="0 0 24 24"><path d="M4 18 9 6l5 12M5.6 14h6.8M15 18l2.5-6 2.5 6M15.8 16.2h3.4"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <!-- The stand-in pancake photo -->
+    <symbol id="dish" viewBox="0 0 200 200">
+      <rect width="200" height="200" fill="#8B5A2B"/>
+      <g fill="#7A4E25"><rect y="14" width="200" height="3"/><rect y="44" width="200" height="3"/><rect y="74" width="200" height="3"/><rect y="104" width="200" height="3"/><rect y="134" width="200" height="3"/><rect y="164" width="200" height="3"/><rect y="194" width="200" height="3"/></g>
+      <circle cx="100" cy="100" r="78" fill="#F4F1EA"/><circle cx="100" cy="100" r="60" fill="#E4E0D6"/>
+      <circle cx="94" cy="96" r="40" fill="#E0A94A"/><circle cx="106" cy="106" r="37" fill="#D8962F"/>
+      <rect x="90" y="84" width="24" height="17" rx="4" fill="#F3E3A8"/>
+      <circle cx="84" cy="114" r="4.5" fill="#6B3A1C"/><circle cx="117" cy="91" r="4" fill="#6B3A1C"/>
+    </symbol>
+    <symbol id="salad" viewBox="0 0 200 200">
+      <rect width="200" height="200" fill="#5E7F6E"/><circle cx="100" cy="100" r="78" fill="#F6F4EE"/>
+      <circle cx="80" cy="88" r="22" fill="#6FAE5A"/><circle cx="118" cy="84" r="24" fill="#8CC56E"/><circle cx="104" cy="118" r="26" fill="#5E9E4B"/>
+      <circle cx="78" cy="118" r="10" fill="#E8603C"/><circle cx="128" cy="116" r="9" fill="#E8603C"/><circle cx="100" cy="92" r="7" fill="#F3D36B"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ================= 1. HOME ================= -->
+<section class="frame" id="home-light">
+  <div class="status"><span>9:41</span><span class="dots">●●● <i class="bat"></i></span></div>
+  <div class="head">
+    <div><div class="hello">Good evening, Jo</div><h1>Recipe Box</h1></div>
+    <div class="avatar">J</div>
+  </div>
+  <div class="search"><svg class="i"><use href="#search"/></svg><span>Search recipes or ingredients</span><div class="icon-btn plain" style="width:38px;height:38px"><svg class="i"><use href="#filter"/></svg></div></div>
+  <div class="chips">
+    <span class="chip on">All</span>
+    <span class="chip"><i class="dot" style="background:var(--breakfast)"></i>Breakfast</span>
+    <span class="chip"><i class="dot" style="background:var(--lunch)"></i>Lunch</span>
+    <span class="chip"><i class="dot" style="background:var(--dinner)"></i>Dinner</span>
+    <span class="chip"><i class="dot" style="background:var(--sides)"></i>Sides</span>
+  </div>
+  <div class="section"><h2>Your cards</h2><a>12 cards</a></div>
+  <div class="list">
+    <div class="rcard" style="--c:var(--breakfast)">
+      <div class="body"><div class="cat">Breakfast</div><h3>Buttermilk Pancakes</h3>
+        <div class="meta"><span><svg class="i sm"><use href="#clock"/></svg>25 min</span><span><svg class="i sm"><use href="#users"/></svg>Serves 4</span></div>
+        <div class="ing">Flour, sugar, baking powder, buttermilk +4</div></div>
+      <div class="thumb"><svg width="86" height="86"><use href="#dish"/></svg></div>
+    </div>
+    <div class="rcard" style="--c:var(--lunch)">
+      <div class="body"><div class="cat">Lunch</div><h3>Summer Garden Salad</h3>
+        <div class="meta"><span><svg class="i sm"><use href="#clock"/></svg>15 min</span><span><svg class="i sm"><use href="#users"/></svg>Serves 2</span></div>
+        <div class="from"><svg class="i sm"><use href="#send"/></svg>From Grandma Jo</div></div>
+      <div class="thumb"><svg width="86" height="86"><use href="#salad"/></svg></div>
+    </div>
+    <div class="rcard" style="--c:var(--dinner)">
+      <div class="body"><div class="cat">Dinner</div><h3>Weeknight Chili</h3>
+        <div class="meta"><span><svg class="i sm"><use href="#clock"/></svg>45 min</span><span><svg class="i sm"><use href="#users"/></svg>Serves 6</span></div>
+        <div class="ing">Ground beef, onion, garlic, chili powder +4</div></div>
+      <div class="thumb empty"><svg class="i lg"><use href="#camera"/></svg></div>
+    </div>
+  </div>
+  <div class="fab"><svg class="i"><use href="#plus"/></svg>New card</div>
+  <nav class="nav">
+    <div class="on"><span class="pill"><svg class="i"><use href="#home"/></svg></span>Home</div>
+    <div><span class="pill"><svg class="i"><use href="#book"/></svg></span>Books</div>
+    <div><span class="pill"><svg class="i"><use href="#import"/></svg></span>Import</div>
+    <div><span class="pill"><svg class="i"><use href="#settings"/></svg></span>Settings</div>
+  </nav>
+</section>
+
+<!-- ================= 2. CARD DETAIL ================= -->
+<section class="frame" id="card">
+  <div class="hero"><svg width="390" height="390" style="margin-top:-59px"><use href="#dish"/></svg>
+    <div class="bar"><span class="icon-btn glass"><svg class="i"><use href="#back"/></svg></span><div><span class="icon-btn glass"><svg class="i"><use href="#heart"/></svg></span><span class="icon-btn glass"><svg class="i"><use href="#more"/></svg></span></div></div>
+  </div>
+  <div class="detail">
+    <span class="tag" style="--c:var(--breakfast)">● Breakfast</span>
+    <h1>Buttermilk Pancakes</h1>
+    <div class="from"><svg class="i sm"><use href="#send"/></svg>From Grandma Jo · passed along by Sam</div>
+    <div class="stats">
+      <div class="stat"><svg class="i"><use href="#clock"/></svg><b>25 min</b><small>Total time</small></div>
+      <div class="stat"><svg class="i"><use href="#users"/></svg><b>4</b><small>Servings</small></div>
+      <div class="stat"><svg class="i"><use href="#list"/></svg><b>8</b><small>Ingredients</small></div>
+    </div>
+    <div class="seg"><span class="on">Ingredients</span><span>Directions</span></div>
+    <div class="checklist">
+      <div class="done"><span class="check on"><svg class="i sm" style="stroke-width:3"><use href="#check"/></svg></span>2 cups flour</div>
+      <div class="done"><span class="check on"><svg class="i sm" style="stroke-width:3"><use href="#check"/></svg></span>2 tbsp sugar</div>
+      <div><span class="check"></span>2 tsp baking powder</div>
+      
+    </div>
+  </div>
+  <div class="actionbar">
+    <span class="btn secondary lg" style="width:56px;padding:0"><svg class="i"><use href="#edit"/></svg></span>
+    <span class="btn secondary lg" style="width:56px;padding:0"><svg class="i"><use href="#save"/></svg></span>
+    <span class="btn primary lg" style="flex:1"><svg class="i"><use href="#tap"/></svg>Send by tap</span>
+  </div>
+</section>
+
+<!-- ================= 3. BOOKS ================= -->
+<section class="frame" id="books">
+  <div class="status"><span>9:41</span><span class="dots">●●● <i class="bat"></i></span></div>
+  <div class="head" style="align-items:flex-end">
+    <div><div class="hello">4 books · 12 cards</div><h1>Cookbooks</h1></div>
+    <span class="btn tonal sm"><svg class="i sm"><use href="#plus"/></svg>New book</span>
+  </div>
+  <div style="height:20px"></div>
+  <div class="books">
+    <div class="book all"><span class="ic"><svg class="i"><use href="#list"/></svg></span><div><b>All cards</b><small>12 cards</small></div></div>
+    <div class="book" style="background:linear-gradient(150deg,#E8603C,#C2412A)"><span class="ic"><svg class="i"><use href="#heart"/></svg></span><div><b>Family Favorites</b><small>5 cards</small></div></div>
+    <div class="book" style="background:linear-gradient(150deg,#4E9E74,#2F7353)"><span class="ic"><svg class="i"><use href="#book"/></svg></span><div><b>Grandma's Recipes</b><small>4 cards</small></div></div>
+    <div class="book" style="background:linear-gradient(150deg,#E9A93B,#C9851D)"><span class="ic"><svg class="i"><use href="#sparkle"/></svg></span><div><b>Holiday Baking</b><small>3 cards</small></div></div>
+    <div class="book" style="background:linear-gradient(150deg,#5B7BDB,#3C58B0)"><span class="ic"><svg class="i"><use href="#clock"/></svg></span><div><b>Weeknight Dinners</b><small>6 cards</small></div></div>
+    <div class="book new"><svg class="i lg"><use href="#plus"/></svg>New book</div>
+  </div>
+  <nav class="nav">
+    <div><span class="pill"><svg class="i"><use href="#home"/></svg></span>Home</div>
+    <div class="on"><span class="pill"><svg class="i"><use href="#book"/></svg></span>Books</div>
+    <div><span class="pill"><svg class="i"><use href="#import"/></svg></span>Import</div>
+    <div><span class="pill"><svg class="i"><use href="#settings"/></svg></span>Settings</div>
+  </nav>
+</section>
+
+<!-- ================= 4. SETTINGS ================= -->
+<section class="frame" id="settings">
+  <div class="status"><span>9:41</span><span class="dots">●●● <i class="bat"></i></span></div>
+  <div class="head"><h1>Settings</h1></div>
+  <div class="group-title">Appearance</div>
+  <div class="group">
+    <div class="row" style="border-bottom:none"><span class="sq" style="background:#FDEBE5;color:#C94B2A"><svg class="i"><use href="#sparkle"/></svg></span><div class="txt"><b>Theme</b><small>How the app looks</small></div></div>
+    <div class="swatches" style="border-bottom:1px solid var(--line)">
+      <div class="on" style="background:#F7F5F1;color:#1E1C19;box-shadow:0 0 0 2.5px #E8603C, inset 0 0 0 1px #ECE8E1">Modern</div>
+      <div style="background:linear-gradient(#3C2614 30%,#B98A5E 30%);color:#fff">Classic</div>
+      <div style="background:linear-gradient(#8E1B24 30%,#235E3E 30%);color:#fff">Christmas</div>
+    </div>
+    <div class="row"><span class="sq" style="background:#E8EEFB;color:#4C6FD1"><svg class="i"><use href="#type"/></svg></span><div class="txt"><b>Lettering</b></div><span class="val">Modern sans<svg class="i sm"><use href="#chev"/></svg></span></div>
+    <div class="row"><span class="sq" style="background:#EEE7F8;color:#9B6BD3"><svg class="i"><use href="#text"/></svg></span><div class="txt"><b>Text size</b></div><span class="sizes"><span style="font-size:12px">A</span><span class="on" style="font-size:15px">A</span><span style="font-size:18px">A</span></span></div>
+    <div class="row"><span class="sq" style="background:#2A2724;color:#F4F1EC"><svg class="i"><use href="#moon"/></svg></span><div class="txt"><b>Dark mode</b><small>Follow phone setting</small></div><span class="switch"></span></div>
+  </div>
+  <div class="group-title">Sharing</div>
+  <div class="group">
+    <div class="row"><span class="sq" style="background:#E6F3EC;color:#3E9C6B"><svg class="i"><use href="#user"/></svg></span><div class="txt"><b>Your name</b><small>On cards you send</small></div><span class="val">Grandma Jo<svg class="i sm"><use href="#chev"/></svg></span></div>
+  </div>
+  <div class="group-title">Your data</div>
+  <div class="group">
+    <div class="row"><span class="sq" style="background:#FDF1DE;color:#E9972B"><svg class="i"><use href="#save"/></svg></span><div class="txt"><b>Back up your cards</b><small>Includes photos and books</small></div><span class="btn tonal sm">Back up</span></div>
+  </div>
+  <nav class="nav">
+    <div><span class="pill"><svg class="i"><use href="#home"/></svg></span>Home</div>
+    <div><span class="pill"><svg class="i"><use href="#book"/></svg></span>Books</div>
+    <div><span class="pill"><svg class="i"><use href="#import"/></svg></span>Import</div>
+    <div class="on"><span class="pill"><svg class="i"><use href="#settings"/></svg></span>Settings</div>
+  </nav>
+</section>
+
+<!-- ================= 5. HOME, DARK ================= -->
+<section class="frame dark" id="home-dark">
+  <div class="status"><span>9:41</span><span class="dots">●●● <i class="bat" style="border-color:#F4F1EC"></i></span></div>
+  <div class="head">
+    <div><div class="hello">Good evening, Jo</div><h1>Recipe Box</h1></div>
+    <div class="avatar">J</div>
+  </div>
+  <div class="search"><svg class="i"><use href="#search"/></svg><span>Search recipes or ingredients</span><div class="icon-btn plain" style="width:38px;height:38px"><svg class="i"><use href="#filter"/></svg></div></div>
+  <div class="chips">
+    <span class="chip on">All</span>
+    <span class="chip"><i class="dot" style="background:var(--breakfast)"></i>Breakfast</span>
+    <span class="chip"><i class="dot" style="background:var(--lunch)"></i>Lunch</span>
+    <span class="chip"><i class="dot" style="background:var(--dinner)"></i>Dinner</span>
+    <span class="chip"><i class="dot" style="background:var(--sides)"></i>Sides</span>
+  </div>
+  <div class="section"><h2>Your cards</h2><a>12 cards</a></div>
+  <div class="list">
+    <div class="rcard" style="--c:var(--breakfast)">
+      <div class="body"><div class="cat">Breakfast</div><h3>Buttermilk Pancakes</h3>
+        <div class="meta"><span><svg class="i sm"><use href="#clock"/></svg>25 min</span><span><svg class="i sm"><use href="#users"/></svg>Serves 4</span></div>
+        <div class="ing">Flour, sugar, baking powder, buttermilk +4</div></div>
+      <div class="thumb"><svg width="86" height="86"><use href="#dish"/></svg></div>
+    </div>
+    <div class="rcard" style="--c:var(--lunch)">
+      <div class="body"><div class="cat">Lunch</div><h3>Summer Garden Salad</h3>
+        <div class="meta"><span><svg class="i sm"><use href="#clock"/></svg>15 min</span><span><svg class="i sm"><use href="#users"/></svg>Serves 2</span></div>
+        <div class="from"><svg class="i sm"><use href="#send"/></svg>From Grandma Jo</div></div>
+      <div class="thumb"><svg width="86" height="86"><use href="#salad"/></svg></div>
+    </div>
+    <div class="rcard" style="--c:var(--dessert)">
+      <div class="body"><div class="cat">Dessert</div><h3>Chocolate Chip Cookies</h3>
+        <div class="meta"><span><svg class="i sm"><use href="#clock"/></svg>30 min</span><span><svg class="i sm"><use href="#users"/></svg>24 cookies</span></div>
+        <div class="ing">Butter, sugar, brown sugar, eggs +5</div></div>
+      <div class="thumb empty"><svg class="i lg"><use href="#camera"/></svg></div>
+    </div>
+  </div>
+  <div class="fab"><svg class="i"><use href="#plus"/></svg>New card</div>
+  <nav class="nav">
+    <div class="on"><span class="pill"><svg class="i"><use href="#home"/></svg></span>Home</div>
+    <div><span class="pill"><svg class="i"><use href="#book"/></svg></span>Books</div>
+    <div><span class="pill"><svg class="i"><use href="#import"/></svg></span>Import</div>
+    <div><span class="pill"><svg class="i"><use href="#settings"/></svg></span>Settings</div>
+  </nav>
+</section>
+
+<!-- ================= 6. BUTTONS & COMPONENTS ================= -->
+<section class="frame sheet" id="buttons">
+  <h1>Modern theme · Buttons &amp; controls</h1>
+  <p class="lead">Rounded, flat and touch-friendly: every button is at least 48 px tall (36 px for small ones in lists). One coral accent for the main action on each screen.</p>
+
+  <h4>Buttons</h4>
+  <div class="rowx">
+    <div class="cell"><span class="btn primary"><svg class="i"><use href="#plus"/></svg>New card</span><em>Primary: the main action</em></div>
+    <div class="cell"><span class="btn secondary"><svg class="i"><use href="#edit"/></svg>Edit</span><em>Secondary</em></div>
+    <div class="cell"><span class="btn tonal"><svg class="i"><use href="#save"/></svg>Back up</span><em>Tonal: softer action</em></div>
+    <div class="cell"><span class="btn text">See all</span><em>Text</em></div>
+    <div class="cell"><span class="btn danger"><svg class="i"><use href="#trash"/></svg>Delete</span><em>Destructive</em></div>
+  </div>
+  <div class="rowx" style="margin-top:16px">
+    <div class="cell"><span class="btn primary pressed"><svg class="i"><use href="#plus"/></svg>New card</span><em>Pressed</em></div>
+    <div class="cell"><span class="btn disabled">Save card</span><em>Disabled</em></div>
+    <div class="cell"><span class="btn primary sm">Add</span><em>Small</em></div>
+    <div class="cell"><span class="btn secondary sm">Cancel</span><em>Small secondary</em></div>
+  </div>
+  <div class="rowx" style="margin-top:16px">
+    <div class="cell" style="width:100%"><span class="btn primary lg block"><svg class="i"><use href="#tap"/></svg>Send by tap</span><em>Large, full width: bottom of a screen</em></div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h4>Icon buttons &amp; floating button</h4>
+      <div class="rowx">
+        <div class="cell"><span class="icon-btn filled"><svg class="i"><use href="#plus"/></svg></span><em>Filled</em></div>
+        <div class="cell"><span class="icon-btn tonal"><svg class="i"><use href="#heart"/></svg></span><em>Tonal</em></div>
+        <div class="cell"><span class="icon-btn outline"><svg class="i"><use href="#edit"/></svg></span><em>Outline</em></div>
+        <div class="cell"><span class="icon-btn plain"><svg class="i"><use href="#more"/></svg></span><em>Plain</em></div>
+        <div class="cell" style="background:#8B5A2B;padding:6px;border-radius:14px"><span class="icon-btn glass"><svg class="i"><use href="#back"/></svg></span></div>
+      </div>
+      <div class="rowx" style="margin-top:16px">
+        <div class="cell"><span class="fab" style="position:static"><svg class="i"><use href="#plus"/></svg>New card</span><em>Floating, with label</em></div>
+        <div class="cell"><span class="fab round"><svg class="i"><use href="#camera"/></svg></span><em>Floating, icon</em></div>
+      </div>
+    </div>
+    <div>
+      <h4>Chips &amp; toggles</h4>
+      <div class="rowx">
+        <span class="chip on">All</span>
+        <span class="chip"><i class="dot" style="background:var(--lunch)"></i>Lunch</span>
+        <span class="chip"><i class="dot" style="background:var(--sides)"></i>Sides</span>
+      </div>
+      <div class="seg" style="margin-top:16px;width:300px"><span class="on">Ingredients</span><span>Directions</span></div>
+      <div class="rowx" style="margin-top:16px">
+        <span class="switch on"></span><span class="switch"></span>
+        <span class="check on"><svg class="i sm" style="stroke-width:3"><use href="#check"/></svg></span><span class="check"></span>
+        <span class="sizes"><span style="font-size:12px">A</span><span class="on" style="font-size:15px">A</span><span style="font-size:18px">A</span></span>
+      </div>
+    </div>
+  </div>
+
+  <h4>Colors</h4>
+  <div class="swatch-row">
+    <div><i style="background:#E8603C"></i><b>Coral</b><span>Main actions</span></div>
+    <div><i style="background:#FDEBE5"></i><b>Coral tint</b><span>Soft buttons</span></div>
+    <div><i style="background:#1E1C19"></i><b>Ink</b><span>Text, selected</span></div>
+    <div><i style="background:#F7F5F1;box-shadow:inset 0 0 0 1px #ECE8E1"></i><b>Oat</b><span>Background</span></div>
+    <div><i style="background:#FFFFFF;box-shadow:inset 0 0 0 1px #ECE8E1"></i><b>White</b><span>Cards</span></div>
+    <div><i style="background:linear-gradient(90deg,#E9972B 20%,#3E9C6B 20% 40%,#4C6FD1 40% 60%,#9B6BD3 60% 80%,#E2577A 80%)"></i><b>Meals</b><span>Category colors</span></div>
+  </div>
+</section>
+</body>
+</html>
