@@ -70,3 +70,7 @@ Version 1.1 (2):
 ```
 New Modern theme: clean, rounded and easy to read, with a dark mode. New Year's theme with gold confetti. Lunch and Sides categories, with one-tap category picks. A quick welcome where new users add their name and pick a style, a short tour that highlights each part of the app, and a "What's new" note after each update.
 ```
+Version 1.2 (3):
+```
+Getting a card by tap is simpler: no Receive button. Open the Import tab and touch the backs of your phones while the other person taps Send. To save battery and keep tap-to-pay free, it stops listening after two minutes without a touch.
+```
