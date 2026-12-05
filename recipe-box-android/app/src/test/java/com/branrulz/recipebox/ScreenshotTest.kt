@@ -283,15 +283,34 @@ class ScreenshotTest {
 
     // ---------- Welcome tour and What's new ----------
 
-    @Test fun tourWelcome() = snap { com.branrulz.recipebox.ui.WelcomeTour(AppLook(), {}, "", {}) }
+    @Test fun tourWelcome() = snap { com.branrulz.recipebox.ui.WelcomeTour(AppLook(), {}, "", { _, _ -> }) }
 
-    @Test fun tourWelcomeModern() = snap(modern) { com.branrulz.recipebox.ui.WelcomeTour(modern, {}, "", {}) }
+    @Test fun tourWelcomeModern() = snap(modern) { com.branrulz.recipebox.ui.WelcomeTour(modern, {}, "", { _, _ -> }) }
 
-    @Test fun tourStyle() = snap { com.branrulz.recipebox.ui.WelcomeTour(AppLook(), {}, "", {}, startAt = 2) }
+    @Test fun tourStyle() = snap { com.branrulz.recipebox.ui.WelcomeTour(AppLook(), {}, "", { _, _ -> }, startAt = 2) }
 
-    @Test fun tourStyleModernDark() = snap(modernDark) { com.branrulz.recipebox.ui.WelcomeTour(modernDark, {}, "", {}, startAt = 2) }
+    @Test fun tourStyleModernDark() = snap(modernDark) { com.branrulz.recipebox.ui.WelcomeTour(modernDark, {}, "", { _, _ -> }, startAt = 2) }
 
-    @Test fun tourFeaturesModern() = snap(modern) { com.branrulz.recipebox.ui.WelcomeTour(modern, {}, "", {}, startAt = 1) }
+    @Test fun tourNameModern() = snap(modern) { com.branrulz.recipebox.ui.WelcomeTour(modern, {}, "", { _, _ -> }, startAt = 1) }
+
+    @Test fun tourStyleReplay() = snap { com.branrulz.recipebox.ui.WelcomeTour(AppLook(), {}, "Sam", { _, _ -> }, required = false, startAt = 2) }
+
+    /** The walkthrough's first tip (trading), over the Import screen. */
+    private fun highlight(look: AppLook, tab: MainTab, step: Int) = snap(look) {
+        val targets = com.branrulz.recipebox.ui.HighlightTargets()
+        CompositionLocalProvider(com.branrulz.recipebox.ui.LocalHighlights provides targets) {
+            HomeScreen(modernCards, onOpen = {}, onNew = {}, onReceive = {}, onExportAll = {}, onImport = {}, books = shelf, look = look, initialTab = tab)
+        }
+        com.branrulz.recipebox.ui.HighlightOverlay(targets, onShowTab = {}, onDone = {}, startAt = step)
+    }
+
+    @Test fun highlightTrade() = highlight(AppLook(), MainTab.IMPORT, 0)
+
+    @Test fun highlightTradeModern() = highlight(modern, MainTab.IMPORT, 0)
+
+    @Test fun highlightPhotoModernDark() = highlight(modernDark, MainTab.IMPORT, 2)
+
+    @Test fun highlightSearchModern() = highlight(modern, MainTab.HOME, 3)
 
     @Test fun whatsNew() = snap {
         OnDesk { com.branrulz.recipebox.ui.WhatsNewCard(com.branrulz.recipebox.data.WhatsNew.since(2, 3), onDismiss = {}, onTryModern = {}) }

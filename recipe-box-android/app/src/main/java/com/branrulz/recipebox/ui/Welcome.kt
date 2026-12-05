@@ -108,7 +108,7 @@ fun ThemePreview(theme: AppTheme, dark: Boolean, label: String, selected: Boolea
 
 // ---------- The welcome tour ----------
 
-private enum class TourPage { WELCOME, FEATURES, STYLE, NAME }
+private enum class TourPage { WELCOME, NAME, STYLE }
 
 /** The styles offered in the tour. Modern comes in light and dark. */
 private data class StyleChoice(val label: String, val theme: AppTheme, val dark: DarkMode)
@@ -122,9 +122,11 @@ private val styleChoices = listOf(
 )
 
 /**
- * A short welcome for new people: what the app does, then pick a style (it
- * changes as you tap, so you see it straight away), then your name. "Skip" on
- * every page jumps straight in with whatever's picked so far.
+ * The welcome for new people: a hello, then their name, then a style (it changes
+ * as they tap, so they see it straight away). For someone new ([required]) the
+ * name and a style must be chosen before going into the app; when the tour is
+ * opened again from Settings, Skip closes it. [onDone] says whether it was
+ * skipped (then the highlight walkthrough doesn't run).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -132,29 +134,42 @@ fun WelcomeTour(
     look: AppLook,
     onLookChange: (AppLook) -> Unit,
     name: String,
-    onDone: (name: String) -> Unit,
+    onDone: (name: String, skipped: Boolean) -> Unit,
+    /** New install: name and style can't be skipped. */
+    required: Boolean = true,
     /** Which step to open on (0 = the welcome); for screenshot tests. */
     startAt: Int = 0,
 ) {
     var page by rememberSaveable { mutableStateOf(TourPage.entries[startAt]) }
     var typedName by rememberSaveable { mutableStateOf(name) }
-    val last = page == TourPage.NAME
-    fun next() { if (last) onDone(typedName) else page = TourPage.entries[page.ordinal + 1] }
+    // Someone new taps a style themselves; on a replay their current one counts.
+    var pickedStyle by rememberSaveable { mutableStateOf(!required) }
+    val last = page == TourPage.STYLE
+    val canGoOn = when (page) {
+        TourPage.NAME -> Provenance.cleanName(typedName).isNotEmpty()
+        TourPage.STYLE -> pickedStyle
+        else -> true
+    }
+    fun next() { if (!canGoOn) return; if (last) onDone(typedName, false) else page = TourPage.entries[page.ordinal + 1] }
 
     BackHandler(enabled = page != TourPage.WELCOME) { page = TourPage.entries[page.ordinal - 1] }
 
     Column(Modifier.fillMaxSize().woodDesk().statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Step ${page.ordinal + 1} of ${TourPage.entries.size}", style = tourSmall().copy(color = Palette.Cream.copy(alpha = 0.75f)), modifier = Modifier.padding(start = 8.dp).weight(1f))
-            Text(
-                "Skip",
-                style = tourSmall().copy(color = Palette.Cream),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .semantics { contentDescription = "Skip the welcome tour" }
-                    .clickable(role = Role.Button) { onDone(typedName) }
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-            )
+            if (!required) {
+                Text(
+                    "Skip",
+                    style = tourSmall().copy(color = Palette.Cream),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .semantics { contentDescription = "Skip the welcome tour" }
+                        .clickable(role = Role.Button) { onDone(typedName, true) }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                )
+            } else {
+                Spacer(Modifier.height(44.dp))
+            }
         }
 
         // The page sits in the middle of the space; long pages scroll.
@@ -183,22 +198,17 @@ fun WelcomeTour(
                         style = tourBody().copy(textAlign = TextAlign.Center),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Text("It takes about a minute. You can skip at any time.", style = tourSmall().copy(color = Palette.InkSoft, textAlign = TextAlign.Center), modifier = Modifier.fillMaxWidth())
-                }
-                TourPage.FEATURES -> {
-                    Text("What you can do", style = tourTitle())
-                    Feature("📷", Ic.camera, Color(0xFFE8603C), "Scan any recipe", "Snap a cookbook page or open a PDF, and it becomes a card for you to check.")
-                    Feature("📚", Ic.book, Color(0xFF3E9C6B), "Cookbooks", "Group cards into books, like \"Grandma's Recipes\" or \"Holiday Baking\".")
-                    Feature("📲", Ic.tap, Color(0xFF4C6FD1), "Share with a tap", "Touch the backs of two phones to pass a card along. It remembers who it came from.")
-                    Feature("🔒", Ic.heart, Color(0xFFE2577A), "Yours alone", "Everything stays on your phone. No sign-up, no ads.")
+                    Text("First, tell us your name and pick a style. It takes less than a minute.", style = tourSmall().copy(color = Palette.InkSoft, textAlign = TextAlign.Center), modifier = Modifier.fillMaxWidth())
                 }
                 TourPage.STYLE -> {
                     Text("Pick your style", style = tourTitle())
                     Text("Tap one to try it. You can change it any time in Settings.", style = tourBody().copy(color = Palette.InkSoft))
+                    if (!pickedStyle) Text("Tap a style to choose it.", style = tourSmall().copy(color = if (isModern) M.accentStrong else Palette.RedText))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         styleChoices.forEach { s ->
-                            val on = look.theme == s.theme && (!s.theme.modern || (s.dark == DarkMode.DARK) == LocalDark.current)
+                            val on = pickedStyle && look.theme == s.theme && (!s.theme.modern || (s.dark == DarkMode.DARK) == LocalDark.current)
                             ThemePreview(s.theme, dark = s.dark == DarkMode.DARK, label = s.label, selected = on, width = 92.dp) {
+                                pickedStyle = true
                                 onLookChange(look.withTheme(s.theme).copy(dark = if (s.theme.modern) s.dark else look.dark))
                             }
                         }
@@ -223,7 +233,7 @@ fun WelcomeTour(
                 TourPage.NAME -> {
                     Text("What's your name?", style = tourTitle())
                     Text(
-                        "Cards you send will say \"From ${Provenance.cleanName(typedName).ifEmpty { "you" }}\", so recipes keep their story as they're passed around. You can leave this blank.",
+                        "Cards you send will say \"From ${Provenance.cleanName(typedName).ifEmpty { "you" }}\", so recipes keep their story as they're passed around. You can change it later in Settings.",
                         style = tourBody().copy(color = Palette.InkSoft),
                     )
                     OutlinedTextField(
@@ -232,7 +242,8 @@ fun WelcomeTour(
                         singleLine = true,
                         placeholder = { Text("e.g. Grandma Jo", style = tourBody().copy(color = Palette.InkSoft)) },
                         textStyle = tourBody(),
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+                        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onNext = { next() }),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Palette.Yellow, cursorColor = Palette.Ink, unfocusedBorderColor = Palette.InkSoft.copy(alpha = 0.5f)),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -257,23 +268,13 @@ fun WelcomeTour(
             InkButton(
                 when (page) {
                     TourPage.WELCOME -> "Let's go"
-                    TourPage.NAME -> "Start cooking"
+                    TourPage.STYLE -> "Start cooking"
                     else -> "Next"
                 },
                 color = Palette.Yellow,
+                enabled = canGoOn,
                 onClick = ::next,
             )
-        }
-    }
-}
-
-@Composable
-private fun Feature(emoji: String, icon: ImageVector, hue: Color, title: String, text: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
-        if (isModern) IconSquare(icon, hue) else Text(emoji, fontSize = 28.sp)
-        Column(Modifier.weight(1f)) {
-            Text(title, style = tourHeading())
-            Text(text, style = tourBody().copy(color = Palette.InkSoft))
         }
     }
 }

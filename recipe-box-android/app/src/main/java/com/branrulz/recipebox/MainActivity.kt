@@ -84,6 +84,9 @@ import com.branrulz.recipebox.data.Startup
 import com.branrulz.recipebox.data.WhatsNew
 import com.branrulz.recipebox.ui.AppTheme
 import com.branrulz.recipebox.ui.WelcomeTour
+import com.branrulz.recipebox.ui.HighlightOverlay
+import com.branrulz.recipebox.ui.HighlightTargets
+import com.branrulz.recipebox.ui.LocalHighlights
 import com.branrulz.recipebox.ui.WhatsNewDialog
 import com.branrulz.recipebox.ui.showsDark
 
@@ -118,16 +121,28 @@ class MainActivity : ComponentActivity() {
                         look = look,
                         onLookChange = { look = it; profile.look = it },
                         name = profile.name,
-                        onDone = { name ->
+                        required = !profile.tourDone,
+                        onDone = { name, skipped ->
                             if (name.isNotBlank()) profile.name = name
                             profile.look = look
                             profile.tourDone = true
                             profile.lastSeenVersion = maxOf(profile.lastSeenVersion, BuildConfig.VERSION_CODE)
                             showTour = false
+                            showHighlights = !skipped
                         },
                     )
                 } else {
-                    CompositionLocalProvider(LocalPhotoLoader provides photoStore.loader()) { App() }
+                    CompositionLocalProvider(
+                        LocalPhotoLoader provides photoStore.loader(),
+                        LocalHighlights provides highlightTargets.takeIf { showHighlights },
+                    ) { App() }
+                    if (showHighlights) {
+                        HighlightOverlay(
+                            highlightTargets,
+                            onShowTab = { highlightTab = it },
+                            onDone = { showHighlights = false; highlightTab = null },
+                        )
+                    }
                 }
                 if (whatsNew.isNotEmpty() && !showTour) {
                     val offersModern = whatsNew.any { it.code == 3 } && look.theme != AppTheme.MODERN
@@ -143,6 +158,11 @@ class MainActivity : ComponentActivity() {
 
     /** The welcome tour is showing (new install, or opened again from Settings). */
     private var showTour by mutableStateOf(false)
+    /** The highlight walkthrough is running (straight after the welcome tour). */
+    private var showHighlights by mutableStateOf(false)
+    /** The tab the walkthrough wants open, or null when it isn't running. */
+    private var highlightTab by mutableStateOf<MainTab?>(null)
+    private val highlightTargets = HighlightTargets()
     /** Release notes waiting to be shown. */
     private var whatsNew by mutableStateOf<List<Release>>(emptyList())
 
@@ -436,6 +456,7 @@ class MainActivity : ComponentActivity() {
                 onLookChange = { look = it; profile.look = it },
                 onWhatsNew = { whatsNew = WhatsNew.upTo(BuildConfig.VERSION_CODE) },
                 onTour = { showTour = true },
+                showTab = highlightTab,
             )
         }
 

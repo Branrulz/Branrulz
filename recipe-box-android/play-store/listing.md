@@ -72,5 +72,5 @@ New Year's theme with gold confetti. Lunch and Sides categories, with one-tap ca
 ```
 Version 1.2 (3):
 ```
-New Modern theme: clean, rounded and easy to read, with a dark mode. A quick welcome tour for new users to pick their style, and a "What's new" note after each update.
+New Modern theme: clean, rounded and easy to read, with a dark mode. A quick welcome where new users add their name and pick a style, a short tour that highlights each part of the app, and a "What's new" note after each update.
 ```

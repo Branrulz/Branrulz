@@ -369,6 +369,7 @@ fun ModernBottomNav(selected: MainTab, onSelect: (MainTab) -> Unit, modifier: Mo
             Column(
                 Modifier
                     .weight(1f)
+                    .then(t.spot?.let { Modifier.spot(it) } ?: Modifier)
                     .clip(RoundedCornerShape(16.dp))
                     .semantics { this.selected = on; contentDescription = t.label }
                     .clickable(role = Role.Tab) { onSelect(t) }

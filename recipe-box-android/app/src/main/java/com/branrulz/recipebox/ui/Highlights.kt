@@ -1,0 +1,199 @@
+package com.branrulz.recipebox.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateRectAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/** Which way up the phone must be for a spot to be there (the tabs only show upright). */
+enum class Where { ANY, UPRIGHT, SIDEWAYS }
+
+/**
+ * The spots the highlight walkthrough points at, in order: trading by tap, then
+ * PDFs, then pictures (on the Import screen), then the main screen.
+ */
+enum class Spot(val title: String, val text: String, val tab: MainTab, val where: Where = Where.ANY) {
+    TRADE("Trade by tapping phones", "To get a card from someone nearby, tap Receive and touch the backs of your phones. To give one, open a card and tap Send.", MainTab.IMPORT),
+    PDF("Bring in a PDF", "Pick a recipe PDF (or a photo already on your phone) and Recipe Box turns it into a card for you to check.", MainTab.IMPORT),
+    PHOTO("Scan a picture", "Take a picture of a cookbook page or an old recipe card, and it becomes a card.", MainTab.IMPORT),
+    SEARCH("Search", "Find any recipe by its name or by an ingredient.", MainTab.HOME),
+    CATEGORIES("Meals", "Tap a meal to see just those cards. Tap All to see everything again.", MainTab.HOME),
+    NEW_CARD("New card", "Write a recipe yourself. You can add a photo of the dish too.", MainTab.HOME),
+    BOOKS("Cookbooks", "Group your cards into books, like \"Grandma's Recipes\" or \"Holiday Baking\".", MainTab.HOME, Where.UPRIGHT),
+    IMPORT("Import", "Come back here any time to trade, or to bring in a PDF or a picture.", MainTab.HOME, Where.UPRIGHT),
+    SETTINGS("Settings", "Change your theme, lettering and name any time. You can take this tour again here.", MainTab.HOME, Where.UPRIGHT),
+    MORE("More", "Import and Settings are in here.", MainTab.HOME, Where.SIDEWAYS),
+}
+
+/** Where each spot is on screen, filled in by [spot] as the screens lay out. */
+class HighlightTargets {
+    val bounds = mutableStateMapOf<Spot, Rect>()
+}
+
+/** Set while the walkthrough can run; screens tag their spots into it. */
+val LocalHighlights = staticCompositionLocalOf<HighlightTargets?> { null }
+
+/** Marks this as a spot the walkthrough can point at. Does nothing when no walkthrough is set up. */
+@Composable
+fun Modifier.spot(s: Spot): Modifier {
+    val targets = LocalHighlights.current ?: return this
+    DisposableEffect(targets, s) { onDispose { targets.bounds.remove(s) } }
+    return onGloballyPositioned { c ->
+        val r = c.boundsInRoot()
+        if (r.width > 0f && r.height > 0f && targets.bounds[s] != r) targets.bounds[s] = r
+    }
+}
+
+/**
+ * The highlight walkthrough: the screen dims, and a spotlight moves from spot to
+ * spot with a short tip, opening the screen each spot is on ([onShowTab]). Tap
+ * anywhere (or Next) to go on; Skip ends it. A spot that doesn't turn up is left out.
+ */
+@Composable
+fun HighlightOverlay(targets: HighlightTargets, onShowTab: (MainTab) -> Unit, onDone: () -> Unit, startAt: Int = 0) {
+    var step by rememberSaveable { mutableStateOf(startAt) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val upright = maxHeight >= maxWidth
+        val steps = Spot.entries.filter { it.where == Where.ANY || (it.where == Where.UPRIGHT) == upright }
+        if (step >= steps.size) {
+            LaunchedEffect(Unit) { onDone() }
+            return@BoxWithConstraints
+        }
+        val spot = steps[step]
+        LaunchedEffect(spot) {
+            onShowTab(spot.tab)
+            // Give the screen a moment to appear; if the spot never does, go on without it.
+            delay(1500)
+            if (spot !in targets.bounds) step++
+        }
+        BackHandler(onBack = onDone)
+        val target = targets.bounds[spot]
+        if (target == null) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.66f)).pointerInput(Unit) { detectTapGestures { } })
+        } else {
+            Spotlight(target, spot, step, steps.size, onNext = { step++ }, onSkip = onDone)
+        }
+    }
+}
+
+@Composable
+private fun Spotlight(target: Rect, spot: Spot, step: Int, count: Int, onNext: () -> Unit, onSkip: () -> Unit) {
+    val last = step == count - 1
+    fun next() = onNext()
+    val density = LocalDensity.current
+    val pad = with(density) { 6.dp.toPx() }
+    val hole by animateRectAsState(
+        Rect(target.left - pad, target.top - pad, target.right + pad, target.bottom + pad),
+        tween(350),
+        label = "spotlight",
+    )
+    val modern = isModern
+    val ring = if (modern) M.accent else Palette.Yellow
+
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .semantics { contentDescription = "Tip ${step + 1} of $count: ${spot.title}. ${spot.text}" }
+            .pointerInput(step) { detectTapGestures { next() } },
+    ) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+            val radius = CornerRadius(18.dp.toPx())
+            drawRect(Color.Black.copy(alpha = 0.66f))
+            // Cut the spot out of the dimming, then ring it.
+            drawRoundRect(Color.Black, topLeft = hole.topLeft, size = hole.size, cornerRadius = radius, blendMode = BlendMode.Clear)
+            drawRoundRect(ring, topLeft = hole.topLeft, size = hole.size, cornerRadius = radius, style = Stroke(3.dp.toPx()))
+        }
+
+        // The tip goes below the spot, or above it when the spot is low on the screen.
+        val screenH = with(density) { maxHeight.toPx() }
+        val below = hole.center.y < screenH / 2
+        val gap = 14.dp
+        val tipModifier = if (below) {
+            Modifier.align(Alignment.TopCenter).padding(top = with(density) { hole.bottom.toDp() } + gap)
+        } else {
+            Modifier.align(Alignment.BottomCenter).padding(bottom = with(density) { (screenH - hole.top).toDp() } + gap)
+        }
+        Column(
+            tipModifier
+                .padding(horizontal = 20.dp)
+                .widthIn(max = 460.dp)
+                .fillMaxWidth()
+                .paperShadow(8.dp)
+                .background(Palette.Paper)
+                .pointerInput(Unit) { detectTapGestures { } } // taps on the tip itself don't skip ahead
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(spot.title, style = tipTitle(), modifier = Modifier.weight(1f))
+                Text("${step + 1} of $count", style = tipSmall())
+            }
+            Text(spot.text, style = tipBody())
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // Dots for how far along you are.
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    (0 until count).forEach { i ->
+                        Box(Modifier.size(width = if (i == step) 18.dp else 7.dp, height = 7.dp).background(if (i == step) ring else Palette.InkSoft.copy(alpha = 0.3f), CircleShape))
+                    }
+                }
+                if (!last) {
+                    Text(
+                        "Skip",
+                        style = tipSmall().copy(color = Palette.InkSoft),
+                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button, onClick = onSkip).padding(horizontal = 10.dp, vertical = 10.dp),
+                    )
+                }
+                InkButton(if (last) "Got it" else "Next", color = Palette.Yellow, onClick = ::next)
+            }
+        }
+    }
+}
+
+@Composable
+private fun tipTitle(): TextStyle = if (isModern) Type.modern(18f, FontWeight.Bold) else Type.title.copy(fontSize = 26.sp)
+
+@Composable
+private fun tipBody(): TextStyle = if (isModern) Type.modern(15f, color = M.ink2) else Type.body.copy(fontSize = 18.sp, color = Palette.InkSoft)
+
+@Composable
+private fun tipSmall(): TextStyle = if (isModern) Type.modern(13f, FontWeight.SemiBold, M.ink3) else Type.body.copy(fontSize = 15.sp, color = Palette.InkSoft)

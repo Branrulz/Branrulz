@@ -13,7 +13,7 @@ object WhatsNew {
             3, "1.2",
             listOf(
                 "New Modern theme: clean, rounded and easy to read, with a dark mode. Turn it on in Settings, under Theme.",
-                "A quick welcome tour for new people, where they pick their style before they start.",
+                "A quick welcome for new people: add your name and pick your style, then a short tour lights up each part of the app, starting with tap-to-trade.",
                 "And this note: after each update, you'll see what's new. Find it again any time in Settings.",
             ),
         ),

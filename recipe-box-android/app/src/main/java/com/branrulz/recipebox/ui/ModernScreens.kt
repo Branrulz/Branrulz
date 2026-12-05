@@ -112,7 +112,7 @@ fun ModernCardsScreen(
                         }
                         if (sidewaysMenu != null) {
                             Box {
-                                MIconButton(Ic.more, "More", kind = IconKind.OUTLINE) { menuOpen = true }
+                                MIconButton(Ic.more, "More", kind = IconKind.OUTLINE, modifier = Modifier.spot(Spot.MORE)) { menuOpen = true }
                                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                                     MenuItem(Ic.import, "Import") { menuOpen = false; sidewaysMenu(MainTab.IMPORT) }
                                     MenuItem(Ic.settings, "Settings") { menuOpen = false; sidewaysMenu(MainTab.SETTINGS) }
@@ -120,8 +120,8 @@ fun ModernCardsScreen(
                             }
                         }
                     }
-                    ModernSearch(query, if (book != null) "Search ${book.name}" else "Search recipes or ingredients", { query = it }, Modifier.padding(top = 16.dp, bottom = 14.dp))
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ModernSearch(query, if (book != null) "Search ${book.name}" else "Search recipes or ingredients", { query = it }, Modifier.padding(top = 16.dp, bottom = 14.dp).spot(Spot.SEARCH))
+                    Row(Modifier.spot(Spot.CATEGORIES).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         MChip("All", category == null) { category = null }
                         categories.forEach { c -> MChip(c, category == c, dot = categoryColor(c)) { category = if (category == c) null else c } }
                     }
@@ -159,7 +159,8 @@ fun ModernCardsScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .navigationBarsPadding()
-                .padding(end = 20.dp, bottom = if (upright) 100.dp else 20.dp),
+                .padding(end = 20.dp, bottom = if (upright) 100.dp else 20.dp)
+                .spot(Spot.NEW_CARD),
         )
     }
 }
@@ -286,10 +287,10 @@ fun ModernImportScreen(
         ModernHeader("Import", subtitle = "Bring recipes into your box") { if (onBack != null) MButton("Home", icon = Ic.back, kind = ButtonKind.SECONDARY, small = true, onClick = onBack) }
         Spacer(Modifier.height(10.dp))
         ImportCard(Ic.camera, Color(0xFFE8603C), "Scan a recipe", "Take a photo of a recipe, or pick a photo or PDF. Recipe Box reads it and makes a card for you to check.") {
-            MButton("Take a photo", icon = Ic.camera, onClick = onScanPhoto)
-            MButton("Photo or PDF", icon = Ic.photo, kind = ButtonKind.SECONDARY, onClick = onScanFile)
+            MButton("Take a photo", icon = Ic.camera, onClick = onScanPhoto, modifier = Modifier.spot(Spot.PHOTO))
+            MButton("Photo or PDF", icon = Ic.photo, kind = ButtonKind.SECONDARY, onClick = onScanFile, modifier = Modifier.spot(Spot.PDF))
         }
-        ImportCard(Ic.tap, Color(0xFF4C6FD1), "Receive from a phone", "Someone nearby opens a card and taps Send. You tap Receive, then touch the backs of your phones.") {
+        ImportCard(Ic.tap, Color(0xFF4C6FD1), "Receive from a phone", "Someone nearby opens a card and taps Send. You tap Receive, then touch the backs of your phones.", Modifier.spot(Spot.TRADE)) {
             MButton("Receive", icon = Ic.tap, onClick = onReceive)
         }
         ImportCard(Ic.file, Color(0xFF3E9C6B), "Open a recipe file", "A Recipe Box file someone sent you, or a backup you saved.") {
@@ -300,8 +301,8 @@ fun ModernImportScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ImportCard(icon: ImageVector, hue: Color, title: String, text: String, buttons: @Composable () -> Unit) {
-    Column(Modifier.padding(horizontal = 20.dp, vertical = 7.dp).fillMaxWidth().mCard().padding(18.dp)) {
+private fun ImportCard(icon: ImageVector, hue: Color, title: String, text: String, modifier: Modifier = Modifier, buttons: @Composable () -> Unit) {
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 7.dp).then(modifier).fillMaxWidth().mCard().padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             IconSquare(icon, hue)
             Text(title, style = Type.modern(18f, FontWeight.Bold))

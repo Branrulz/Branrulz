@@ -58,6 +58,14 @@ import com.branrulz.recipebox.data.CardFilter
 import com.branrulz.recipebox.data.Categories
 import com.branrulz.recipebox.data.Recipe
 
+/** The walkthrough spot for each tab (Home has none: the walkthrough starts there). */
+val MainTab.spot: Spot? get() = when (this) {
+    MainTab.HOME -> null
+    MainTab.BOOKS -> Spot.BOOKS
+    MainTab.IMPORT -> Spot.IMPORT
+    MainTab.SETTINGS -> Spot.SETTINGS
+}
+
 /** The four main screens. On an upright phone they're tabs along the bottom. */
 enum class MainTab(val label: String, val icon: String) {
     HOME("Home", "🏠"),
@@ -95,6 +103,8 @@ fun HomeScreen(
     initialTab: MainTab = MainTab.HOME,
     onTabChange: (MainTab) -> Unit = {},
     userName: String = "",
+    /** The highlight walkthrough asks for a tab to be shown. */
+    showTab: MainTab? = null,
     onWhatsNew: () -> Unit = {},
     onTour: () -> Unit = {},
 ) {
@@ -108,6 +118,7 @@ fun HomeScreen(
     val counts = recipes.flatMap { it.bookIds }.groupingBy { it }.eachCount()
 
     fun goTo(t: MainTab) { tab = t; onTabChange(t) }
+    androidx.compose.runtime.LaunchedEffect(showTab) { showTab?.let(::goTo) }
     fun openBookAt(id: String?) { openBook = id; onOpenBookChange(id) }
 
     BoxWithConstraints(Modifier.fillMaxSize().woodDesk()) {
@@ -210,6 +221,7 @@ private fun BottomTabs(selected: MainTab, onSelect: (MainTab) -> Unit) {
             Column(
                 Modifier
                     .weight(1f)
+                    .then(t.spot?.let { Modifier.spot(it) } ?: Modifier)
                     .semantics { this.selected = on; contentDescription = t.label }
                     .clickable(role = Role.Tab) { onSelect(t) }
                     .padding(top = 6.dp, bottom = 8.dp),
@@ -285,11 +297,11 @@ private fun CardsScreen(
                 actions = {
                     // Sideways there's room for search beside the title, which leaves more height for cards.
                     if (sidewaysMenu != null) {
-                        Box(Modifier.weight(1.6f).padding(horizontal = 12.dp)) { SearchField(query, placeholder) { query = it } }
+                        Box(Modifier.weight(1.6f).padding(horizontal = 12.dp).spot(Spot.SEARCH)) { SearchField(query, placeholder) { query = it } }
                     }
                     if (sidewaysMenu != null) {
                         Box {
-                            InkButton("⋯", onClick = { menuOpen = true })
+                            InkButton("⋯", onClick = { menuOpen = true }, modifier = Modifier.spot(Spot.MORE))
                             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                                 DropdownMenuItem(text = { Text("📥 Import", style = Type.body) }, onClick = { menuOpen = false; sidewaysMenu(MainTab.IMPORT) })
                                 DropdownMenuItem(text = { Text("⚙️ Settings", style = Type.body) }, onClick = { menuOpen = false; sidewaysMenu(MainTab.SETTINGS) })
@@ -300,11 +312,11 @@ private fun CardsScreen(
             ) {
                 if (sidewaysMenu == null) {
                     Spacer(Modifier.height(8.dp))
-                    SearchField(query, placeholder) { query = it }
+                    Box(Modifier.spot(Spot.SEARCH)) { SearchField(query, placeholder) { query = it } }
                 }
                 run {
                     Row(
-                        Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp),
+                        Modifier.padding(top = 8.dp).spot(Spot.CATEGORIES).horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         CategoryChip("All", category == null) { category = null }
@@ -352,7 +364,8 @@ private fun CardsScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .then(if (padForNavBar) Modifier.navigationBarsPadding() else Modifier)
-                .padding(20.dp),
+                .padding(20.dp)
+                .spot(Spot.NEW_CARD),
         )
     }
 }
@@ -480,12 +493,13 @@ private fun ImportScreen(
                 "📷", "Scan a recipe",
                 "Take a photo of a recipe, or pick a photo or PDF. Recipe Box reads it and makes a card for you to check.",
             ) {
-                InkButton("Take a photo", color = Palette.Yellow, onClick = onScanPhoto)
-                InkButton("Choose a photo or PDF", onClick = onScanFile)
+                InkButton("Take a photo", color = Palette.Yellow, onClick = onScanPhoto, modifier = Modifier.spot(Spot.PHOTO))
+                InkButton("Choose a photo or PDF", onClick = onScanFile, modifier = Modifier.spot(Spot.PDF))
             }
             OptionCard(
                 "📲", "Receive from a phone",
                 "Get a card from someone nearby: they open a card and tap Send, you tap Receive, then touch the backs of your phones.",
+                modifier = Modifier.spot(Spot.TRADE),
             ) {
                 InkButton("Receive", color = Palette.Yellow, onClick = onReceive)
             }
@@ -634,9 +648,9 @@ private fun ColumnScope.OptionList(padForNavBar: Boolean, content: @Composable C
 /** One choice, written on an index card: what it is, one plain sentence, and its button(s). */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun OptionCard(icon: String, title: String, text: String, buttons: @Composable () -> Unit) {
+private fun OptionCard(icon: String, title: String, text: String, modifier: Modifier = Modifier, buttons: @Composable () -> Unit) {
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
             .paperShadow(6.dp)
             .background(Palette.Paper)
