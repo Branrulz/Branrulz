@@ -68,9 +68,5 @@ First release of Recipe Box: recipe cards with photos, cookbooks, recipe scannin
 ```
 Version 1.1 (2):
 ```
-New Year's theme with gold confetti. Lunch and Sides categories, with one-tap category picks when writing a card.
-```
-Version 1.2 (3):
-```
-New Modern theme: clean, rounded and easy to read, with a dark mode. A quick welcome where new users add their name and pick a style, a short tour that highlights each part of the app, and a "What's new" note after each update.
+New Modern theme: clean, rounded and easy to read, with a dark mode. New Year's theme with gold confetti. Lunch and Sides categories, with one-tap category picks. A quick welcome where new users add their name and pick a style, a short tour that highlights each part of the app, and a "What's new" note after each update.
 ```

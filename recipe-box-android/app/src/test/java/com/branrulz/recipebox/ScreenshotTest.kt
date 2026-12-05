@@ -313,10 +313,10 @@ class ScreenshotTest {
     @Test fun highlightSearchModern() = highlight(modern, MainTab.HOME, 3)
 
     @Test fun whatsNew() = snap {
-        OnDesk { com.branrulz.recipebox.ui.WhatsNewCard(com.branrulz.recipebox.data.WhatsNew.since(2, 3), onDismiss = {}, onTryModern = {}) }
+        OnDesk { com.branrulz.recipebox.ui.WhatsNewCard(com.branrulz.recipebox.data.WhatsNew.since(1, 2), onDismiss = {}, onTryModern = {}) }
     }
 
     @Test fun whatsNewModern() = snap(modern) {
-        OnDesk { androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { com.branrulz.recipebox.ui.WhatsNewCard(com.branrulz.recipebox.data.WhatsNew.since(1, 3), onDismiss = {}) } }
+        OnDesk { androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { com.branrulz.recipebox.ui.WhatsNewCard(com.branrulz.recipebox.data.WhatsNew.since(0, 2), onDismiss = {}) } }
     }
 }

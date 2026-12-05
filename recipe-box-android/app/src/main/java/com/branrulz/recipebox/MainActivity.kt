@@ -145,7 +145,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 if (whatsNew.isNotEmpty() && !showTour) {
-                    val offersModern = whatsNew.any { it.code == 3 } && look.theme != AppTheme.MODERN
+                    val offersModern = whatsNew.any { it.code == 2 } && look.theme != AppTheme.MODERN
                     WhatsNewDialog(
                         whatsNew,
                         onDismiss = ::closeWhatsNew,

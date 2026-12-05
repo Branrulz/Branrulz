@@ -15,32 +15,32 @@ import org.junit.Test
 /** Who sees the welcome tour, who sees "What's new", and how themes switch. */
 class StartupTest {
     @Test fun newInstallGetsTheTourAndNoNotes() {
-        val p = Startup.plan(tourDone = false, tourStarted = false, hadAppBefore = false, lastSeen = 0, current = 3)
+        val p = Startup.plan(tourDone = false, tourStarted = false, hadAppBefore = false, lastSeen = 0, current = 2)
         assertTrue(p.showTour)
         assertTrue(p.whatsNew.isEmpty())
     }
 
     @Test fun turningThePhoneMidTourKeepsTheTour() {
         // The recipes file may exist by now, but the tour had already started.
-        val p = Startup.plan(tourDone = false, tourStarted = true, hadAppBefore = true, lastSeen = 0, current = 3)
+        val p = Startup.plan(tourDone = false, tourStarted = true, hadAppBefore = true, lastSeen = 0, current = 2)
         assertTrue(p.showTour)
     }
 
     @Test fun updatingFromBeforeTheTourShowsOnlyThisUpdate() {
-        val p = Startup.plan(tourDone = false, tourStarted = false, hadAppBefore = true, lastSeen = 0, current = 3)
+        val p = Startup.plan(tourDone = false, tourStarted = false, hadAppBefore = true, lastSeen = 0, current = 2)
         assertFalse(p.showTour)
         assertTrue(p.skipTourForOldInstall)
-        assertEquals(listOf(3), p.whatsNew.map { it.code })
-        assertEquals(2, p.lastSeen)
+        assertEquals(listOf(2), p.whatsNew.map { it.code })
+        assertEquals(1, p.lastSeen)
     }
 
     @Test fun laterUpdatesShowEverythingMissed() {
-        val p = Startup.plan(tourDone = true, tourStarted = true, hadAppBefore = true, lastSeen = 1, current = 3)
-        assertEquals(listOf(3, 2), p.whatsNew.map { it.code })
+        val p = Startup.plan(tourDone = true, tourStarted = true, hadAppBefore = true, lastSeen = 0, current = 2)
+        assertEquals(listOf(2, 1), p.whatsNew.map { it.code })
     }
 
     @Test fun nothingNewMeansNoNote() {
-        val p = Startup.plan(tourDone = true, tourStarted = true, hadAppBefore = true, lastSeen = 3, current = 3)
+        val p = Startup.plan(tourDone = true, tourStarted = true, hadAppBefore = true, lastSeen = 2, current = 2)
         assertTrue(p.whatsNew.isEmpty())
     }
 
