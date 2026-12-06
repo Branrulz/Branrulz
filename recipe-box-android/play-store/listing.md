@@ -70,7 +70,7 @@ Version 1.1 (2):
 ```
 New Modern theme: clean, rounded and easy to read, with a dark mode. New Year's theme with gold confetti. Lunch and Sides categories, with one-tap category picks. A quick welcome where new users add their name and pick a style, a short tour that highlights each part of the app, and a "What's new" note after each update.
 ```
-Version 1.2 (4):
+Version 1.2 (5):
 ```
 Getting a card by tap is simpler: no Receive button. With Recipe Box open, touch the backs of your phones while the other person taps Send. If nobody touches the screen for two minutes, it stops listening so tap-to-pay works; touch the screen and it's ready again.
 ```

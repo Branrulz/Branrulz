@@ -315,7 +315,7 @@ class ScreenshotTest {
     @Test fun highlightSearchModern() = highlight(modern, MainTab.HOME, 3)
 
     @Test fun whatsNew() = snap {
-        OnDesk { com.branrulz.recipebox.ui.WhatsNewCard(com.branrulz.recipebox.data.WhatsNew.since(1, 4), onDismiss = {}, onTryModern = {}) }
+        OnDesk { com.branrulz.recipebox.ui.WhatsNewCard(com.branrulz.recipebox.data.WhatsNew.since(1, 5), onDismiss = {}, onTryModern = {}) }
     }
 
     @Test fun whatsNewModern() = snap(modern) {

@@ -212,7 +212,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Coming back to the app (or turning the screen on) counts as using it: listen again straight away.
+        lastTouch = SystemClock.elapsedRealtime()
         NfcTrade.onResume(this)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // Popups have their own windows, so their touches never reach dispatchTouchEvent.
+        // When one closes, the app gets focus back: count that as a touch.
+        if (hasFocus) lastTouch = SystemClock.elapsedRealtime()
     }
 
     /** When someone last touched the screen; background listening stops after a while without touches. */

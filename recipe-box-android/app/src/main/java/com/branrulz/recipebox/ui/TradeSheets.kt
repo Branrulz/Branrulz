@@ -21,6 +21,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -36,6 +37,9 @@ import com.branrulz.recipebox.data.Recipe
 import com.branrulz.recipebox.nfc.NfcStatus
 import com.branrulz.recipebox.nfc.ReceiveState
 import com.branrulz.recipebox.nfc.SendState
+
+/** How long the Send screen waits before suggesting the other person wakes their phone. */
+private const val SLOW_SEND_MS = 10_000L
 
 @Composable
 fun SendSheet(
@@ -64,8 +68,15 @@ fun SendSheet(
                 is SendState.Failed -> Centered(state.message, color = Palette.RedText)
                 else -> {
                     TapAnimation()
-                    Centered("On the other phone, tap 📲 Receive.")
+                    Centered("Ask them to open Recipe Box.")
                     Centered("Then hold the backs of the phones together.", color = Palette.InkSoft)
+                    // Their phone stops listening after a while untouched; a tap on their screen wakes it.
+                    var slow by androidx.compose.runtime.remember(state) { androidx.compose.runtime.mutableStateOf(false) }
+                    androidx.compose.runtime.LaunchedEffect(state) {
+                        kotlinx.coroutines.delay(SLOW_SEND_MS)
+                        slow = true
+                    }
+                    if (slow) Centered("Not working? Ask them to tap their screen once, then touch phones again.", color = Palette.RedText)
                 }
             }
         }
