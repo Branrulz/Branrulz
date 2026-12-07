@@ -1,0 +1,30 @@
+{
+  "notes": {
+    "about": "Recipe Box 30-second commercial, Dec 2026. Each shot lists the prompt that produced the best take so far. See ../README.md for the rules.",
+    "picked": {
+      "shot2": "seed 20261207 (approved reference look)",
+      "shot1": "earlier version, seed 777, until the real-recipe version (shot1v2) is reviewed",
+      "shot3": "shot3v3 seed 4242 (top-down) until shot3v4 (real recipe, landscape phone) is reviewed",
+      "shot5": "seed 777",
+      "shot6": "AI failed the back-to-back pose (7 takes): film for real; shot6v4 tries stacked phones",
+      "shot7": "seed 777"
+    }
+  },
+  "folder": "recipebox",
+  "seeds": [
+    20261207,
+    777,
+    4242,
+    9001
+  ],
+  "width": 1280,
+  "height": 720,
+  "shots": {
+    "shot1v2": "Close-up photo of an elderly woman's softly aged hands with a simple gold wedding ring lifting a stained, well-loved 4 by 6 inch recipe index card out of a dented vintage floral tin recipe box on a wooden kitchen counter, the card is held the wide way, landscape orientation, with ruled lines, handwritten in faded blue ink cursive, reading exactly: \"Grandma Jo's Biscuits\" as the title, then the lines \"2 cups flour\", \"1 Tbsp baking powder\", \"1 tsp salt\", \"1/2 cup cold butter\", \"3/4 cup buttermilk\", \"Bake 450 for 12 min\", the handwriting is clearly legible, soft morning window light, shallow depth of field, 35mm film photo, realistic skin texture",
+    "shot2": "Candid photo of a smiling grandmother in her late 70s with soft silver-blonde curly hair and bright blue eyes, reading glasses on a beaded chain, cream cardigan over a blue floral blouse, standing beside her teenage granddaughter, about 16, with long blonde hair in a loose ponytail and bright blue eyes, oatmeal oversized knit sweater, both looking at a handwritten recipe card at a cozy sunlit farmhouse kitchen counter, warm natural window light, 35mm film photo, realistic skin texture",
+    "shot3v4": "Top-down overhead photo looking straight down at a wooden kitchen counter, a stained, well-loved recipe index card lies flat on the counter the wide way, landscape orientation, with ruled lines, handwritten in faded blue ink cursive, reading exactly: \"Grandma Jo's Biscuits\" as the title, then the lines \"2 cups flour\", \"1 Tbsp baking powder\", \"1 tsp salt\", \"1/2 cup cold butter\", \"3/4 cup buttermilk\", \"Bake 450 for 12 min\", the handwriting is clearly legible and runs left to right across the wide side, a teenage girl's hands in oatmeal knit sweater sleeves hold a black smartphone sideways in landscape orientation, lined up with the card's long edge, flat and parallel to the counter just above the bottom of the card, the phone screen shows the camera app framing the recipe card, a few strands of long blonde hair fall into the frame, an older woman's hand with a gold wedding ring rests on the counter beside the card, warm window light, 35mm film photo",
+    "shot5": "Candid photo of a grandmother in her late 70s with soft silver-blonde curly hair, cream cardigan over a blue floral blouse, and her teenage granddaughter, about 16, with long blonde hair in a loose ponytail, oatmeal knit sweater, kneading dough together on a floured wooden counter in a sunlit farmhouse kitchen, both laughing, flour on their hands, warm natural light, 35mm film photo, realistic skin texture",
+    "shot6v4": "Eye-level side view close-up photo at kitchen counter height of two smartphones stacked flat on top of each other, back to back, perfectly parallel and horizontal, the bottom phone lies flat screen-up in the open palm of an older woman's softly aged hand with a gold wedding ring and a cream cardigan sleeve, the top phone is laid face-down directly on top of it by a teenage girl's smooth hand with an oatmeal knit sweater sleeve, the two phones are pressed together with no gap, like two slices of bread, warm window light, shallow depth of field, 35mm film photo, realistic skin texture",
+    "shot7": "Candid photo of a young woman in her early 20s with long blonde hair in a loose ponytail and bright blue eyes, cozy oatmeal knit sweater, stirring a pot on the stove in a small cozy apartment kitchen at golden hour, a smartphone propped up against a jar on the counter beside her, phone screen facing away, she smiles to herself, warm light, 35mm film photo, realistic skin texture"
+  }
+}
