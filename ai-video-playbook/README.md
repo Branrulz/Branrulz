@@ -5,6 +5,7 @@ How we make realistic AI stills and clips for app commercials on this PC, and th
 - `start-comfy.ps1`: starts ComfyUI without a window, with the crash fix applied.
 - `render.py`: queues a batch of shots × seeds, waits, and reports each result.
 - `make-sheet.py`: puts every take side by side so you can pick the best one.
+- `make-film.py`: cuts stills, app screenshots and an end card into an MP4, with slow camera moves, crossfades and voice lines (example: `recipe-box-android/play-store/film/edit.json`).
 - `examples/recipe-box-shots.json`: the Recipe Box shot list, as a working example.
 
 ---
@@ -104,6 +105,6 @@ blurry, distorted face, extra fingers, deformed hands, warped phone, text, water
 4. Close Comfy Desktop, then: `powershell -File start-comfy.ps1` (leave it running).
 5. `python render.py examples\my-shots.json` (use ComfyUI's Python: see the top of `render.py`).
 6. `python make-sheet.py <output folder> <prefix>`: pick winners, then rewrite the losers and repeat.
-7. Turn the winning stills into clips with Wan 2.2 14B GGUF.
+7. Turn the winning stills into clips with Wan 2.2 14B GGUF. Or, for a quick draft, cut the stills straight into a film with `make-film.py` (camera moves only).
 8. Film the real-product shots (rules 14–15) and record the real app screens.
 9. Voice, music, sound effects, edit, end card, export 1080p.

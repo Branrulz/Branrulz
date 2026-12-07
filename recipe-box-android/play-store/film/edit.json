@@ -1,0 +1,23 @@
+{
+  "out": "C:/Projects/branrulz/recipe-box-android/play-store/film/recipe-box-commercial-draft.mp4",
+  "width": 1280, "height": 720, "fps": 30, "fade": 0.5,
+  "clips": [
+    {"image": "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/shot1v4_s777.png", "seconds": 4.5, "move": "in"},
+    {"image": "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/shot2_test.png", "seconds": 4.5, "move": "left"},
+    {"image": "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/shot3v5_s777.png", "seconds": 3.5, "move": "in"},
+    {"phone": "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-scanned.png", "seconds": 2.5, "move": "in", "zoom": 1.35, "focus_y": 0.42},
+    {"image": "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/shot5v3_s20261207.png", "seconds": 4.5, "move": "right"},
+    {"phone": "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-got-it.png", "seconds": 4.0, "move": "in", "zoom": 2.0, "focus_y": 0.5},
+    {"image": "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/shot7_s777.png", "seconds": 5.0, "move": "in"},
+    {"card": {"icon": "C:/Projects/branrulz/recipe-box-android/play-store/images/app-icon-512.png", "lines": ["Recipe Box", "Keep the recipes. Keep the stories.", "Free on Google Play"], "small": "Scenes created with AI."}, "seconds": 5.5, "move": "still"}
+  ],
+  "voice": [
+    {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo1.wav", "at": 0.3},
+    {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo2.wav", "at": 4.3},
+    {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo3.wav", "at": 8.2},
+    {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo5.wav", "at": 13.6},
+    {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo6.wav", "at": 18.3},
+    {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo7.wav", "at": 21.6},
+    {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo8.wav", "at": 25.6}
+  ]
+}
