@@ -69,6 +69,7 @@ blurry, distorted face, extra fingers, deformed hands, warped phone, text, water
 
 **Hands and skin**
 4. "Elderly hands" came out looking about 100 years old. Write **"softly aged hands of a healthy woman around 70, a few light wrinkles"**. Never use "elderly" alone on a close-up of hands.
+4b. Best fix for hands (Dec 2026): **"smooth well-kept hands of a healthy woman in her early 60s, natural proportions, slender fingers, five fingers on each hand, neat short natural nails"**. On a person whose face is older, say "smooth well-kept hands that look younger than her age". All 8 takes came out with natural hands.
 5. Say who wears rings ("simple gold wedding ring") and who doesn't ("no rings"), or rings show up on the wrong person.
 
 **Text in the picture**
@@ -85,6 +86,7 @@ blurry, distorted face, extra fingers, deformed hands, warped phone, text, water
 
 **Know when AI can't do it**
 14. Some poses are baked in from stock photos. "Two phones back to back" always came out as phones leaning together, touching only at the top corners. Seven takes and three rewrites didn't fix it. **If 2–3 rewrites don't fix a pose, film it for real** (or try a completely different staging, such as stacking the phones flat).
+14b. **Reference photo (img2img)**: put a real photo of the pose in `ComfyUI-Shared\input` and set `init_image` + `denoise` in the shots file. At denoise **0.5** the pose stays, but so does the real room. At **0.65** you get the commercial look and upright parallel phones, but hands come out deformed and the gap widens. Above 0.8 the pose is lost. Shoot the reference in landscape (16:9) so the centre crop doesn't cut it off. For hands holding products it still wasn't good enough: film it.
 15. Anything that shows how the product works (a tap-to-trade, a scan) should be real footage, so the ad is honest.
 
 **Process**

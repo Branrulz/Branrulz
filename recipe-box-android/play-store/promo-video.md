@@ -83,18 +83,36 @@ Candid photo of a grandmother in her late 70s with soft silver-blonde curly hair
 they knead the dough together and laugh, flour drifts in the sunlight, gentle natural movement, slow camera drift
 ```
 
-### Shot 6: tapping phones (close-up, about 4 s)
-**Still:**
-```
-Close-up photo of two hands, one elderly with a gold wedding ring and a cream cardigan sleeve, one teenage girl's with an oatmeal knit sweater sleeve, holding two smartphones back to back touching in the middle of the frame above a kitchen counter, phone screens facing away, warm window light, shallow depth of field, 35mm film photo
-```
-**Motion:**
-```
-the two phones move together slowly until their backs touch, then hold still, steady hands, static camera
-```
-Then cut to a **real app screen**: the "Got it!" card with "From Grandma Jo". *(Claude can make this.)*
+### Shot 6: tapping phones (close-up, about 4 s): **filmed for real, no AI**
+AI couldn't get this right. In 21 takes the phones came out leaning together at the corners, screen to screen, or with deformed hands. A real tap is also more honest, because it shows exactly how trading works. Your reference photo (`ComfyUI-Shared/input/shot6-pose-ref.jpg`) is the framing to copy: side view, phones upright, parallel, back to back.
 
-Tip: AI struggles most with hands holding phones. Keep the motion small. If it keeps warping, use a still image with a slow zoom instead.
+**Before filming**
+- Both phones on **Recipe Box 1.2**. 1.1 still says "tap Receive", but 1.2 listens on its own. (A phone with the Play version can't be updated by a sideloaded APK. Use the internal testing track, or a phone without the Play version.)
+- Sending phone: profile name **Grandma Jo**, with the **Grandma Jo's Biscuits** recipe from the card (2 cups flour, 1 egg, 1 cup buttermilk, 4 Tbsp cold butter, bake 450 for 12 min).
+- Receiving phone: Recipe Box open on screen, so it's listening.
+- Phone cases off, or plain black cases on both.
+
+**Setting**
+- Clean counter, nothing behind the phones but a soft, tidy kitchen (move the toaster and clutter out of frame).
+- Daylight from a window, beside or behind the camera. Overhead lights off, or warm only. No mixed colors.
+- Camera at counter height, **landscape (16:9)**, 1080p or 4K at 30 fps, on a tripod or propped steady. Lock focus and exposure on the phones (long-press on most phone cameras).
+
+**Hands and wardrobe**
+- Left (sending, Grandma): **cream cardigan sleeve**, simple gold wedding ring. An older family member's hands if possible.
+- Right (receiving, granddaughter): **oatmeal knit sweater cuff**, no rings.
+- Clean hands, short natural nails.
+
+**The action (film 5–10 takes)**
+1. Start with the phones about 6 inches apart, screens facing outward.
+2. Slowly bring them together until the backs are about **half an inch apart**, upright and parallel, centred on the camera.
+3. Hold still for about 2 seconds, until the phones buzz.
+4. The receiving hand turns its phone toward the camera so the **"Got it!" card, "From Grandma Jo"** is readable. Hold 2 seconds.
+
+**Also record**
+- A screen recording on the receiving phone of the same trade (Android quick settings → Screen recorder) for a clean full-screen insert.
+- 5 seconds of the empty counter in the same light, which helps the edit.
+
+Copy the clips to the PC (USB or Google Photos) and tell Claude the folder. Claude will pick and trim the best take.
 
 ### Shot 7: years later, her own kitchen (medium-wide, about 5 s)
 **Still:**
