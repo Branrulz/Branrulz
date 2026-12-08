@@ -7,7 +7,7 @@ How we make realistic AI stills and clips for app commercials on this PC, and th
 - `animate.py`: turns approved stills into 5-second video clips with Wan 2.2 (image-to-video).
 - `upscale.py`: sharpens motion clips to 1920×1080 with Real-ESRGAN x4plus (`models\upscale_models\RealESRGAN_x4plus.safetensors`, 67 MB, from Comfy-Org/Real-ESRGAN_repackaged). Stop the headless ComfyUI first. About 1.5 minutes per 5-second clip. A blend of 80% AI and 20% plain resize keeps skin from looking waxy. Then run `make-film.py` with width 1920 and height 1080.
 - `make-sheet.py`: puts every take side by side so you can pick the best one.
-- `make-film.py`: cuts motion clips, stills, app screenshots and an end card into an MP4, with camera moves on stills, crossfades and voice lines (example: `recipe-box-android/play-store/film/edit-draft2.json`).
+- `make-film.py`: cuts motion clips, stills, app screenshots, a phone-to-phone tap animation (from real app screens) and an end card into an MP4, with camera moves on stills, crossfades and voice lines (example: `recipe-box-android/play-store/film/edit-draft2.json`).
 - `examples/recipe-box-shots.json`: the Recipe Box shot list, as a working example.
 
 ---
@@ -105,12 +105,12 @@ blurry, distorted face, extra fingers, deformed hands, warped phone, text, water
 **Know when AI can't do it**
 14. Some poses are baked in from stock photos. "Two phones back to back" always came out as phones leaning together, touching only at the top corners. Seven takes and three rewrites didn't fix it. **If 2–3 rewrites don't fix a pose, film it for real** (or try a completely different staging, such as stacking the phones flat).
 14b. **Reference photo (img2img)**: put a real photo of the pose in `ComfyUI-Shared\input` and set `init_image` + `denoise` in the shots file. At denoise **0.5** the pose stays, but so does the real room. At **0.65** you get the commercial look and upright parallel phones, but hands come out deformed and the gap widens. Above 0.8 the pose is lost. Shoot the reference in landscape (16:9) so the centre crop doesn't cut it off. For hands holding products it still wasn't good enough: film it.
-15. Anything that shows how the product works (a tap-to-trade, a scan) should be real footage, so the ad is honest.
+15. Anything that shows how the product works (a tap-to-trade, a scan) should be real footage or an animation built from the real app screens (make-film's `tap` clip), so the ad is honest.
 
 **Process**
 16. Render **3–4 seeds per shot**, look at them side by side (`make-sheet.py`), and pick one. Write down the winning seed.
 17. One change at a time. When a take is close, keep the seed and change only the wording.
-18. Keep the end card line **"Scenes created with AI."**
+18. An on-screen "created with AI" line is optional (Recipe Box dropped it). If the video goes on YouTube (a Play Store promo video is a YouTube link), tick YouTube's "altered or synthetic content" box when uploading, since the people are AI-made and look real.
 
 ---
 

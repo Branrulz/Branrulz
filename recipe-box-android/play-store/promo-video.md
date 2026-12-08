@@ -25,7 +25,7 @@ Keep the clothes exactly the same in every prompt. That's what makes them look l
 | 5 | 0:13–0:17 | They bake together: flour on the counter, laughing, Grandma guiding her hands. | *"Keep every recipe, and every story behind it."* |
 | 6 | 0:17–0:21 | Close-up: they touch the backs of their phones together. **Real app screen:** "Got it!" card, "From Grandma Jo". | *"Share one by tapping phones."* |
 | 7 | 0:21–0:26 | Years later: the granddaughter, now grown up, alone in her own small apartment kitchen, phone propped up showing the recipe, stirring a pot, smiling. | *"So it's always there when you need it."* |
-| 8 | 0:26–0:30 | **End card:** Recipe Box icon, "Keep the recipes. Keep the stories.", Google Play badge. Small text: "Scenes created with AI." | *"Recipe Box. Free on Google Play."* |
+| 8 | 0:26–0:30 | **End card:** Recipe Box icon, "Keep the recipes. Keep the stories.", Google Play badge. | *"Recipe Box. Free on Google Play."* |
 
 ---
 
@@ -125,7 +125,7 @@ she stirs the pot, glances at the phone and smiles, steam rises, gentle natural 
 ```
 
 ### Shot 8: end card (about 4 s)
-**No AI.** The app icon on a warm cream background. Text: **"Keep the recipes. Keep the stories."** Google Play badge underneath. Small line at the bottom: "Scenes created with AI." *(Claude can make this.)*
+**No AI.** The app icon on a warm cream background. Text: **"Keep the recipes. Keep the stories."** Google Play badge underneath. *(Claude can make this.)*
 
 ---
 

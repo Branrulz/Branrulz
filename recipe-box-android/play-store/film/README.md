@@ -14,7 +14,9 @@ The five AI scenes are now 5-second motion clips made with Wan 2.2 14B image-to-
 | 5 | `shot5_s20261207` | Kneading together, laughing |
 | 7 | `shot7_s20261207` | She stirs, glances at the phone and smiles |
 
-Voice, timings, app screens and end card are unchanged from draft 1. Draft-quality items 1 and 4–6 below still apply, except that motion is now real. The clips are 832×480, scaled up to 720p, so a 1080p final needs an AI upscale first.
+**Shot 6 now shows the tap** as an animation made from the real app: Grandma's phone and the granddaughter's phone slide together and tap, their screens go "Sending… keep holding" / "Receiving… keep holding", then "Sent!" / "Got it!", and the camera moves in on "Got it!". The screens come from the app's screenshot tests (`PromoScreens.kt`, copied to `stills/app-send-waiting.png` and so on); the animation is make-film's `tap` clip. The end card no longer has the "Scenes created with AI" line.
+
+Voice and timings are unchanged from draft 1. Draft-quality items 2, 3 and 5 below still apply. The clips are 832×480, scaled up to 720p, so a 1080p final needs an AI upscale first.
 
 Rebuild: `python ..\..\..\ai-video-playbook\make-film.py edit-draft2.json`
 
@@ -43,7 +45,7 @@ python ..\..\..\ai-video-playbook\make-film.py edit.json
 | 0:13 | 5 | Baking together, Grandma in her glasses (`shot5v3_s20261207`) | "Keep every recipe, and every story behind it." |
 | 0:17 | 6 | **Real app screen:** "Got it! Grandma Jo's Biscuits, From Grandma Jo", pushing in | "Share one by tapping phones." |
 | 0:20 | 7 | Years later, her own kitchen (`shot7_s777`) | "So it's always there when you need it." |
-| 0:25 | 8 | End card: icon, "Keep the recipes. Keep the stories.", "Free on Google Play", "Scenes created with AI." | "Recipe Box. Free on Google Play." |
+| 0:25 | 8 | End card: icon, "Keep the recipes. Keep the stories.", "Free on Google Play" | "Recipe Box. Free on Google Play." |
 
 The app screens are real: they're rendered from the app's own code by the screenshot tests (`app/src/test/.../PromoScreens.kt`), with the same recipe as the AI card.
 

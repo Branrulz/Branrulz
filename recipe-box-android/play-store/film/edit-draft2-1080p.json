@@ -7,9 +7,9 @@
     {"video": "C:/Projects/branrulz/recipe-box-android/play-store/film/clips/1080/shot3_s777.mp4", "seconds": 3.5, "start": 0.8},
     {"phone": "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-scanned.png", "seconds": 2.5, "move": "in", "zoom": 1.35, "focus_y": 0.42},
     {"video": "C:/Projects/branrulz/recipe-box-android/play-store/film/clips/1080/shot5_s20261207.mp4", "seconds": 4.5},
-    {"phone": "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-got-it.png", "seconds": 4.0, "move": "in", "zoom": 2.0, "focus_y": 0.5},
+    {"tap": {"left": ["C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-send-waiting.png", "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-sending.png", "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-sent.png"], "right": ["C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-listening.png", "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-receiving.png", "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-got-it.png"]}, "seconds": 4.0},
     {"video": "C:/Projects/branrulz/recipe-box-android/play-store/film/clips/1080/shot7_s20261207.mp4", "seconds": 5.0},
-    {"card": {"icon": "C:/Projects/branrulz/recipe-box-android/play-store/images/app-icon-512.png", "lines": ["Recipe Box", "Keep the recipes. Keep the stories.", "Free on Google Play"], "small": "Scenes created with AI."}, "seconds": 5.5, "move": "still"}
+    {"card": {"icon": "C:/Projects/branrulz/recipe-box-android/play-store/images/app-icon-512.png", "lines": ["Recipe Box", "Keep the recipes. Keep the stories.", "Free on Google Play"]}, "seconds": 5.5, "move": "still"}
   ],
   "voice": [
     {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo1.wav", "at": 0.3},

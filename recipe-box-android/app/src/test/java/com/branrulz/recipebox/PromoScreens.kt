@@ -10,9 +10,11 @@ import app.cash.paparazzi.Paparazzi
 import com.branrulz.recipebox.data.Recipe
 import com.branrulz.recipebox.nfc.NfcStatus
 import com.branrulz.recipebox.nfc.ReceiveState
+import com.branrulz.recipebox.nfc.SendState
 import com.branrulz.recipebox.ui.CardScreen
 import com.branrulz.recipebox.ui.EditScreen
 import com.branrulz.recipebox.ui.ReceiveSheet
+import com.branrulz.recipebox.ui.SendSheet
 import com.branrulz.recipebox.ui.RecipeBoxTheme
 import com.branrulz.recipebox.ui.woodDesk
 import org.junit.Rule
@@ -64,6 +66,28 @@ class PromoScreens {
     @Test fun promoGotIt() = snap {
         val r = biscuits.copy(passedFrom = listOf("Grandma Jo"))
         OnDesk { ReceiveSheet(ReceiveState.Got(r, null), NfcStatus.READY, null, {}, {}, {}, {}, inDialog = false) }
+    }
+
+    /** Shot 6 tap animation, Grandma's phone: before, during and after the tap. */
+    @Test fun promoSendWaiting() = snap {
+        OnDesk { SendSheet(biscuits, SendState.Waiting, NfcStatus.READY, {}, {}, inDialog = false) }
+    }
+
+    @Test fun promoSending() = snap {
+        OnDesk { SendSheet(biscuits, SendState.Sending(3, 5), NfcStatus.READY, {}, {}, inDialog = false) }
+    }
+
+    @Test fun promoSent() = snap {
+        OnDesk { SendSheet(biscuits, SendState.Sent, NfcStatus.READY, {}, {}, inDialog = false) }
+    }
+
+    /** Shot 6 tap animation, the granddaughter's phone before and during the tap (after is promoGotIt). */
+    @Test fun promoListening() = snap {
+        OnDesk { ReceiveSheet(ReceiveState.Listening, NfcStatus.READY, null, {}, {}, {}, {}, inDialog = false) }
+    }
+
+    @Test fun promoReceiving() = snap {
+        OnDesk { ReceiveSheet(ReceiveState.Receiving(3, 5), NfcStatus.READY, null, {}, {}, {}, {}, inDialog = false) }
     }
 
     /** Shot 7: the card on her phone years later. */

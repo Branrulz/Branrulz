@@ -13,7 +13,9 @@ edit.json:
       {"video": "C:/.../shot5.mp4", "seconds": 4.5, "start": 0.3},       # a motion clip (animate.py), used as is
       {"phone": "C:/.../got-it.png", "seconds": 4, "move": "in", "zoom": 1.9, "focus_y": 0.5},  # push in on a detail
       {"phone": "C:/.../app-screen.png", "seconds": 2, "move": "in"},   # app screenshot in a phone frame
-      {"card": {"icon": "C:/.../icon.png", "lines": ["Big line", "small line"], "small": "Scenes created with AI."}, "seconds": 5}
+      {"tap": {"left": ["send1.png", "send2.png", "send3.png"], "right": ["recv1.png", "recv2.png", "got.png"]},
+       "seconds": 4},                     # two phones tap; screens before/during/after; ends close on the right one
+      {"card": {"icon": "C:/.../icon.png", "lines": ["Big line", "small line"], "small": "optional fine print"}, "seconds": 5}
     ],
     "voice": [{"file": "C:/.../vo1.wav", "at": 0.3}],
     "music": {"file": "C:/.../music.mp3", "volume": 0.25}   # optional
@@ -67,6 +69,94 @@ def phone_frame(path, W, H):
     return out.convert("RGB")
 
 
+def tap_frames(spec, W, H, fps, seconds):
+    """Two phones (real app screenshots) slide in, lean together and tap; their screens step through the
+    trade; then the camera moves in on the right-hand phone. spec: {"left": [3 screens], "right": [3 screens],
+    "touch": 1.6, "done": 2.4, "zoom_at": 2.8, "end_zoom": 2.2}. Screens: before, during, after the tap."""
+    k = H / 720
+    touch, done, zoom_at = spec.get("touch", 1.6), spec.get("done", 2.4), spec.get("zoom_at", 2.8)
+    end_zoom = spec.get("end_zoom", 2.2)
+    sh0 = 0.78 * H                                   # screen height at scale 1
+    hi = end_zoom * 1.02                             # build bodies once at the biggest scale needed
+    b, r_out, r_in = 14 * k * hi, 46 * k * hi, 34 * k * hi
+
+    def body(path):
+        shot = Image.open(path).convert("RGB")
+        sh = round(sh0 * hi)
+        sw = round(shot.width * sh / shot.height)
+        shot = shot.resize((sw, sh), Image.LANCZOS)
+        bb = round(b)
+        im = Image.new("RGBA", (sw + 2 * bb, sh + 2 * bb), (0, 0, 0, 0))
+        ImageDraw.Draw(im).rounded_rectangle((0, 0, im.width - 1, im.height - 1), radius=round(r_out), fill=(22, 22, 24, 255))
+        mask = Image.new("L", (sw, sh), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, sw - 1, sh - 1), radius=round(r_in), fill=255)
+        im.paste(shot, (bb, bb), mask)
+        return im
+
+    L = [body(p) for p in spec["left"]]
+    R = [body(p) for p in spec["right"]]
+    last = Image.open(spec["right"][-1]).convert("RGB")
+    bg = last.resize((W, int(W * last.height / last.width))).crop((0, 0, W, H)).filter(ImageFilter.GaussianBlur(40))
+    bg = Image.blend(bg, Image.new("RGB", (W, H), CREAM), 0.55).convert("RGBA")
+    bw0, bh0 = L[0].width / hi, L[0].height / hi     # body size at scale 1
+    tilt = 8.0
+    meet = bw0 / 2 * np.cos(np.radians(tilt)) + bh0 / 2 * np.sin(np.radians(tilt))
+
+    def state(bodies, t):
+        """The screen at time t, with a short crossfade at each change."""
+        cuts, cf = [touch + 0.1, done], 0.15
+        i = sum(t >= c for c in cuts)
+        im = bodies[i]
+        for c, j in zip(cuts, (1, 2)):
+            if c - cf < t < c:
+                im = Image.blend(bodies[j - 1], bodies[j], (t - (c - cf)) / cf)
+        return im
+
+    def place(out, im, cx, cy, scale, angle, alpha=1.0):
+        s = scale / hi
+        im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.BILINEAR)
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        sh.putalpha(im.getchannel("A").point(lambda v: v * 90 // 255))
+        pad = round(30 * k * scale)
+        shp = Image.new("RGBA", (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
+        shp.alpha_composite(sh, (pad, pad))
+        shp = shp.filter(ImageFilter.GaussianBlur(18 * k * scale)).rotate(angle, Image.BICUBIC, expand=True)
+        im = im.rotate(angle, Image.BICUBIC, expand=True)
+        if alpha < 1:
+            im.putalpha(im.getchannel("A").point(lambda v: int(v * alpha)))
+            shp.putalpha(shp.getchannel("A").point(lambda v: int(v * alpha)))
+        dx, dy = 10 * k * scale, 16 * k * scale
+        out.alpha_composite(shp, (round(cx - shp.width / 2 + dx), round(cy - shp.height / 2 + dy)))
+        out.alpha_composite(im, (round(cx - im.width / 2), round(cy - im.height / 2)))
+
+    frames = []
+    n = max(1, round(seconds * fps))
+    for i in range(n):
+        t = i / fps
+        p = ease(min(1.0, t / touch))                          # slide in and lean together
+        bump = 6 * k * np.sin(np.pi * min(1.0, max(0.0, (t - touch) / 0.18)))   # the little knock of the tap
+        q = ease(min(1.0, max(0.0, (t - zoom_at) / max(0.01, seconds - zoom_at))))  # camera in on the right phone
+        off = W * 0.30 + bw0
+        lx = W / 2 - (meet + off * (1 - p)) + bump
+        rx = W / 2 + (meet + off * (1 - p)) - bump
+        ang = tilt * p
+        out = bg.copy()
+        place(out, state(L, t), lx - W * 0.4 * q, H / 2, 1.0, -ang, alpha=1 - q)
+        place(out, state(R, t), rx + (W / 2 - rx) * q, H / 2, 1 + (end_zoom - 1) * q, ang * (1 - q))
+        if touch <= t < touch + 0.8:                           # rings from where the phones touch
+            ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            d = ImageDraw.Draw(ov)
+            ty = H / 2 - bh0 / 2 * np.cos(np.radians(tilt)) + 10 * k
+            for delay in (0.0, 0.25):
+                u = (t - touch - delay) / 0.55
+                if 0 <= u <= 1:
+                    r = (14 + 90 * u) * k
+                    d.ellipse((W / 2 - r, ty - r, W / 2 + r, ty + r), outline=(255, 255, 255, int(220 * (1 - u))), width=round(4 * k))
+            out.alpha_composite(ov)
+        frames.append(np.asarray(out.convert("RGB")))
+    return frames
+
+
 def end_card(spec, W, H):
     img = Image.new("RGB", (W, H), CREAM)
     d = ImageDraw.Draw(img)
@@ -117,6 +207,8 @@ def frames_for(clip, W, H, fps):
     """Pre-scale once (1.15x), then crop a moving window for each frame."""
     if "video" in clip:
         return video_frames(clip, W, H, fps)
+    if "tap" in clip:
+        return tap_frames(clip["tap"], W, H, fps, clip["seconds"])
     img = base_image(clip, W, H)
     zoom = clip.get("zoom", 1.12)          # how far "in"/"out" travels; 1.8 = ends 1.8x closer
     Z = max(1.15, zoom)
