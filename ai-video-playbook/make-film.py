@@ -49,18 +49,20 @@ def phone_frame(path, W, H):
     shot = shot.resize((sw, sh), Image.LANCZOS)
     bg = shot.resize((W, int(W * shot.height / shot.width))).crop((0, 0, W, H)).filter(ImageFilter.GaussianBlur(40))
     bg = Image.blend(bg, Image.new("RGB", (W, H), CREAM), 0.55)
-    b = 14
+    k = H / 720                       # sizes below were tuned at 720p
+    b, r_out, r_in = round(14 * k), round(46 * k), round(34 * k)
     body = Image.new("RGBA", (sw + 2 * b, sh + 2 * b), (0, 0, 0, 0))
     d = ImageDraw.Draw(body)
-    d.rounded_rectangle((0, 0, body.width - 1, body.height - 1), radius=46, fill=(22, 22, 24, 255))
+    d.rounded_rectangle((0, 0, body.width - 1, body.height - 1), radius=r_out, fill=(22, 22, 24, 255))
     mask = Image.new("L", (sw, sh), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, sw - 1, sh - 1), radius=34, fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, sw - 1, sh - 1), radius=r_in, fill=255)
     body.paste(shot, (b, b), mask)
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     x, y = (W - body.width) // 2, (H - body.height) // 2
-    ImageDraw.Draw(shadow).rounded_rectangle((x + 10, y + 16, x + body.width + 10, y + body.height + 16), radius=46, fill=(0, 0, 0, 90))
+    dx, dy = round(10 * k), round(16 * k)
+    ImageDraw.Draw(shadow).rounded_rectangle((x + dx, y + dy, x + body.width + dx, y + body.height + dy), radius=r_out, fill=(0, 0, 0, 90))
     out = bg.convert("RGBA")
-    out.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(18)))
+    out.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(round(18 * k))))
     out.alpha_composite(body, (x, y))
     return out.convert("RGB")
 

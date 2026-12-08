@@ -18,6 +18,8 @@ Voice, timings, app screens and end card are unchanged from draft 1. Draft-quali
 
 Rebuild: `python ..\..\..\ai-video-playbook\make-film.py edit-draft2.json`
 
+**1080p:** `recipe-box-commercial-draft2-1080p.mp4` (1920×1080, about 30 MB), cut `edit-draft2-1080p.json`. The clips were upscaled with Real-ESRGAN x4plus, blended 80/20 with a plain resize to keep skin natural (`ai-video-playbook/upscale.py`, about 1.5 minutes per clip). The upscaled clips are in `clips/1080/`.
+
 ---
 
 ## Draft 1 (Dec 7, 2026)

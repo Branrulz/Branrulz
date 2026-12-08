@@ -5,6 +5,7 @@ How we make realistic AI stills and clips for app commercials on this PC, and th
 - `start-comfy.ps1`: starts ComfyUI without a window, with the crash fix applied.
 - `render.py`: queues a batch of shots × seeds, waits, and reports each result.
 - `animate.py`: turns approved stills into 5-second video clips with Wan 2.2 (image-to-video).
+- `upscale.py`: sharpens motion clips to 1920×1080 with Real-ESRGAN x4plus (`models\upscale_models\RealESRGAN_x4plus.safetensors`, 67 MB, from Comfy-Org/Real-ESRGAN_repackaged). Stop the headless ComfyUI first. About 1.5 minutes per 5-second clip. A blend of 80% AI and 20% plain resize keeps skin from looking waxy. Then run `make-film.py` with width 1920 and height 1080.
 - `make-sheet.py`: puts every take side by side so you can pick the best one.
 - `make-film.py`: cuts motion clips, stills, app screenshots and an end card into an MP4, with camera moves on stills, crossfades and voice lines (example: `recipe-box-android/play-store/film/edit-draft2.json`).
 - `examples/recipe-box-shots.json`: the Recipe Box shot list, as a working example.
