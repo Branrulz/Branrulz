@@ -4,8 +4,9 @@ How we make realistic AI stills and clips for app commercials on this PC, and th
 
 - `start-comfy.ps1`: starts ComfyUI without a window, with the crash fix applied.
 - `render.py`: queues a batch of shots × seeds, waits, and reports each result.
+- `animate.py`: turns approved stills into 5-second video clips with Wan 2.2 (image-to-video).
 - `make-sheet.py`: puts every take side by side so you can pick the best one.
-- `make-film.py`: cuts stills, app screenshots and an end card into an MP4, with slow camera moves, crossfades and voice lines (example: `recipe-box-android/play-store/film/edit.json`).
+- `make-film.py`: cuts motion clips, stills, app screenshots and an end card into an MP4, with camera moves on stills, crossfades and voice lines (example: `recipe-box-android/play-store/film/edit-draft2.json`).
 - `examples/recipe-box-shots.json`: the Recipe Box shot list, as a working example.
 
 ---
@@ -53,6 +54,21 @@ They're set on this PC. On a new PC, set them, then fully quit and reopen Comfy 
 
 ### Still settings that work (Z-Image-Turbo)
 `ModelSamplingAuraFlow` shift **3** → `KSampler` **8 steps, cfg 1.0, res_multistep, simple**, `EmptySD3LatentImage` **1280×720**, negative = `ConditioningZeroOut` of the positive. About 15–20 s per image here. `render.py` builds exactly this graph.
+
+### Video settings that work (Wan 2.2 14B image-to-video, tested Dec 2026)
+`animate.py` builds this graph. Files (about 29 GB, in `ComfyUI-Shared\models`):
+- `diffusion_models\Wan2.2-I2V-A14B-HighNoise-Q4_K_M.gguf` and `...-LowNoise-Q4_K_M.gguf` (QuantStack on Hugging Face, 9.65 GB each)
+- `text_encoders\umt5_xxl_fp8_e4m3fn_scaled.safetensors`, `vae\wan_2.1_vae.safetensors`
+- `loras\wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors` and `..._low_noise` (repo `Comfy-Org/Wan-2.2`, formerly `Wan_2.2_ComfyUI_Repackaged`)
+- Add-on: `custom_nodes\ComfyUI-GGUF` (city96), plus `pip install gguf` in ComfyUI's venv.
+
+Graph: UnetLoaderGGUF → 4-step LoRA (1.0) → ModelSamplingSD3 shift **5**, for both halves. WanImageToVideo **832×480, 81 frames** (16 fps, about 5 s). KSamplerAdvanced high-noise steps 0–2, then low-noise steps 2–4: **4 steps, cfg 1, euler, simple**. Frames are saved as PNGs and joined with ffmpeg.
+
+**Time on the RX 9070 XT: about 18 minutes per clip** (about 3½ minutes per step), plus about 13 minutes to load the models for the first clip. Queue a batch overnight.
+
+Motion prompt: repeat the cast description (hair, glasses, clothes) and describe one small action plus the camera ("steady camera with a very slow push in"). Gentle actions keep faces and hands intact. On Shot 5, seed 20261207 was natural, while seed 777 had both people lift their hands at the same moment, which looked staged. Render 2+ seeds per shot: across 10 Recipe Box takes, every shot had one usable take, but only 6 of 10 were clean. Problems to check frame by frame: handwriting stays sharp when the card moves gently, but **writing on a phone screen garbles** as the camera pushes in; stray marks can appear on paper; a person may **look into the camera** (add "she does not look at the camera" if it matters); printed patterns (a floral tin) can fade. Faces, clothes, glasses and hands held up well when the action was small.
+
+If a Hugging Face download crawls (about 1 MB/s), stop it and resume with `curl -C -`. It usually comes back at full speed.
 
 ### Video negative prompt
 ```
@@ -105,6 +121,6 @@ blurry, distorted face, extra fingers, deformed hands, warped phone, text, water
 4. Close Comfy Desktop, then: `powershell -File start-comfy.ps1` (leave it running).
 5. `python render.py examples\my-shots.json` (use ComfyUI's Python: see the top of `render.py`).
 6. `python make-sheet.py <output folder> <prefix>`: pick winners, then rewrite the losers and repeat.
-7. Turn the winning stills into clips with Wan 2.2 14B GGUF. Or, for a quick draft, cut the stills straight into a film with `make-film.py` (camera moves only).
+7. Turn the winning stills into clips with Wan 2.2 14B GGUF: copy each still into `ComfyUI-Shared\input`, list it in a clips file like `examples/recipe-box-clips.json`, and run `python animate.py <clips file>`. Or, for a quick draft, cut the stills straight into a film with `make-film.py` (camera moves only).
 8. Film the real-product shots (rules 14–15) and record the real app screens.
 9. Voice, music, sound effects, edit, end card, export 1080p.

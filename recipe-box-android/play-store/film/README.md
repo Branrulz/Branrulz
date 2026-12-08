@@ -1,4 +1,26 @@
-# Recipe Box commercial: draft 1 (Dec 7, 2026)
+# Recipe Box commercial
+
+## Draft 2 (Dec 7, 2026): real motion
+
+**Watch:** `recipe-box-commercial-draft2.mp4` (30.5 s, 1280×720, 30 fps, with voice). Cut: `edit-draft2.json`.
+
+The five AI scenes are now 5-second motion clips made with Wan 2.2 14B image-to-video from the approved stills (`ai-video-playbook/animate.py`, prompts in `ai-video-playbook/examples/recipe-box-clips.json`). The picked takes are in `clips/`:
+
+| Shot | Clip | What moves |
+|---|---|---|
+| 1 | `shot1_s20261207` | The card rises out of the tin, writing stays sharp |
+| 2 | `shot2_s777` | Grandma points at the card, they lean in and laugh |
+| 3 | `shot3_s777` (from 0.8 s) | Her thumb taps the shutter |
+| 5 | `shot5_s20261207` | Kneading together, laughing |
+| 7 | `shot7_s20261207` | She stirs, glances at the phone and smiles |
+
+Voice, timings, app screens and end card are unchanged from draft 1. Draft-quality items 1 and 4–6 below still apply, except that motion is now real. The clips are 832×480, scaled up to 720p, so a 1080p final needs an AI upscale first.
+
+Rebuild: `python ..\..\..\ai-video-playbook\make-film.py edit-draft2.json`
+
+---
+
+## Draft 1 (Dec 7, 2026)
 
 **Watch:** `recipe-box-commercial-draft.mp4` (30.5 s, 1280×720, 30 fps, with voice)
 

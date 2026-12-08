@@ -1,4 +1,4 @@
-"""Cut a film from still images: slow camera moves, crossfades, voice lines, optional music.
+"""Cut a film from motion clips and still images: slow camera moves on stills, crossfades, voice lines, optional music.
 
   python make-film.py edit.json
 
@@ -10,6 +10,7 @@ edit.json:
     "clips": [
       {"image": "C:/.../shot1.png", "seconds": 4, "move": "in"},
       {"image": "C:/.../shot2.png", "seconds": 4, "move": "left"},
+      {"video": "C:/.../shot5.mp4", "seconds": 4.5, "start": 0.3},       # a motion clip (animate.py), used as is
       {"phone": "C:/.../got-it.png", "seconds": 4, "move": "in", "zoom": 1.9, "focus_y": 0.5},  # push in on a detail
       {"phone": "C:/.../app-screen.png", "seconds": 2, "move": "in"},   # app screenshot in a phone frame
       {"card": {"icon": "C:/.../icon.png", "lines": ["Big line", "small line"], "small": "Scenes created with AI."}, "seconds": 5}
@@ -94,8 +95,26 @@ def base_image(clip, W, H):
     return end_card(clip["card"], W, H)
 
 
+def video_frames(clip, W, H, fps):
+    """Frames of a video clip (e.g. from animate.py), resampled to the film's fps and scaled to cover W x H.
+    "start" skips seconds at the beginning; a clip shorter than "seconds" holds its last frame."""
+    n = max(1, round(clip["seconds"] * fps))
+    vf = (f"framerate=fps={fps},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,"
+          f"crop={W}:{H}")
+    cmd = ["ffmpeg", "-loglevel", "error", "-ss", str(clip.get("start", 0)), "-i", clip["video"],
+           "-vf", vf, "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    raw = subprocess.run(cmd, capture_output=True, check=True).stdout
+    arr = np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)
+    out = list(arr)
+    while len(out) < n:
+        out.append(out[-1])
+    return out
+
+
 def frames_for(clip, W, H, fps):
     """Pre-scale once (1.15x), then crop a moving window for each frame."""
+    if "video" in clip:
+        return video_frames(clip, W, H, fps)
     img = base_image(clip, W, H)
     zoom = clip.get("zoom", 1.12)          # how far "in"/"out" travels; 1.8 = ends 1.8x closer
     Z = max(1.15, zoom)

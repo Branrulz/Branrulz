@@ -1,0 +1,31 @@
+{
+  "folder": "recipebox-video",
+  "seeds": [20261207, 777],
+  "width": 832,
+  "height": 480,
+  "frames": 81,
+  "only": ["shot1", "shot2", "shot3", "shot7"],
+  "notes": "Picked: shot1 20261207 (777: stray squiggle appears on the card); shot2 777 (both good, 777 has the point at the card); shot3 777 (20261207: phone screen text garbles at the end); shot5 20261207 (777: both lift hands at once, looks staged); shot7 20261207 (777: she looks into the camera).",
+  "clips": {
+    "shot1": {
+      "image": "shot1-still.png",
+      "motion": "Close-up of a woman's smooth well-kept hands with a simple gold wedding ring slowly lifting a handwritten recipe card up out of a vintage floral tin box on a wooden counter. The handwriting on the card stays sharp and unchanged as it rises. Soft morning window light, gentle natural movement, steady camera with a slight push in, shallow depth of field, 35mm film look."
+    },
+    "shot2": {
+      "image": "shot2-still.png",
+      "motion": "A smiling grandmother with silver curly hair and glasses, cream cardigan over a blue floral blouse, and her teenage granddaughter with long blonde hair and an oatmeal knit sweater read a handwritten recipe card together at a sunlit kitchen counter. The grandmother points at a line on the card and laughs softly, the granddaughter leans in closer and smiles. Natural relaxed movement, static camera, warm window light, 35mm film look."
+    },
+    "shot3": {
+      "image": "shot3-still.png",
+      "motion": "Top-down overhead view of a wooden counter. A teenage girl's hands in an oatmeal knit sweater hold a smartphone upright above a handwritten recipe card lying flat beside it, and her thumb gently taps the shutter button on the screen. The card and the writing stay still and unchanged. Small natural hand movement, static camera, warm window light, 35mm film look."
+    },
+    "shot7": {
+      "image": "shot7-still.png",
+      "motion": "A young woman with long blonde hair in a loose ponytail and an oatmeal knit sweater stirs a pot on the stove with a wooden spoon in a cozy apartment kitchen at golden hour, glances down at the phone propped beside the stove and smiles to herself, soft steam rises from the pot. Gentle natural movement, slow camera push in, warm golden light, 35mm film look."
+    },
+    "shot5": {
+      "image": "shot5-still.png",
+      "motion": "A grandmother with silver curly hair and glasses and her teenage granddaughter with long blonde hair sit side by side at a floured wooden counter, each gently pressing and folding a ball of biscuit dough with both hands. They look at each other and laugh warmly, the grandmother nods, a little flour puffs up from the counter and drifts in the soft sunlight. Natural, gentle, realistic movement, steady camera with a very slow push in, warm kitchen light, 35mm film look."
+    }
+  }
+}
