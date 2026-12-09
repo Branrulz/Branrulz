@@ -16,16 +16,18 @@ Keep the clothes exactly the same in every prompt. That's what makes them look l
 
 ## The script
 
+(Shot numbers are kept from the first script; the tap, shot 6, moved up to 0:07 on Dec 8 because it is the main feature.)
+
 | # | Time | Picture | Voiceover (warm, unhurried) |
 |---|---|---|---|
 | 1 | 0:00–0:04 | Grandma's hands open an old tin recipe box and lift out a stained, handwritten card. | *"Some recipes only live in one place…"* |
-| 2 | 0:04–0:08 | Wide shot: Grandma and her granddaughter at the kitchen counter, both smiling at the card. | *"…until you pass them on."* |
-| 3 | 0:08–0:11 | The granddaughter holds her phone over the card and takes a picture. | *"Snap a photo, and Recipe Box turns it into a card."* |
-| 4 | 0:11–0:13 | **Real app screen:** the scanned recipe appears as a card. | *(music only)* |
-| 5 | 0:13–0:17 | They bake together: flour on the counter, laughing, Grandma guiding her hands. | *"Keep every recipe, and every story behind it."* |
-| 6 | 0:17–0:21 | Close-up: they touch the backs of their phones together. **Real app screen:** "Got it!" card, "From Grandma Jo". | *"Share one by tapping phones."* |
-| 7 | 0:21–0:26 | Years later: the granddaughter, now grown up, alone in her own small apartment kitchen, phone propped up showing the recipe, stirring a pot, smiling. | *"So it's always there when you need it."* |
-| 8 | 0:26–0:30 | **End card:** Recipe Box icon, "Keep the recipes. Keep the stories.", Google Play badge. | *"Recipe Box. Free on Google Play."* |
+| 2 | 0:04–0:07 | Wide shot: Grandma and her granddaughter at the kitchen counter, both smiling at the card. | *"…until you pass them on."* |
+| 6 | 0:07–0:11 | **The main feature, shown first:** side view, Grandma and her granddaughter bring their phones together back to back. **Real app screen:** "Got it!" card, "From Grandma Jo". | *"Share one by tapping phones."* |
+| 3 | 0:11–0:14 | The granddaughter holds her phone over the card and takes a picture. | *"Snap a photo, and Recipe Box turns it into a card."* |
+| 4 | 0:14–0:16 | **Real app screen:** the scanned recipe appears as a card. | *(continues)* |
+| 5 | 0:16–0:20 | They bake together: flour on the counter, laughing, Grandma guiding her hands. | *"Keep every recipe, and every story behind it."* |
+| 7 | 0:20–0:24 | Years later: the granddaughter, now grown up, alone in her own small apartment kitchen, phone propped up showing the recipe, stirring a pot, smiling. | *"So it's always there when you need it."* |
+| 8 | 0:24–0:30 | **End card:** Recipe Box icon, "Keep the recipes. Keep the stories.", Google Play badge. | *"Recipe Box. Free on Google Play."* |
 
 ---
 

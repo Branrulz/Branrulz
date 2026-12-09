@@ -12,11 +12,12 @@ The five AI scenes are now 5-second motion clips made with Wan 2.2 14B image-to-
 | 2 | `shot2_s777` | Grandma points at the card, they lean in and laugh |
 | 3 | `shot3_s777` (from 0.8 s) | Her thumb taps the shutter |
 | 5 | `shot5_s20261207` | Kneading together, laughing |
+| 6 | `shot6_s20261207` | They bring their phones together and hold them (the tap) |
 | 7 | `shot7_s20261207` | She stirs, glances at the phone and smiles |
 
-**Shot 6 now shows the tap** as an animation made from the real app: Grandma's phone and the granddaughter's phone slide together and tap, their screens go "Sending… keep holding" / "Receiving… keep holding", then "Sent!" / "Got it!", and the camera moves in on "Got it!". The screens come from the app's screenshot tests (`PromoScreens.kt`, copied to `stills/app-send-waiting.png` and so on); the animation is make-film's `tap` clip. The end card no longer has the "Scenes created with AI" line.
+**The tap comes first (Dec 8).** Sharing by tapping phones is the main feature, so it now plays at 0:07, right after "…until you pass them on": Grandma and her granddaughter bring their phones together back to back (`clips/shot6_s20261207`, a Wan 2.2 clip from the still `stills/shot6m_side_s777.png`), then the real "Got it! From Grandma Jo" screen. The snap and the scanned card follow at 0:11. The script table in `../promo-video.md` has the new order. Up close the phones touch at the top and lean slightly instead of pressing flat; at normal size it reads as a tap. The earlier phones-only tap animation (make-film's `tap` clip) is no longer in the cut. The end card no longer has the "Scenes created with AI" line.
 
-Voice and timings are unchanged from draft 1. Draft-quality items 2, 3 and 5 below still apply. The clips are 832×480, scaled up to 720p, so a 1080p final needs an AI upscale first.
+The voice is still the draft 1 recording, with the lines moved to the new order. Draft-quality items 2, 3 and 5 below still apply. The clips are 832×480, scaled up to 720p, so a 1080p final needs an AI upscale first.
 
 Rebuild: `python ..\..\..\ai-video-playbook\make-film.py edit-draft2.json`
 

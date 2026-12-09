@@ -1,23 +1,90 @@
 {
-  "out": "C:/Projects/branrulz/recipe-box-android/play-store/film/recipe-box-commercial-draft2.mp4",
-  "width": 1280, "height": 720, "fps": 30, "fade": 0.5,
-  "clips": [
-    {"video": "C:/Projects/branrulz/recipe-box-android/play-store/film/clips/shot1_s20261207.mp4", "seconds": 4.5},
-    {"video": "C:/Projects/branrulz/recipe-box-android/play-store/film/clips/shot2_s777.mp4", "seconds": 4.5},
-    {"video": "C:/Projects/branrulz/recipe-box-android/play-store/film/clips/shot3_s777.mp4", "seconds": 3.5, "start": 0.8},
-    {"phone": "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-scanned.png", "seconds": 2.5, "move": "in", "zoom": 1.35, "focus_y": 0.42},
-    {"video": "C:/Projects/branrulz/recipe-box-android/play-store/film/clips/shot5_s20261207.mp4", "seconds": 4.5},
-    {"tap": {"left": ["C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-send-waiting.png", "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-sending.png", "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-sent.png"], "right": ["C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-listening.png", "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-receiving.png", "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-got-it.png"]}, "seconds": 4.0},
-    {"video": "C:/Projects/branrulz/recipe-box-android/play-store/film/clips/shot7_s20261207.mp4", "seconds": 5.0},
-    {"card": {"icon": "C:/Projects/branrulz/recipe-box-android/play-store/images/app-icon-512.png", "lines": ["Recipe Box", "Keep the recipes. Keep the stories.", "Free on Google Play"]}, "seconds": 5.5, "move": "still"}
-  ],
-  "voice": [
-    {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo1.wav", "at": 0.3},
-    {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo2.wav", "at": 4.3},
-    {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo3.wav", "at": 8.2},
-    {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo5.wav", "at": 13.6},
-    {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo6.wav", "at": 18.3},
-    {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo7.wav", "at": 21.6},
-    {"file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo8.wav", "at": 25.6}
-  ]
+ "out": "C:/Projects/branrulz/recipe-box-android/play-store/film/recipe-box-commercial-draft2.mp4",
+ "width": 1280,
+ "height": 720,
+ "fps": 30,
+ "fade": 0.5,
+ "clips": [
+  {
+   "video": "C:/Projects/branrulz/recipe-box-android/play-store/film/clips/shot1_s20261207.mp4",
+   "seconds": 4.5
+  },
+  {
+   "video": "C:/Projects/branrulz/recipe-box-android/play-store/film/clips/shot2_s777.mp4",
+   "seconds": 3.5
+  },
+  {
+   "video": "C:/Projects/branrulz/recipe-box-android/play-store/film/clips/shot6_s20261207.mp4",
+   "seconds": 3.3
+  },
+  {
+   "phone": "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-got-it.png",
+   "seconds": 2.0,
+   "move": "in",
+   "zoom": 1.5,
+   "focus_y": 0.5
+  },
+  {
+   "video": "C:/Projects/branrulz/recipe-box-android/play-store/film/clips/shot3_s777.mp4",
+   "seconds": 3.0,
+   "start": 0.8
+  },
+  {
+   "phone": "C:/Projects/branrulz/recipe-box-android/play-store/film/stills/app-scanned.png",
+   "seconds": 2.5,
+   "move": "in",
+   "zoom": 1.35,
+   "focus_y": 0.42
+  },
+  {
+   "video": "C:/Projects/branrulz/recipe-box-android/play-store/film/clips/shot5_s20261207.mp4",
+   "seconds": 4.5
+  },
+  {
+   "video": "C:/Projects/branrulz/recipe-box-android/play-store/film/clips/shot7_s20261207.mp4",
+   "seconds": 5.0
+  },
+  {
+   "card": {
+    "icon": "C:/Projects/branrulz/recipe-box-android/play-store/images/app-icon-512.png",
+    "lines": [
+     "Recipe Box",
+     "Keep the recipes. Keep the stories.",
+     "Free on Google Play"
+    ]
+   },
+   "seconds": 6.2,
+   "move": "still"
+  }
+ ],
+ "voice": [
+  {
+   "file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo1.wav",
+   "at": 0.3
+  },
+  {
+   "file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo2.wav",
+   "at": 4.3
+  },
+  {
+   "file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo6.wav",
+   "at": 7.3
+  },
+  {
+   "file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo3.wav",
+   "at": 11.0
+  },
+  {
+   "file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo5.wav",
+   "at": 16.5
+  },
+  {
+   "file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo7.wav",
+   "at": 21.3
+  },
+  {
+   "file": "C:/Projects/branrulz/recipe-box-android/play-store/film/vo/vo8.wav",
+   "at": 25.2
+  }
+ ]
 }
