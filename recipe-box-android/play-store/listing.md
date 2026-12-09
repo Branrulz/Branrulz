@@ -95,5 +95,8 @@ New Modern theme: clean, rounded and easy to read, with a dark mode. New Year's 
 ```
 Version 1.2 (5):
 ```
-Getting a card by tap is simpler: no Receive button. With Recipe Box open, touch the backs of your phones while the other person taps Send. If nobody touches the screen for two minutes, it stops listening so tap-to-pay works; touch the screen and it's ready again.
+Sharing by tap is simpler: no Receive button. Keep Recipe Box open and touch the backs of your phones while the other person taps Send. After two minutes untouched it stops listening so tap-to-pay works.
+New welcome screen, and the tour shows you where Send is.
+Hide the meal tabs in Settings if you like.
+Rate Recipe Box from Settings.
 ```
