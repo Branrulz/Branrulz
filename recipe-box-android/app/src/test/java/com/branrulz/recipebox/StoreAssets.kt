@@ -36,6 +36,8 @@ import com.branrulz.recipebox.ui.AppLook
 import com.branrulz.recipebox.ui.AppTheme
 import com.branrulz.recipebox.ui.CardScreen
 import com.branrulz.recipebox.ui.DeskCard
+import com.branrulz.recipebox.ui.EditScreen
+import com.branrulz.recipebox.ui.DarkMode
 import com.branrulz.recipebox.ui.HomeScreen
 import com.branrulz.recipebox.ui.LocalLoadPhotosImmediately
 import com.branrulz.recipebox.ui.LocalPhotoLoader
@@ -140,6 +142,41 @@ class StoreAssets {
     @Test fun screenshot6_christmas() {
         val christmas = AppLook(theme = AppTheme.CHRISTMAS)
         shot("screenshot-6-christmas", christmas) { home(look = christmas) }
+    }
+
+    // ---------- Raw screens for the captioned store screenshots (play-store/make-store-screens.py) ----------
+
+    private val biscuits = com.branrulz.recipebox.scan.RecipeParser.parse(
+        """
+        GRANDMA JO'S BISCUITS
+        Serves 8
+        Total time: 25 min
+        Ingredients
+        2 cups flour
+        1 egg
+        1 cup buttermilk
+        4 Tbsp cold butter
+        Directions
+        1. Heat the oven to 450°F.
+        2. Cut the butter into the flour.
+        3. Stir in the egg and buttermilk.
+        4. Bake for 12 minutes.
+        """.trimIndent(),
+    ).copy(title = "Grandma Jo's Biscuits")
+
+    @Test fun rawScanned() = shot("raw-scanned") {
+        EditScreen(existing = null, draft = biscuits, onSave = {}, onCancel = {})
+    }
+
+    @Test fun rawGotIt() = shot("raw-got-it") {
+        Box(Modifier.fillMaxSize().woodDesk(), contentAlignment = Alignment.Center) {
+            ReceiveSheet(ReceiveState.Got(biscuits.copy(passedFrom = listOf("Grandma Jo")), null), NfcStatus.READY, null, {}, {}, {}, {}, inDialog = false)
+        }
+    }
+
+    @Test fun rawModernHome() {
+        val modern = AppLook().withTheme(AppTheme.MODERN).copy(dark = DarkMode.LIGHT)
+        shot("raw-modern-home", modern) { home(look = modern) }
     }
 
     // ---------- Feature graphic: 1024 × 500 ----------

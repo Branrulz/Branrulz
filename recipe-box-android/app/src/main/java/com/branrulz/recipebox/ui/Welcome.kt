@@ -23,7 +23,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -154,6 +160,15 @@ fun WelcomeTour(
 
     BackHandler(enabled = page != TourPage.WELCOME) { page = TourPage.entries[page.ordinal - 1] }
 
+    if (page == TourPage.WELCOME) {
+        WelcomeHero(
+            required = required,
+            onSkip = { onDone(typedName, true) },
+            onStart = ::next,
+        )
+        return
+    }
+
     Column(Modifier.fillMaxSize().woodDesk().statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Step ${page.ordinal + 1} of ${TourPage.entries.size}", style = tourSmall().copy(color = Palette.Cream.copy(alpha = 0.75f)), modifier = Modifier.padding(start = 8.dp).weight(1f))
@@ -186,20 +201,7 @@ fun WelcomeTour(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             when (page) {
-                TourPage.WELCOME -> {
-                    Image(
-                        painterResource(R.drawable.welcome_box),
-                        contentDescription = null,
-                        modifier = Modifier.padding(top = 4.dp).size(170.dp).align(Alignment.CenterHorizontally),
-                    )
-                    Text("Welcome to Recipe Box", style = tourTitle().copy(textAlign = TextAlign.Center), modifier = Modifier.fillMaxWidth())
-                    Text(
-                        "Keep your family's recipes on cards you can search, sort into cookbooks, and share with a tap.",
-                        style = tourBody().copy(textAlign = TextAlign.Center),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Text("First, tell us your name and pick a style. It takes less than a minute.", style = tourSmall().copy(color = Palette.InkSoft, textAlign = TextAlign.Center), modifier = Modifier.fillMaxWidth())
-                }
+                TourPage.WELCOME -> Unit // shown by WelcomeHero
                 TourPage.STYLE -> {
                     Text("Pick your style", style = tourTitle())
                     Text("Tap one to try it. You can change it any time in Settings.", style = tourBody().copy(color = Palette.InkSoft))
@@ -276,6 +278,103 @@ fun WelcomeTour(
                 onClick = ::next,
             )
         }
+    }
+}
+
+/**
+ * The first thing someone new sees: the recipe box on the desk under a warm light,
+ * the name, the promise, three things it does, and one big button.
+ */
+@Composable
+private fun WelcomeHero(required: Boolean, onSkip: () -> Unit, onStart: () -> Unit) {
+    val modern = isModern
+    val text = Palette.Cream
+    val lift = if (modern) null else Shadow(Color(0xB3000000), Offset(0f, 2f), 10f)
+    Column(
+        Modifier
+            .fillMaxSize()
+            .woodDesk()
+            .drawBehind {
+                val c = Offset(size.width / 2, size.height * 0.36f)
+                // A warm pool of light behind the box, darker toward the edges.
+                drawRect(Brush.radialGradient(listOf(Color(if (modern) 0x00FFFFFF else 0x45FFE8C0), Color.Transparent), c, size.width * 0.75f))
+                drawRect(Brush.radialGradient(listOf(Color.Transparent, Color(if (modern) 0x0A000000 else 0x66000000)), c, size.maxDimension * 0.8f))
+            }
+            .statusBarsPadding()
+            .navigationBarsPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.CenterEnd) {
+            if (!required) {
+                Text(
+                    "Skip",
+                    style = tourSmall().copy(color = text),
+                    modifier = Modifier
+                        .padding(end = 12.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .semantics { contentDescription = "Skip the welcome tour" }
+                        .clickable(role = Role.Button, onClick = onSkip)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                )
+            }
+        }
+        Column(
+            Modifier.weight(1f).fillMaxWidth().widthIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(horizontal = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Spacer(Modifier.weight(1f))
+            // The box, resting on the desk with a soft shadow under it.
+            Box(contentAlignment = Alignment.BottomCenter) {
+                Box(
+                    Modifier
+                        .offset(y = 10.dp)
+                        .size(width = 230.dp, height = 230.dp)
+                        .graphicsLayer { scaleY = 0.13f; transformOrigin = TransformOrigin(0.5f, 1f) }
+                        .background(Brush.radialGradient(listOf(Color(if (modern) 0x40000000 else 0x99000000), Color.Transparent))),
+                )
+                Image(painterResource(R.drawable.welcome_box), contentDescription = null, modifier = Modifier.size(250.dp))
+            }
+            Spacer(Modifier.height(26.dp))
+            Text("Welcome to", style = tourBody().copy(color = text.copy(alpha = 0.85f), textAlign = TextAlign.Center, shadow = lift))
+            Text(
+                "Recipe Box",
+                style = (if (modern) Type.modern(40f, androidx.compose.ui.text.font.FontWeight.ExtraBold) else Type.title.copy(fontSize = 52.sp))
+                    .copy(color = text, textAlign = TextAlign.Center, shadow = lift),
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Keep the recipes. Keep the stories.",
+                style = tourBody().copy(color = text, textAlign = TextAlign.Center, shadow = lift),
+            )
+            Spacer(Modifier.height(22.dp))
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("📷  Scan any recipe", "📲  Share with a tap", "📚  Cookbooks").forEach { label ->
+                    Text(
+                        label,
+                        style = tourSmall().copy(color = if (modern) M.ink else Palette.Cream),
+                        modifier = Modifier
+                            .background(if (modern) M.surface else Color(0x73000000), RoundedCornerShape(50))
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.weight(1f))
+        }
+        // Dots, then one big button.
+        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            TourPage.entries.forEach { p ->
+                val on = p == TourPage.WELCOME
+                Box(Modifier.size(width = if (on) 22.dp else 8.dp, height = 8.dp).background(if (on) Palette.Yellow else text.copy(alpha = 0.4f), CircleShape))
+            }
+        }
+        InkButton(
+            "Get started",
+            color = Palette.Yellow,
+            onClick = onStart,
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp).widthIn(max = 480.dp).fillMaxWidth().heightIn(min = 54.dp),
+        )
     }
 }
 

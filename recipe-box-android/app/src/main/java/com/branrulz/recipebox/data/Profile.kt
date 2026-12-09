@@ -44,6 +44,11 @@ class Profile(context: Context) {
         get() = prefs.getInt("lastSeenVersion", 0)
         set(value) = prefs.edit().putInt("lastSeenVersion", value).apply()
 
+    /** Google's rating box has been offered (it's only ever offered once). */
+    var reviewAsked: Boolean
+        get() = prefs.getBoolean("reviewAsked", false)
+        set(value) = prefs.edit().putBoolean("reviewAsked", value).apply()
+
     /** Anything saved before: a sign this phone had Recipe Box before this version. */
     val hasSavedSettings: Boolean get() = prefs.contains("theme") || prefs.contains("name")
 }

@@ -7,38 +7,61 @@ Recipe Box: Recipe Cards
 
 ## Short description (80 characters max)
 ```
-Recipe cards with photos and cookbooks. Scan any recipe. Share with a tap.
+Save family recipes as cards. Scan any recipe, make cookbooks, share by tapping.
 ```
 
 ## Full description (4000 characters max)
+(Rewritten Dec 8, 2026 for search, after the Testers Community report: the words people search for, such as recipe keeper, recipe organizer, family recipes and scan recipes, now appear in the headings and first lines.)
 ```
-Remember Grandma's recipe box? Recipe Box brings it to your phone: every recipe on its own index card, with lined paper, handwriting and a little strip of tape.
+Remember Grandma's recipe box? Recipe Box is a recipe keeper that brings it to your phone. Every recipe gets its own index card, with lined paper, handwriting and a strip of tape, so your family recipes look and feel like the cards in the kitchen drawer.
 
-🗂 YOUR RECIPES ON INDEX CARDS
-Write a card for every recipe: ingredients on the front, directions on the back. Tap the folded corner to flip it over. Pick a card color, search by title or ingredient, and sort by category.
+Scan a recipe card or cookbook page, sort your recipes into cookbooks, and share a recipe with someone just by tapping your phones together. No account, no ads, and your recipes stay on your phone.
 
-📷 ADD A PHOTO
-Snap a picture of the finished dish, or choose one from your photos. It's clipped to the card like an old Polaroid.
+📷 SCAN ANY RECIPE
+• Take a photo of a recipe card, cookbook page, magazine or printout
+• Open a recipe PDF or a screenshot from a recipe website
+• Recipe Box reads the text and turns it into a recipe card for you to check
+• Works best on printed recipes; neat handwriting often works too
+• The reading happens right on your phone, even offline
 
-📚 COOKBOOKS
-Group cards into your own cookbooks, like "Grandma's Recipes", "Holiday Baking" or "Weeknight Dinners". A card can be in more than one book.
+📲 SHARE RECIPES WITH A TAP
+• Pass a recipe across the table, the way you'd hand over a card
+• Open a card, tap Send, and touch the backs of the two phones together
+• The other phone gets the card with a note saying who it's from: "From Grandma Jo"
+• Uses NFC, the same technology as tap to pay. No internet or account needed
 
-📥 SCAN ANY RECIPE
-Take a photo of a cookbook page, a printout or a recipe card, or open a photo or PDF. Recipe Box reads the text and turns it into a card for you to check. The reading happens right on your phone.
+🗂 A RECIPE ORGANIZER THAT FEELS LIKE PAPER
+• Ingredients on the front, directions on the back; tap the folded corner to flip
+• Search every recipe by title or ingredient
+• Sort by category: breakfast, lunch, dinner, sides, desserts and more
+• Pick a card color for each recipe
 
-📲 SHARE WITH A TAP
-Trade recipes the way you'd pass a card across the table. One person taps Send, the other taps Receive, and you touch the backs of your phones together. It uses NFC, the same technology as tap to pay. No accounts, no internet, no fuss. Each card remembers who it came from ("From Grandma Jo · passed along by Sam"), so family recipes keep their story as they're passed around. (Both phones need NFC and Recipe Box.)
+📚 MAKE YOUR OWN COOKBOOKS
+• Group recipes into cookbooks like "Grandma's Recipes", "Holiday Baking" or "Weeknight Dinners"
+• A recipe can be in more than one cookbook
 
-🎄 MAKE IT YOURS
-Pick your style the first time you open the app: Modern (clean and rounded, with a dark mode), Classic wood desk, Christmas with falling snow and candy-cane tape, or New Year's with gold confetti on midnight blue. Choose your lettering (Handwritten, Typewriter, Modern or the extra-clear Easy to read), and make the text bigger for reading across the kitchen.
+🖼 ADD A PHOTO
+• Snap a picture of the finished dish, or pick one from your photos
+• It's clipped to the card like an old Polaroid
+
+🎨 MAKE IT YOURS
+• Modern: clean and rounded, with a dark mode
+• Classic: a wooden desk with paper index cards
+• Christmas with falling snow, and New Year's with gold confetti
+• Handwritten, typewriter or "Easy to read" lettering, a very clear font for low vision
+• Bigger text for reading from across the kitchen
 
 🔒 PRIVATE BY DESIGN
-Your recipes and photos stay on your phone. No sign-up, no ads, no tracking. Back up all your cards to a single file whenever you like, and use it to move to a new phone.
+• Your recipes and photos stay on your phone
+• No sign-up, no ads, no tracking
+• Back up every recipe, photo and cookbook to one file, and use it to move to a new phone
+
+Keep the recipes. Keep the stories. Save your family recipes today, so they're always there when you need them.
 ```
 
 ## Category and tags
 - **App category:** Food & Drink
-- **Tags (pick up to 5 that Play offers):** Recipes, Cooking, Meal planning, Food & drink, Organization
+- **Tags (pick up to 5 that Play offers):** Recipes, Cooking, Food & drink, Organization, Family (not "Meal planning": the app doesn't plan meals)
 
 ## Contact details (Store settings)
 - **Email:** info@northstarsoftware.com (required, shown publicly)
@@ -59,7 +82,7 @@ https://github.com/Branrulz/Branrulz/blob/main/recipe-box-android/PRIVACY.md
 |---|---|
 | App icon (512 × 512) | Holidays: `app-icon-512-christmas.png` (snowy recipe box). The rest of the year: `app-icon-512.png`. Full-size originals: `app-icon-source*.png` |
 | Feature graphic (1024 × 500) | `feature-graphic-1024x500.png` |
-| Phone screenshots (2–8) | `screenshot-1-home.png` … `screenshot-6-christmas.png` |
+| Phone screenshots (2–8) | **Use the captioned ones (Dec 8, 2026), in order:** `store-1-tap.png`, `store-2-scan.png`, `store-3-cards.png`, `store-4-card.png`, `store-5-cookbooks.png`, `store-6-styles.png`. Remake them with `make-store-screens.py`. The plain `screenshot-*.png` files are the old ones. |
 
 ## Release notes
 Version 1.0 (1):

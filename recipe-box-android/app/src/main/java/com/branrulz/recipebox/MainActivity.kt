@@ -54,6 +54,7 @@ import com.branrulz.recipebox.data.Incoming
 import com.branrulz.recipebox.data.PhotoStore
 import com.branrulz.recipebox.ui.LocalPhotoLoader
 import com.branrulz.recipebox.ui.MainTab
+import com.branrulz.recipebox.ui.Rating
 import com.branrulz.recipebox.ui.AppLook
 import androidx.compose.runtime.mutableStateOf
 import com.branrulz.recipebox.ui.PhotoPicker
@@ -442,6 +443,7 @@ class MainActivity : ComponentActivity() {
                     onSave = { saved ->
                         repo.upsert(saved)
                         screen = "view:${saved.id}"
+                        if (existing == null) Rating.askOnce(this@MainActivity, profile, repo.recipes.value.size)
                     },
                     onCancel = { screen = if (existing != null) "view:${existing.id}" else "home" },
                 )
@@ -461,6 +463,7 @@ class MainActivity : ComponentActivity() {
                             repo.upsert(saved)
                             scanDraft = null
                             screen = "view:${saved.id}"
+                            Rating.askOnce(this@MainActivity, profile, repo.recipes.value.size)
                         },
                         onCancel = {
                             scanDraft = null

@@ -381,7 +381,9 @@ fun ModernSettingsScreen(
         }
 
         GroupTitle("About")
+        val context = androidx.compose.ui.platform.LocalContext.current
         Group {
+            SettingRow(Ic.heart, Color(0xFFE9972B), "Rate Recipe Box", "Leave a rating on Google Play", onClick = { Rating.openListing(context) }) { LineIcon(Ic.chev, M.ink3, size = 18.dp) }
             SettingRow(Ic.gift, Color(0xFFE2577A), "What's new", "See what changed in this version", onClick = onWhatsNew) { LineIcon(Ic.chev, M.ink3, size = 18.dp) }
             SettingRow(Ic.sparkle, Color(0xFF4C6FD1), "Welcome tour", "Take the tour and pick your style again", divider = false, onClick = onTour) { LineIcon(Ic.chev, M.ink3, size = 18.dp) }
         }

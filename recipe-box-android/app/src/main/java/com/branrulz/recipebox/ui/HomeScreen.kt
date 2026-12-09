@@ -555,6 +555,10 @@ private fun SettingsScreen(
             ) {
                 InkButton("Back up now", onClick = onBackUp)
             }
+            val context = androidx.compose.ui.platform.LocalContext.current
+            OptionCard("⭐", "Enjoying Recipe Box?", "A rating on Google Play helps other families find it.") {
+                InkButton("Rate on Google Play", onClick = { Rating.openListing(context) })
+            }
             OptionCard("🎁", "What's new", "See what changed in this version, or take the welcome tour again to pick your style.") {
                 InkButton("What's new", onClick = onWhatsNew)
                 InkButton("Welcome tour", onClick = onTour)

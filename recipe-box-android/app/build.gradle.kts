@@ -85,6 +85,8 @@ dependencies {
     implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
     // Reads which way up a camera photo was taken.
     implementation("androidx.exifinterface:exifinterface:1.3.7")
+    // Google's in-app rating box (asked once, after the third card).
+    implementation("com.google.android.play:review-ktx:2.0.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
