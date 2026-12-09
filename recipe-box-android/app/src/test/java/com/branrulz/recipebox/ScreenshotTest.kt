@@ -239,6 +239,15 @@ class ScreenshotTest {
         HomeScreen(modernCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, userName = "Grandma Jo", look = modern)
     }
 
+    /** Meal tabs turned off in Settings: no Breakfast / Lunch / Dinner row under search. */
+    @Test fun modernHomeNoMeals() = snap(modern.copy(showMeals = false)) {
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, userName = "Grandma Jo", look = modern.copy(showMeals = false))
+    }
+
+    @Test fun homeNoMeals() = snap(AppLook(showMeals = false)) {
+        HomeScreen(modernCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, userName = "Grandma Jo", look = AppLook(showMeals = false))
+    }
+
     @Test fun modernHomeDark() = snap(modernDark) {
         HomeScreen(modernCards, onOpen = {}, onNew = {}, onExportAll = {}, onImport = {}, books = shelf, userName = "Grandma Jo", look = modernDark)
     }

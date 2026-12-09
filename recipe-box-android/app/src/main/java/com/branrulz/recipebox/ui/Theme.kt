@@ -48,6 +48,8 @@ data class AppLook(
     val size: TextSize = TextSize.NORMAL,
     /** Only themes with a dark version (Modern) use this. */
     val dark: DarkMode = DarkMode.SYSTEM,
+    /** The Breakfast / Lunch / Dinner… tabs under search on Home. */
+    val showMeals: Boolean = true,
 ) {
     /** Switches theme, and the lettering to match it: clean letters for Modern, handwriting for the paper themes. */
     fun withTheme(t: AppTheme): AppLook = copy(

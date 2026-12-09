@@ -21,12 +21,14 @@ class Profile(context: Context) {
             font = CardFont.fromKey(prefs.getString("font", null)),
             size = TextSize.fromKey(prefs.getString("textSize", null)),
             dark = DarkMode.fromKey(prefs.getString("dark", null)),
+            showMeals = prefs.getBoolean("showMeals", true),
         )
         set(value) = prefs.edit()
             .putString("theme", value.theme.key)
             .putString("font", value.font.key)
             .putString("textSize", value.size.key)
             .putString("dark", value.dark.key)
+            .putBoolean("showMeals", value.showMeals)
             .apply()
 
     /** The welcome tour has been finished or skipped. */

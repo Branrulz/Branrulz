@@ -32,6 +32,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -281,6 +282,9 @@ private fun CardsScreen(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
+    // The meal tabs can be turned off in Settings; then nothing is filtered by meal.
+    val showMeals = LocalLook.current.showMeals
+    LaunchedEffect(showMeals) { if (!showMeals) category = null }
     var menuOpen by remember { mutableStateOf(false) }
 
     val inBook = if (book == null) recipes else recipes.filter { book.id in it.bookIds }
@@ -313,7 +317,7 @@ private fun CardsScreen(
                     Spacer(Modifier.height(8.dp))
                     Box(Modifier.spot(Spot.SEARCH)) { SearchField(query, placeholder) { query = it } }
                 }
-                run {
+                if (showMeals) {
                     Row(
                         Modifier.padding(top = 8.dp).spot(Spot.CATEGORIES).horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -541,6 +545,10 @@ private fun SettingsScreen(
                         onLookChange(look.copy(size = z))
                     }
                 }
+            }
+            OptionCard("🍳", "Meal tabs", "The Breakfast, Lunch, Dinner, Sides and Dessert buttons under search on Home.") {
+                ChoiceButton("Show", selected = look.showMeals, textStyle = Type.body.copy(fontSize = 18.sp)) { onLookChange(look.copy(showMeals = true)) }
+                ChoiceButton("Hide", selected = !look.showMeals, textStyle = Type.body.copy(fontSize = 18.sp)) { onLookChange(look.copy(showMeals = false)) }
             }
             OptionCard(
                 "✉", "Your name",

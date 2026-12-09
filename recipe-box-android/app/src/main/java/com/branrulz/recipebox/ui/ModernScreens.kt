@@ -20,6 +20,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -73,6 +74,9 @@ fun ModernCardsScreen(
     val upright = sidewaysMenu == null
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
+    // The meal tabs can be turned off in Settings; then nothing is filtered by meal.
+    val showMeals = LocalLook.current.showMeals
+    LaunchedEffect(showMeals) { if (!showMeals) category = null }
     var menuOpen by remember { mutableStateOf(false) }
 
     val inBook = if (book == null) recipes else recipes.filter { book.id in it.bookIds }
@@ -121,7 +125,7 @@ fun ModernCardsScreen(
                         }
                     }
                     ModernSearch(query, if (book != null) "Search ${book.name}" else "Search recipes or ingredients", { query = it }, Modifier.padding(top = 16.dp, bottom = 14.dp).spot(Spot.SEARCH))
-                    Row(Modifier.spot(Spot.CATEGORIES).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (showMeals) Row(Modifier.spot(Spot.CATEGORIES).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         MChip("All", category == null) { category = null }
                         categories.forEach { c -> MChip(c, category == c, dot = categoryColor(c)) { category = if (category == c) null else c } }
                     }
@@ -363,7 +367,14 @@ fun ModernSettingsScreen(
                     }
                 }
             }
-            SettingRow(Ic.text, Color(0xFF9B6BD3), "Text size", divider = false) { TextSizePicker(look.size) { onLookChange(look.copy(size = it)) } }
+            SettingRow(Ic.text, Color(0xFF9B6BD3), "Text size") { TextSizePicker(look.size) { onLookChange(look.copy(size = it)) } }
+            SettingRow(Ic.list, Color(0xFFE9972B), "Meal tabs", "Breakfast, Lunch, Dinner… on Home", divider = false) {
+                androidx.compose.material3.Switch(
+                    checked = look.showMeals,
+                    onCheckedChange = { onLookChange(look.copy(showMeals = it)) },
+                    colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = M.accent, checkedThumbColor = Color.White, uncheckedTrackColor = M.surface2, uncheckedBorderColor = M.line),
+                )
+            }
         }
 
         GroupTitle("Sharing")
