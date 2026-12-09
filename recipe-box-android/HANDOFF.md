@@ -10,7 +10,7 @@ Read this first if you're a new Claude session picking up Recipe Box.
 
 ## Releases
 - On Play: 1.0 (code 1) was uploaded first. 1.1 (code 2) is published on the closed testing (alpha) track.
-- Ready, not uploaded yet: **1.2 (code 5)** at `play-store/RecipeBox-1.2-release.aab`. The owner uploads it to Play themselves.
+- 1.2 (code 5) is live on Closed testing (Dec 5). **1.3 (code 6)** at `play-store/RecipeBox-1.3-release.aab` goes to Closed testing next; Production unlocks after 12 testers for 14 days.
 - Release notes for each version are in `play-store/listing.md`. The in-app "What's new" list is in `data/WhatsNew.kt`.
 - Play warnings you can ignore: missing debug symbols for `libandroidx.graphics.path.so`, and the edge-to-edge "deprecated APIs" warning, which comes from androidx activity's EdgeToEdge.
 

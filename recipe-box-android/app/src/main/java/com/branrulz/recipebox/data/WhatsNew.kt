@@ -10,13 +10,18 @@ data class Release(val code: Int, val name: String, val notes: List<String>)
 object WhatsNew {
     val releases = listOf(
         Release(
+            6, "1.3",
+            listOf(
+                "A fresh welcome, and the tour now shows you exactly where Send is.",
+                "Hide the Breakfast, Lunch and Dinner tabs if you like: Settings, under Meal tabs.",
+                "Enjoying Recipe Box? You can rate it from Settings.",
+            ),
+        ),
+        Release(
             5, "1.2",
             listOf(
                 "Getting a card by tap is simpler: no Receive button. With Recipe Box open, touch the backs of your phones while the other person taps Send.",
                 "If nobody touches the screen for two minutes, Recipe Box stops listening so tap-to-pay works. Touch the screen and it's ready again.",
-                "A fresh welcome, and the tour now shows you exactly where Send is.",
-                "Hide the Breakfast, Lunch and Dinner tabs if you like: Settings, under Meal tabs.",
-                "Enjoying Recipe Box? You can rate it from Settings.",
             ),
         ),
         Release(

@@ -18,8 +18,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Raise versionCode for every Google Play upload.
-        versionCode = 5
-        versionName = "1.2"
+        versionCode = 6
+        versionName = "1.3"
         // Address of the sync service (sync-server/) once it's deployed. Set it in
         // gradle.properties as recipeBoxSyncUrl=https://..., or type it in the app.
         buildConfigField("String", "SYNC_URL", "\"${project.findProperty("recipeBoxSyncUrl") ?: ""}\"")
