@@ -15,7 +15,7 @@ edit.json:
       {"phone": "C:/.../app-screen.png", "seconds": 2, "move": "in"},   # app screenshot in a phone frame
       {"tap": {"left": ["send1.png", "send2.png", "send3.png"], "right": ["recv1.png", "recv2.png", "got.png"]},
        "seconds": 4},                     # two phones tap; screens before/during/after; ends close on the right one
-      {"card": {"icon": "C:/.../icon.png", "lines": ["Big line", "small line"], "small": "optional fine print"}, "seconds": 5}
+      {"card": {"icon": "C:/.../icon.png", "icon_size": 0.36, "lines": ["Big line", "small line"], "small": "optional fine print"}, "seconds": 5}
     ],
     "voice": [{"file": "C:/.../vo1.wav", "at": 0.3}],
     "music": {"file": "C:/.../music.mp3", "volume": 0.25}   # optional
@@ -163,7 +163,7 @@ def end_card(spec, W, H):
     y = int(H * 0.16)
     if spec.get("icon"):
         icon = Image.open(spec["icon"]).convert("RGBA")
-        s = int(H * 0.30)
+        s = int(H * spec.get("icon_size", 0.30))   # fraction of the height
         icon = icon.resize((s, s), Image.LANCZOS)
         img.paste(icon, ((W - s) // 2, y), icon)
         y += s + int(H * 0.05)

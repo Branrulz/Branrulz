@@ -190,7 +190,7 @@ fun WelcomeTour(
                     Image(
                         painterResource(R.drawable.welcome_box),
                         contentDescription = null,
-                        modifier = Modifier.padding(top = 8.dp).size(150.dp).clip(RoundedCornerShape(34.dp)).align(Alignment.CenterHorizontally),
+                        modifier = Modifier.padding(top = 4.dp).size(170.dp).align(Alignment.CenterHorizontally),
                     )
                     Text("Welcome to Recipe Box", style = tourTitle().copy(textAlign = TextAlign.Center), modifier = Modifier.fillMaxWidth())
                     Text(
