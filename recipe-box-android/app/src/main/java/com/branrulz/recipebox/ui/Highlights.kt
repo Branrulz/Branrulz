@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateRectAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -24,6 +25,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -31,6 +33,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -138,6 +141,9 @@ private fun Spotlight(target: Rect?, spot: Spot, step: Int, count: Int, onNext: 
     )
     val modern = isModern
     val ring = if (modern) M.accent else Palette.Yellow
+    // Trading by tap is the main feature: its tip gets a gold frame, a golden glow and a badge.
+    val star = spot == Spot.TRADE
+    val tipShape = if (modern) RoundedCornerShape(22.dp) else RectangleShape
 
     BoxWithConstraints(
         Modifier
@@ -170,12 +176,21 @@ private fun Spotlight(target: Rect?, spot: Spot, step: Int, count: Int, onNext: 
                 .padding(horizontal = 20.dp)
                 .widthIn(max = 460.dp)
                 .fillMaxWidth()
+                .then(if (star) Modifier.shadow(30.dp, tipShape, ambientColor = Gold, spotColor = Gold) else Modifier)
                 .paperShadow(8.dp)
                 .background(Palette.Paper)
+                .then(if (star) Modifier.border(3.dp, Gold, tipShape) else Modifier)
                 .pointerInput(Unit) { detectTapGestures { } } // taps on the tip itself don't skip ahead
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (star) {
+                Text(
+                    "★  Main feature",
+                    style = tipSmall().copy(color = Color(0xFF3A2A10), fontWeight = FontWeight.Bold),
+                    modifier = Modifier.background(Gold, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(spot.title, style = tipTitle(), modifier = Modifier.weight(1f))
                 Text("${step + 1} of $count", style = tipSmall())
@@ -200,6 +215,9 @@ private fun Spotlight(target: Rect?, spot: Spot, step: Int, count: Int, onNext: 
         }
     }
 }
+
+/** The gold that marks the main feature (trading by tap) in the intro. */
+internal val Gold = Color(0xFFF5C542)
 
 @Composable
 private fun tipTitle(): TextStyle = if (isModern) Type.modern(18f, FontWeight.Bold) else Type.title.copy(fontSize = 26.sp)

@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -350,12 +351,18 @@ private fun WelcomeHero(required: Boolean, onSkip: () -> Unit, onStart: () -> Un
             Spacer(Modifier.height(22.dp))
             @OptIn(ExperimentalLayoutApi::class)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("📷  Scan any recipe", "📲  Share with a tap", "📚  Cookbooks").forEach { label ->
+                // Sharing by tap is the main feature, so it comes first, in gold with a soft glow.
+                listOf("📲  Share with a tap", "📷  Scan any recipe", "📚  Cookbooks").forEachIndexed { i, label ->
+                    val star = i == 0
                     Text(
                         label,
-                        style = tourSmall().copy(color = if (modern) M.ink else Palette.Cream),
+                        style = tourSmall().copy(
+                            color = if (star) Color(0xFF3A2A10) else if (modern) M.ink else Palette.Cream,
+                            fontWeight = if (star) androidx.compose.ui.text.font.FontWeight.Bold else null,
+                        ),
                         modifier = Modifier
-                            .background(if (modern) M.surface else Color(0x73000000), RoundedCornerShape(50))
+                            .then(if (star) Modifier.shadow(14.dp, RoundedCornerShape(50), ambientColor = Gold, spotColor = Gold) else Modifier)
+                            .background(if (star) Gold else if (modern) M.surface else Color(0x73000000), RoundedCornerShape(50))
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                     )
                 }
