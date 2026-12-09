@@ -151,7 +151,8 @@ class MainActivity : ComponentActivity() {
                         HighlightOverlay(
                             highlightTargets,
                             onShowTab = { highlightTab = it },
-                            onDone = { showHighlights = false; highlightTab = null },
+                            onShowCard = { highlightCard = it },
+                            onDone = { showHighlights = false; highlightTab = null; highlightCard = false },
                         )
                     }
                 }
@@ -173,6 +174,8 @@ class MainActivity : ComponentActivity() {
     private var showHighlights by mutableStateOf(false)
     /** The tab the walkthrough wants open, or null when it isn't running. */
     private var highlightTab by mutableStateOf<MainTab?>(null)
+    /** The walkthrough wants a card open (to point at Send). */
+    private var highlightCard by mutableStateOf(false)
     private val highlightTargets = HighlightTargets()
     /** Release notes waiting to be shown. */
     private var whatsNew by mutableStateOf<List<Release>>(emptyList())
@@ -251,6 +254,17 @@ class MainActivity : ComponentActivity() {
         val receiveState by NfcTrade.receiveState.collectAsStateWithLifecycle()
 
         var screen by rememberSaveable { mutableStateOf("home") }
+        // The walkthrough opens a card to show Send, then closes it again.
+        var tourOpenedCard by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(highlightCard) {
+            if (highlightCard) {
+                val card = repo.recipes.value.firstOrNull()
+                if (card != null && screen == "home") { screen = "view:${card.id}"; tourOpenedCard = true }
+            } else if (tourOpenedCard) {
+                if (screen.startsWith("view:")) screen = "home"
+                tourOpenedCard = false
+            }
+        }
         var sendingId by rememberSaveable { mutableStateOf<String?>(null) }
         var receiving by rememberSaveable { mutableStateOf(false) }
         var exportJson by remember { mutableStateOf<String?>(null) }

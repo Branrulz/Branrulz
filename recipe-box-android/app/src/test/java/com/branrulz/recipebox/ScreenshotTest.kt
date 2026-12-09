@@ -306,9 +306,18 @@ class ScreenshotTest {
         com.branrulz.recipebox.ui.HighlightOverlay(targets, onShowTab = {}, onDone = {}, startAt = step)
     }
 
-    @Test fun highlightTrade() = highlight(AppLook(), MainTab.IMPORT, 0)
+    /** The first tip: a card is open and Send is lit up in gold. */
+    private fun highlightSend(look: AppLook) = snap(look) {
+        val targets = com.branrulz.recipebox.ui.HighlightTargets()
+        CompositionLocalProvider(com.branrulz.recipebox.ui.LocalHighlights provides targets) {
+            CardScreen(modernCards[0], onClose = {}, onEdit = {}, onDelete = {}, onSend = {}, onExport = {})
+        }
+        com.branrulz.recipebox.ui.HighlightOverlay(targets, onShowTab = {}, onDone = {}, startAt = 0)
+    }
 
-    @Test fun highlightTradeModern() = highlight(modern, MainTab.IMPORT, 0)
+    @Test fun highlightTrade() = highlightSend(AppLook())
+
+    @Test fun highlightTradeModern() = highlightSend(modern)
 
     @Test fun highlightPhotoModernDark() = highlight(modernDark, MainTab.IMPORT, 2)
 

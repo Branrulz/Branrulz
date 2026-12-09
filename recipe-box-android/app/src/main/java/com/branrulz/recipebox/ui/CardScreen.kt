@@ -137,7 +137,7 @@ fun CardScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            InkButton("📤 Send", color = Palette.Yellow, onClick = onSend)
+            InkButton("📤 Send", color = Palette.Yellow, onClick = onSend, modifier = Modifier.spot(Spot.TRADE))
             InkButton("Edit", onClick = onEdit)
             InkButton("⤓ Export", onClick = onExport)
             InkButton("Delete", color = Palette.Danger, onClick = { confirmDelete = true })

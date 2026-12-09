@@ -17,6 +17,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -62,8 +63,10 @@ enum class Spot(
     val where: Where = Where.ANY,
     /** A tip about the whole app, shown in the middle with nothing lit up. */
     val everywhere: Boolean = false,
+    /** The spot is on an open card, so the walkthrough opens one (a sample card on a new install). */
+    val opensCard: Boolean = false,
 ) {
-    TRADE("Trade by tapping phones", "To give a card, open it and tap Send. To get one, just have Recipe Box open and touch the backs of your phones. Both phones buzz when it's done.", MainTab.HOME, everywhere = true),
+    TRADE("Trade by tapping phones", "Open any card and tap Send, then touch the backs of your phones together. To get a card, just have Recipe Box open. Both phones buzz when it's done.", MainTab.HOME, opensCard = true),
     PDF("Bring in a PDF", "Pick a recipe PDF (or a photo already on your phone) and Recipe Box turns it into a card for you to check.", MainTab.IMPORT),
     PHOTO("Scan a picture", "Take a picture of a cookbook page or an old recipe card, and it becomes a card.", MainTab.IMPORT),
     SEARCH("Search", "Find any recipe by its name or by an ingredient.", MainTab.HOME),
@@ -100,7 +103,14 @@ fun Modifier.spot(s: Spot): Modifier {
  * anywhere (or Next) to go on; Skip ends it. A spot that doesn't turn up is left out.
  */
 @Composable
-fun HighlightOverlay(targets: HighlightTargets, onShowTab: (MainTab) -> Unit, onDone: () -> Unit, startAt: Int = 0) {
+fun HighlightOverlay(
+    targets: HighlightTargets,
+    onShowTab: (MainTab) -> Unit,
+    onDone: () -> Unit,
+    startAt: Int = 0,
+    /** Opens a card (true) or closes it again (false), for spots on a card such as Send. */
+    onShowCard: (Boolean) -> Unit = {},
+) {
     var step by rememberSaveable { mutableStateOf(startAt) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val upright = maxHeight >= maxWidth
@@ -110,15 +120,20 @@ fun HighlightOverlay(targets: HighlightTargets, onShowTab: (MainTab) -> Unit, on
             return@BoxWithConstraints
         }
         val spot = steps[step]
+        // A card spot with no card to open (every card deleted): show its tip on its own.
+        var plain by remember(spot) { mutableStateOf(false) }
         LaunchedEffect(spot) {
             onShowTab(spot.tab)
+            onShowCard(spot.opensCard)
             // Give the screen a moment to appear; if the spot never does, go on without it.
             delay(1500)
-            if (!spot.everywhere && spot !in targets.bounds) step++
+            if (!spot.everywhere && spot !in targets.bounds) {
+                if (spot.opensCard) plain = true else step++
+            }
         }
         BackHandler(onBack = onDone)
         val target = targets.bounds[spot]
-        if (spot.everywhere) {
+        if (spot.everywhere || (plain && target == null)) {
             Spotlight(null, spot, step, steps.size, onNext = { step++ }, onSkip = onDone)
         } else if (target == null) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.66f)).pointerInput(Unit) { detectTapGestures { } })
@@ -141,7 +156,7 @@ private fun Spotlight(target: Rect?, spot: Spot, step: Int, count: Int, onNext: 
     )
     val modern = isModern
     val ring = if (modern) M.accent else Palette.Yellow
-    // Trading by tap is the main feature: its tip gets a gold frame, a golden glow and a badge.
+    // Trading by tap is the main feature: its tip gets a gold frame, a golden glow and a gold tap icon.
     val star = spot == Spot.TRADE
     val tipShape = if (modern) RoundedCornerShape(22.dp) else RectangleShape
 
@@ -155,9 +170,14 @@ private fun Spotlight(target: Rect?, spot: Spot, step: Int, count: Int, onNext: 
             val radius = CornerRadius(18.dp.toPx())
             drawRect(Color.Black.copy(alpha = 0.66f))
             if (target == null) return@Canvas
-            // Cut the spot out of the dimming, then ring it.
+            // Cut the spot out of the dimming, then ring it (in gold, with a glow, for the main feature).
             drawRoundRect(Color.Black, topLeft = hole.topLeft, size = hole.size, cornerRadius = radius, blendMode = BlendMode.Clear)
-            drawRoundRect(ring, topLeft = hole.topLeft, size = hole.size, cornerRadius = radius, style = Stroke(3.dp.toPx()))
+            if (star) {
+                listOf(14.dp to 0.18f, 8.dp to 0.35f).forEach { (w, a) ->
+                    drawRoundRect(Gold.copy(alpha = a), topLeft = hole.topLeft, size = hole.size, cornerRadius = radius, style = Stroke(w.toPx()))
+                }
+            }
+            drawRoundRect(if (star) Gold else ring, topLeft = hole.topLeft, size = hole.size, cornerRadius = radius, style = Stroke((if (star) 4.dp else 3.dp).toPx()))
         }
 
         // The tip goes below the spot, or above it when the spot is low on the screen.
@@ -184,14 +204,11 @@ private fun Spotlight(target: Rect?, spot: Spot, step: Int, count: Int, onNext: 
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (star) {
-                Text(
-                    "★  Main feature",
-                    style = tipSmall().copy(color = Color(0xFF3A2A10), fontWeight = FontWeight.Bold),
-                    modifier = Modifier.background(Gold, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 4.dp),
-                )
-            }
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (star) {
+                    // A small gold badge with the tap icon marks this tip as special.
+                    Text("📲", fontSize = 20.sp, modifier = Modifier.padding(end = 10.dp).background(Gold, CircleShape).padding(7.dp))
+                }
                 Text(spot.title, style = tipTitle(), modifier = Modifier.weight(1f))
                 Text("${step + 1} of $count", style = tipSmall())
             }

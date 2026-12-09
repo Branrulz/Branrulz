@@ -545,7 +545,7 @@ fun ModernCardScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             MButton("Edit", icon = Ic.edit, kind = ButtonKind.SECONDARY, large = true, onClick = onEdit)
-            MButton("Send by tap", icon = Ic.tap, large = true, onClick = onSend, modifier = Modifier.weight(1f))
+            MButton("Send by tap", icon = Ic.tap, large = true, onClick = onSend, modifier = Modifier.weight(1f).spot(Spot.TRADE))
         }
     }
 
