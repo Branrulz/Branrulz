@@ -5,6 +5,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.KeyEvent
+import androidx.activity.BackEventCompat
+import androidx.activity.OnBackPressedCallback
 import android.view.MotionEvent
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableLongStateOf
@@ -98,6 +101,9 @@ import com.branrulz.recipebox.ui.LocalHighlights
 import com.branrulz.recipebox.ui.WhatsNewDialog
 import com.branrulz.recipebox.ui.showsDark
 
+/** How long Back has to be held on Home to close Recipe Box. */
+private const val HOLD_TO_EXIT_MS = 750L
+
 /** How long Recipe Box keeps listening for a tap with nobody touching the screen. */
 private const val LISTEN_FOR_MS = 2 * 60 * 1000L
 
@@ -109,6 +115,20 @@ class MainActivity : ComponentActivity() {
     /** Colors, lettering and text size, chosen in Settings. */
     private var look by mutableStateOf(AppLook())
 
+    /** When the Back button went down, to tell a tap from a hold (0 when it isn't down). */
+    private var backDownAt = 0L
+
+    /** True with swipe gestures, false with the three-button bar. */
+    private fun gestureNavigation(): Boolean =
+        runCatching { android.provider.Settings.Secure.getInt(contentResolver, "navigation_mode") == 2 }.getOrDefault(false)
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            backDownAt = SystemClock.uptimeMillis()
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     /** A photo or PDF shared to Recipe Box from another app, waiting to be scanned. */
     private val sharedFile = MutableStateFlow<Uri?>(null)
 
@@ -118,6 +138,42 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) takeSharedFile(intent)
         look = profile.look
         planStartup()
+        // Added first, so it only runs when no screen handles Back itself: that is, on Home.
+        // A quick Back does nothing there, so the app isn't closed by accident; holding Back
+        // (or holding the back swipe) for 3/4 of a second closes Recipe Box.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            // Closes the app once Back has been held for 3/4 of a second, while it's still held.
+            private val closeApp = Runnable { finish() }
+            private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+            private var holding = false
+
+            override fun handleOnBackStarted(backEvent: BackEventCompat) {
+                holding = true
+                handler.removeCallbacks(closeApp)
+                handler.postDelayed(closeApp, HOLD_TO_EXIT_MS)
+            }
+
+            override fun handleOnBackCancelled() {
+                // A back swipe pulled back means "don't go back". The Back button can be cancelled
+                // by the phone itself while it's still held, so the timer keeps running for it.
+                if (gestureNavigation()) { handler.removeCallbacks(closeApp); holding = false }
+            }
+
+            override fun handleOnBackPressed() {
+                val wasHeld = holding
+                holding = false
+                handler.removeCallbacks(closeApp)
+                // Let go too soon (or no hold reported at all, on older phones): stay.
+                if (wasHeld || backDownAt == 0L) {
+                    Toast.makeText(this@MainActivity, "Hold Back to close Recipe Box", Toast.LENGTH_SHORT).show()
+                } else if (SystemClock.uptimeMillis() - backDownAt >= HOLD_TO_EXIT_MS) {
+                    finish()
+                } else {
+                    Toast.makeText(this@MainActivity, "Hold Back to close Recipe Box", Toast.LENGTH_SHORT).show()
+                }
+                backDownAt = 0L
+            }
+        })
         setContent {
             // Dark status bar icons on Modern's light background; light icons everywhere else.
             val lightBars = look.theme.modern && !look.showsDark(isSystemInDarkTheme())

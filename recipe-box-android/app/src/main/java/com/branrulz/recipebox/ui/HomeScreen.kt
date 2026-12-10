@@ -120,6 +120,11 @@ fun HomeScreen(
     fun goTo(t: MainTab) { tab = t; onTabChange(t) }
     androidx.compose.runtime.LaunchedEffect(showTab) { showTab?.let(::goTo) }
     fun openBookAt(id: String?) { openBook = id; onOpenBookChange(id) }
+    // Back goes one step: out of an open cookbook, then to the Home tab. On Home itself the
+    // activity decides (a quick Back does nothing; holding it closes the app).
+    androidx.activity.compose.BackHandler(enabled = openBook != null || tab != MainTab.HOME) {
+        if (openBook != null) openBookAt(null) else goTo(MainTab.HOME)
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize().woodDesk()) {
         val upright = maxHeight >= maxWidth
